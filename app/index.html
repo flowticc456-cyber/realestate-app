@@ -6,7 +6,6 @@
 <meta name="google" content="notranslate">
 <title>이끌림 · 매물 관리</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
     --deep:#2E2A7A; --primary:#4F46E5; --violet:#8B5CF6; --coral:#FF6B6B; --bg:#F4F5FA; --card:#fff;
@@ -255,7 +254,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 /* ================= 설정 (앱과 같은 서버) ================= */
 const SB_URL = "https://ddunlnoplhrqdlgjdvis.supabase.co";
@@ -489,6 +488,7 @@ async function start(){
   await pull();
   route();
   subscribe();
+  fixLocations();
   setInterval(async()=>{ if(await pull()) refresh(); }, 10000);
 }
 
@@ -581,46 +581,58 @@ function render(){
 /* ================= 지도 ================= */
 let view = "list", lastList = [], map = null, layer = null, meMarker = null, fitted = false;
 const DEAL_COLOR = { SALE:"#4F46E5", JEONSE:"#0D9488", MONTHLY:"#F97316" };
-function setView(v){
+let kakaoReady = null;
+function loadKakao(){
+  if(!kakaoReady) kakaoReady = new Promise((res, rej)=>{
+    if(!window.kakao || !kakao.maps) return rej(new Error("카카오 지도를 불러오지 못했습니다"));
+    kakao.maps.load(()=>res());
+  });
+  return kakaoReady;
+}
+let overlays = [];
+async function setView(v){
   view = v;
   $("#vList").classList.toggle("on", v==="list"); $("#vMap").classList.toggle("on", v==="map");
   $("#grid").classList.toggle("hidden", v==="map"); $("#mapWrap").classList.toggle("hidden", v!=="map");
   $("#empty").classList.toggle("hidden", v==="map" || lastList.length>0);
   if(v==="map"){
+    try{ await loadKakao(); }catch(e){ toast(e.message); return; }
     if(!map){
-      map = L.map("map", { zoomControl:true }).setView([37.4918,126.7237], 15);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, attribution:"&copy; OpenStreetMap" }).addTo(map);
-      layer = L.layerGroup().addTo(map);
+      map = new kakao.maps.Map($("#map"), { center: new kakao.maps.LatLng(37.4918,126.7237), level: 5 });
+      map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
     }
-    setTimeout(()=>{ map.invalidateSize(); drawMap(); }, 50);
+    setTimeout(()=>{ map.relayout(); drawMap(); }, 50);
   }
 }
 $("#vList").onclick=()=>setView("list");
 $("#vMap").onclick=()=>setView("map");
 function drawMap(){
   if(!map) return;
-  layer.clearLayers();
+  overlays.forEach(o=>o.setMap(null)); overlays=[];
   const placed = lastList.filter(r => !r.l.needsGeo && r.l.lat && r.l.lng);
-  const pts = [];
+  const bounds = new kakao.maps.LatLngBounds();
   placed.forEach(r=>{
     const l=r.l, d=dealList(l)[0]||"SALE";
-    const icon = L.divIcon({ className:"", html:`<div class="pin" style="background:${DEAL_COLOR[d]}">${esc(String(l.id).slice(0,3))}</div>`, iconSize:[30,30], iconAnchor:[15,15] });
-    const m = L.marker([l.lat,l.lng], { icon }).addTo(layer);
-    m.bindTooltip(`<b>${esc(title(l))}</b><br>${esc(dealLabel(l))}`, { direction:"top", offset:[0,-14] });
-    m.on("click", ()=>openDetail(l.id));
-    pts.push([l.lat,l.lng]);
+    const el=document.createElement("div");
+    el.className="pin"; el.style.background=DEAL_COLOR[d]; el.style.cursor="pointer";
+    el.textContent=String(l.id).slice(0,3); el.title=`${title(l)}\n${dealLabel(l)}`;
+    el.onclick=()=>openDetail(l.id);
+    const pos=new kakao.maps.LatLng(l.lat,l.lng);
+    const ov=new kakao.maps.CustomOverlay({ position:pos, content:el, yAnchor:.5, xAnchor:.5 });
+    ov.setMap(map); overlays.push(ov); bounds.extend(pos);
   });
   const waiting = lastList.length - placed.length;
   $("#mapNote").textContent = `지도 ${placed.length}건` + (waiting? ` · 위치 확인 중 ${waiting}건` : "");
-  if(!fitted && pts.length){ map.fitBounds(pts, { padding:[40,40], maxZoom:17 }); fitted = true; }
+  if(!fitted && placed.length){ map.setBounds(bounds); fitted = true; }
 }
 $("#locBtn").onclick=()=>{
   if(!navigator.geolocation) return toast("이 브라우저는 위치를 지원하지 않습니다");
   toast("내 위치 찾는 중…");
   navigator.geolocation.getCurrentPosition(p=>{
-    const ll=[p.coords.latitude,p.coords.longitude];
-    if(meMarker) meMarker.setLatLng(ll); else meMarker=L.marker(ll,{ icon:L.divIcon({className:"",html:'<div class="medot"></div>',iconSize:[18,18],iconAnchor:[9,9]}), zIndexOffset:1000 }).addTo(map);
-    map.setView(ll, 16);
+    const ll=new kakao.maps.LatLng(p.coords.latitude,p.coords.longitude);
+    if(!meMarker){ const el=document.createElement("div"); el.className="medot"; meMarker=new kakao.maps.CustomOverlay({ position:ll, content:el, zIndex:10 }); }
+    meMarker.setPosition(ll); meMarker.setMap(map);
+    map.setLevel(3); map.setCenter(ll);
   }, ()=>toast("위치를 가져오지 못했습니다. 브라우저 위치 권한을 허용해 주세요."), { enableHighAccuracy:true, timeout:10000 });
 };
 $("#q").addEventListener("input", render);
@@ -830,8 +842,36 @@ function openForm(r){
   draw();
 }
 
+async function geocode(l){
+  try{
+    await loadKakao();
+    const gc = new kakao.maps.services.Geocoder();
+    const res = await new Promise(ok=>gc.addressSearch(l.address, (data, st)=>ok(st===kakao.maps.services.Status.OK? data : [])));
+    const d = res[0]; if(!d) return;
+    l.lat = +d.y; l.lng = +d.x;
+    const a = d.address || {}, rd = d.road_address || null;
+    if(rd) l.road = rd.address_name;
+    if(a.address_name) l.address = a.address_name;
+    if(a.region_3depth_name) l.area = a.region_3depth_name;
+    if(a.region_2depth_name) l.gu = a.region_2depth_name;
+    if(a.region_1depth_name) l.sido = ({"인천":"인천광역시","서울":"서울특별시","경기":"경기도"})[a.region_1depth_name] || a.region_1depth_name;
+    l.needsGeo = false;
+  }catch(e){}
+}
+/* 내 매물 중 지도 위치가 없는 것은 주소로 위치를 찾아 서버에 저장 */
+async function fixLocations(){
+  const todo=[...rows.values()].filter(r=>r.l.needsGeo && r.l.address && canEdit(r));
+  for(const r of todo){
+    const l={...r.l}; await geocode(l);
+    if(l.needsGeo) continue;
+    const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", l.id);
+    if(!error) rows.set(l.id,{...r,l});
+  }
+  if(todo.length) refresh();
+}
 async function save(l, r){
   if(!l.year) delete l.year;
+  if(l.needsGeo && l.address) await geocode(l);
   if(r){
     const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", l.id);
     if(error) return toast("저장 실패: "+error.message);
