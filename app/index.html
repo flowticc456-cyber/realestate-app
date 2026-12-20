@@ -89,6 +89,11 @@
   .viewsw{display:flex;background:#E9EAF2;border-radius:12px;padding:3px}
   .viewsw button{border:0;background:none;padding:9px 14px;border-radius:10px;font-weight:800;font-size:13.5px;color:var(--sub)}
   .viewsw button.on{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .spanel{display:flex;flex-direction:column;gap:6px;width:112px;flex:none}
+  .spanel select,.spanel input{width:100%;border-radius:10px;padding:8px 6px;font-size:13px;font-weight:800;text-align:center;border:1px solid var(--line);background:#F0F1F6;outline:none}
+  .spanel select{appearance:none;-webkit-appearance:none;cursor:pointer}
+  .spanel input:focus{background:#fff;border-color:var(--primary)}
+  .spanel .padd{border:0;border-radius:10px;padding:8px 0;font-size:12.5px;font-weight:800;color:var(--primary);background:#EEF0FE}
   .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;margin-right:5px;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
   .live.off{background:#F87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
 
@@ -419,7 +424,7 @@ function renderMePage(){
       ${list.length? list.map(r=>{ const cov=(r.l.photos||[]).find(p=>p.startsWith("http")); return `<div class="mine-row">
         <div class="mthumb" data-open="${esc(r.l.id)}">${cov?`<img src="${esc(cov)}" loading="lazy" alt="">`:"사진<br>없음"}${(r.l.photos||[]).length>1?`<span>${r.l.photos.length}</span>`:""}</div>
         <div class="info" data-open="${esc(r.l.id)}"><div class="t">${esc(title(r.l))}</div><div class="s">${esc(dealLabel(r.l))}</div><div class="s">${esc(addrLine(r.l))} · 등록 ${esc(fmtDate(r.l.createdAt))}</div></div>
-        <button class="mini ph-add" data-photo="${esc(r.l.id)}">📷 사진</button>
+        ${statusPanel(r.l)}
         <button class="mini" data-sold="${esc(r.l.id)}">${r.l.sold?"거래중":"완료"}</button>
         <button class="mini p" data-edit="${esc(r.l.id)}">수정</button>
       </div>`; }).join("") : `<div class="empty" style="padding:30px 0">${mineTab==="진행중"?"등록한 매물이 없습니다.":"거래완료 매물이 없습니다."}</div>`}
@@ -431,7 +436,7 @@ function renderMePage(){
   P.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{ mineTab=b.dataset.mt; renderMePage(); });
   P.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
   P.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openForm(rows.get(b.dataset.edit)));
-  P.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>addPhotosOnly(b.dataset.photo, b));
+  bindStatus(P);
   P.querySelectorAll("[data-sold]").forEach(b=>b.onclick=async()=>{
     const r=rows.get(b.dataset.sold); const l={...r.l, sold:!r.l.sold, updatedAt:Date.now()};
     const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", l.id);
@@ -570,10 +575,11 @@ function render(){
         <div class="t">${esc(title(l))}</div>
         <div class="a">${esc(addrLine(l))}</div>
         <div class="p">${esc(dealLabel(l))}</div>
-        <div class="m">${l.pyeong||0}평 · 방${l.rooms||0}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${l.year?` · ${l.year%100}년식`:""} · ${esc(l.manager||"")}</div>
-      </div></div>`;
+        <div class="m">${l.pyeong||0}평 · 방${l.rooms||0}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
+      </div>${statusPanel(l)}</div>`;
   }).join("");
-  $("#grid").querySelectorAll(".item").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
+  $("#grid").querySelectorAll(".item").forEach(e=>e.onclick=ev=>{ if(ev.target.closest(".spanel")) return; openDetail(e.dataset.id); });
+  bindStatus($("#grid"));
   lastList = list;
   if(view==="map") drawMap();
 }
@@ -717,9 +723,10 @@ function openDetail(id){
       ${kv("엘리베이터", elevLabel(l))}
       ${kv("출처", l.source||"-")}
     </div>
-    <div class="sect"><h4>담당자 정보</h4>
-      ${kv("담당자", l.manager||"-")}
-      ${kv("연락처", l.phone? `<a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>` : "-", true)}
+    <div class="sect"><h4>진행 상태</h4><div style="display:flex;justify-content:flex-start">${statusPanel(l).replace('width:112px','')}</div></div>
+    <div class="sect"><h4>${l.source==="매물지"?"매물 메모":"담당자 정보"}</h4>
+      ${l.source==="매물지"?"":kv("담당자", l.manager||"-")}
+      ${l.source==="매물지"?"":kv("연락처", l.phone? `<a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>` : "-", true)}
       ${kv("출입정보", l.doorPw||"-")}
       ${kv("메모", l.memo||"-")}
     </div>
@@ -730,6 +737,7 @@ function openDetail(id){
   </div></div>
   ${ed?`<div class="sh-foot"><button class="btn danger" id="dDel">삭제</button><button class="btn ghost" id="dSold">${l.sold?"거래중으로":"거래완료로"}</button><button class="btn primary" style="flex:1" id="dEdit">수정하기</button></div>`:""}`);
   $("#dx").onclick=closeModal;
+  bindStatus($("#modal"));
   $("#modal").querySelectorAll(".photos img").forEach(im=>im.onclick=()=>{ const lb=document.createElement("div"); lb.className="lightbox"; lb.innerHTML=`<img src="${im.src}">`; lb.onclick=()=>lb.remove(); document.body.appendChild(lb); });
   if(ed){
     $("#dEdit").onclick=()=>openForm(r);
@@ -884,6 +892,38 @@ async function save(l, r){
   closeModal(); refresh();
 }
 
+/* ================= 진행 상태 · 담당 직원 (직원 누구나) ================= */
+const STATUSES = ["답사 예정","업로드전","업로드완료"];
+const ST_COLOR = { "답사 예정":"#2563EB", "업로드전":"#F97316", "업로드완료":"#10B981" };
+function statusPanel(l){
+  const st=l.status||"", c=ST_COLOR[st]||"#9CA3AF";
+  return `<div class="spanel" data-sid="${esc(l.id)}">
+    <select data-st style="color:${c};border-color:${c}66;background:${c}1a">
+      ${st?"":`<option value="" selected>상태 선택</option>`}${STATUSES.map(x=>`<option ${x===st?"selected":""}>${x}</option>`).join("")}
+    </select>
+    <input data-staff value="${esc(l.staff||"")}" placeholder="담당자 입력" maxlength="20">
+    <button class="padd" data-padd>📷 사진 추가</button>
+  </div>`;
+}
+async function setStatus(id, status, staff){
+  const r=rows.get(id); if(!r) return;
+  const { error } = await sb.rpc("set_listing_status", { p_id:id, p_status:status, p_staff:staff });
+  if(error) return toast("저장 실패: "+error.message);
+  rows.set(id, {...r, l:{...r.l, status, staff}});
+}
+function bindStatus(root){
+  root.querySelectorAll(".spanel").forEach(p=>{
+    const id=p.dataset.sid;
+    p.onclick=e=>e.stopPropagation();
+    const sel=p.querySelector("[data-st]"), inp=p.querySelector("[data-staff]");
+    sel.onchange=async()=>{ await setStatus(id, sel.value, inp.value.trim()); toast(`상태: ${sel.value}`); refresh(); };
+    const saveStaff=async()=>{ const r=rows.get(id); if(r && inp.value.trim()!==(r.l.staff||"")){ await setStatus(id, r.l.status||"", inp.value.trim()); toast("담당자를 저장했습니다"); } };
+    inp.onkeydown=e=>{ if(e.key==="Enter") inp.blur(); };
+    inp.onblur=saveStaff;
+    p.querySelector("[data-padd]").onclick=()=>addPhotosOnly(id, p.querySelector("[data-padd]"));
+  });
+}
+
 /* 사진만 추가 (내 매물 관리) */
 function addPhotosOnly(id, btn){
   const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.multiple=true;
@@ -900,10 +940,10 @@ function addPhotosOnly(id, btn){
       added.push(`${SB_URL}/storage/v1/object/public/photos/${path}`);
     }
     if(added.length){
-      const l={...r.l, photos:[...(r.l.photos||[]).filter(p=>p.startsWith("http")), ...added], photo:true, updatedAt:Date.now()};
-      const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", id);
+      const l={...r.l, photos:[...(r.l.photos||[]).filter(p=>p.startsWith("http")), ...added], photo:true, status:"업로드완료"};
+      const { error } = await sb.rpc("add_listing_photos", { p_id:id, p_urls:added });
       if(error) toast("저장 실패: "+error.message);
-      else { rows.set(id,{...r,l}); toast(`사진 ${added.length}장을 넣었습니다`); }
+      else { rows.set(id,{...r,l}); toast(`사진 ${added.length}장을 넣었습니다 · 업로드완료`); }
     }
     refresh();
   };
