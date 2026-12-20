@@ -71,6 +71,11 @@
   .mine-row .info .t{font-weight:800;font-size:15px}
   .mine-row .info .s{font-size:12.5px;color:var(--sub);margin-top:2px}
   .mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px}
+  .mthumb{position:relative;width:56px;height:56px;border-radius:12px;flex:none;background:#F1F2F8;color:var(--chipText);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer}
+  .mthumb img{width:100%;height:100%;object-fit:cover}
+  .mthumb span{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;border-radius:6px;padding:1px 5px}
+  .mini.ph-add{color:var(--primary);border-color:rgba(79,70,229,.35);background:#F5F4FF}
+  @media(max-width:560px){ .mine-row{flex-wrap:wrap} .mine-row .info{flex-basis:calc(100% - 70px)} .mine-row .mini{flex:1} }
   .mini.p{background:var(--primary);border-color:var(--primary);color:#fff}
   .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
   .stat div{background:#F7F7FB;border-radius:12px;padding:12px;text-align:center}
@@ -412,11 +417,13 @@ function renderMePage(){
       <div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">내 매물 관리</h3><button class="mini p" id="mNew">＋ 매물 등록</button></div>
       <div class="stat"><div><b>${all.length}</b><span>내 매물</span></div><div><b>${ing.length}</b><span>진행중</span></div><div><b>${done.length}</b><span>거래완료</span></div></div>
       <div class="tabs" style="margin-top:12px">${["진행중","거래완료"].map(t=>`<button class="seg ${t===mineTab?'on':''}" data-mt="${t}">${t}</button>`).join("")}</div>
-      ${list.length? list.map(r=>`<div class="mine-row">
+      ${list.length? list.map(r=>{ const cov=(r.l.photos||[]).find(p=>p.startsWith("http")); return `<div class="mine-row">
+        <div class="mthumb" data-open="${esc(r.l.id)}">${cov?`<img src="${esc(cov)}" loading="lazy" alt="">`:"사진<br>없음"}${(r.l.photos||[]).length>1?`<span>${r.l.photos.length}</span>`:""}</div>
         <div class="info" data-open="${esc(r.l.id)}"><div class="t">${esc(title(r.l))}</div><div class="s">${esc(dealLabel(r.l))}</div><div class="s">${esc(addrLine(r.l))} · 등록 ${esc(fmtDate(r.l.createdAt))}</div></div>
+        <button class="mini ph-add" data-photo="${esc(r.l.id)}">📷 사진</button>
         <button class="mini" data-sold="${esc(r.l.id)}">${r.l.sold?"거래중":"완료"}</button>
         <button class="mini p" data-edit="${esc(r.l.id)}">수정</button>
-      </div>`).join("") : `<div class="empty" style="padding:30px 0">${mineTab==="진행중"?"등록한 매물이 없습니다.":"거래완료 매물이 없습니다."}</div>`}
+      </div>`; }).join("") : `<div class="empty" style="padding:30px 0">${mineTab==="진행중"?"등록한 매물이 없습니다.":"거래완료 매물이 없습니다."}</div>`}
     </div>
   </div>`;
   const P=$("#mePage");
@@ -425,6 +432,7 @@ function renderMePage(){
   P.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{ mineTab=b.dataset.mt; renderMePage(); });
   P.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
   P.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openForm(rows.get(b.dataset.edit)));
+  P.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>addPhotosOnly(b.dataset.photo, b));
   P.querySelectorAll("[data-sold]").forEach(b=>b.onclick=async()=>{
     const r=rows.get(b.dataset.sold); const l={...r.l, sold:!r.l.sold, updatedAt:Date.now()};
     const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", l.id);
@@ -834,6 +842,32 @@ async function save(l, r){
     rows.set(l.id, { l, owner:me.uid, updated:"" }); toast("등록했습니다 · 모든 담당자에게 바로 보입니다");
   }
   closeModal(); refresh();
+}
+
+/* 사진만 추가 (내 매물 관리) */
+function addPhotosOnly(id, btn){
+  const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.multiple=true;
+  inp.onchange=async()=>{
+    const files=[...inp.files]; if(!files.length) return;
+    const r=rows.get(id); if(!r) return;
+    btn.disabled=true; btn.textContent="올리는 중…";
+    const added=[];
+    for(const f of files){
+      const blob=await shrink(f);
+      const path=`${me.uid.slice(0,8)}/${crypto.randomUUID()}.jpg`;
+      const { error } = await sb.storage.from("photos").upload(path, blob, { contentType:"image/jpeg" });
+      if(error){ toast("사진 업로드 실패: "+error.message); continue; }
+      added.push(`${SB_URL}/storage/v1/object/public/photos/${path}`);
+    }
+    if(added.length){
+      const l={...r.l, photos:[...(r.l.photos||[]).filter(p=>p.startsWith("http")), ...added], photo:true, updatedAt:Date.now()};
+      const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", id);
+      if(error) toast("저장 실패: "+error.message);
+      else { rows.set(id,{...r,l}); toast(`사진 ${added.length}장을 넣었습니다`); }
+    }
+    refresh();
+  };
+  inp.click();
 }
 
 /* 사진 줄이기 (긴 변 1600px) */
