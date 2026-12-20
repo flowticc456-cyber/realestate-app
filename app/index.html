@@ -6,6 +6,7 @@
 <meta name="google" content="notranslate">
 <title>이끌림 · 매물 관리</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
     --deep:#2E2A7A; --primary:#4F46E5; --violet:#8B5CF6; --coral:#FF6B6B; --bg:#F4F5FA; --card:#fff;
@@ -46,6 +47,34 @@
   .who{margin-left:auto;font-size:13.5px;opacity:.9;text-align:right}
   .who b{font-weight:800}
   .topbtn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px}
+  .mebtn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:24px;padding:6px 12px 6px 6px;font-size:14px}
+  .av{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--primary);font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+  .menu{position:fixed;top:62px;right:max(18px,calc((100vw - 1200px)/2 + 18px));z-index:60;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.18);width:240px;overflow:hidden}
+  .menu .mh{padding:16px;border-bottom:1px solid var(--line)}
+  .menu .mh b{font-size:16px}
+  .menu .mh div{font-size:12.5px;color:var(--sub);margin-top:3px}
+  .menu button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:14px 16px;font-size:15px;font-weight:600;color:var(--text)}
+  .menu button:hover{background:#F7F7FB}
+  .menu button.out{color:var(--danger);border-top:1px solid var(--line)}
+  .mine-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F1F2F6}
+  .mine-row .info{flex:1;min-width:0;cursor:pointer}
+  .mine-row .info .t{font-weight:800;font-size:15px}
+  .mine-row .info .s{font-size:12.5px;color:var(--sub);margin-top:2px}
+  .mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px}
+  .mini.p{background:var(--primary);border-color:var(--primary);color:#fff}
+  .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+  .stat div{background:#F7F7FB;border-radius:12px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:20px;color:var(--primary)}
+  .stat span{font-size:12px;color:var(--sub)}
+  #mapWrap{position:relative;height:calc(100vh - 230px);min-height:420px;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(31,41,55,.08)}
+  #map{position:absolute;inset:0}
+  .locbtn{position:absolute;right:14px;bottom:14px;z-index:500;width:50px;height:50px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+  .mapnote{position:absolute;left:14px;bottom:14px;z-index:500;background:var(--deep);color:#fff;border-radius:20px;padding:9px 14px;font-weight:800;font-size:13.5px}
+  .pin{width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  .medot{width:18px;height:18px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 8px rgba(37,99,235,.2)}
+  .viewsw{display:flex;background:#E9EAF2;border-radius:12px;padding:3px}
+  .viewsw button{border:0;background:none;padding:9px 14px;border-radius:10px;font-weight:800;font-size:13.5px;color:var(--sub)}
+  .viewsw button.on{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
   .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;margin-right:5px;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
   .live.off{background:#F87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
 
@@ -171,8 +200,8 @@
     <div class="topin">
       <div class="logo"><img src="logo.png" width="30" height="30" alt=""></div>
       <div class="brand">이끌림</div>
-      <div class="who"><span class="live" id="liveDot"></span><b id="meName"></b> <span id="meOffice"></span></div>
-      <button class="topbtn" id="logout">로그아웃</button>
+      <div class="who"><span class="live" id="liveDot"></span><span id="meOffice"></span></div>
+      <button class="mebtn" id="meBtn"><span class="av" id="meAv"></span><b id="meName"></b><span style="opacity:.8">▾</span></button>
     </div>
   </header>
   <main>
@@ -189,7 +218,15 @@
       </div>
     </div>
     <div class="tabs" id="srcTabs"></div>
-    <p class="count" id="count"></p>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <p class="count" id="count" style="margin:0;flex:1"></p>
+      <div class="viewsw"><button id="vList" class="on">목록</button><button id="vMap">지도</button></div>
+    </div>
+    <div id="mapWrap" class="hidden">
+      <div id="map"></div>
+      <div class="mapnote" id="mapNote"></div>
+      <button class="locbtn" id="locBtn" title="내 위치"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.4"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="#2563EB"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/></svg></button>
+    </div>
     <div class="grid" id="grid"></div>
     <div class="empty hidden" id="empty">조건에 맞는 매물이 없습니다.</div>
   </main>
@@ -200,6 +237,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* ================= 설정 (앱과 같은 서버) ================= */
 const SB_URL = "https://ddunlnoplhrqdlgjdvis.supabase.co";
@@ -310,7 +348,120 @@ $("#aGo").onclick = async () => {
   }finally{ btn.disabled=false; btn.textContent=old; }
 };
 
-$("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+async function logout(){ await sb.auth.signOut(); location.reload(); }
+
+/* ================= 내 정보 메뉴 ================= */
+$("#meBtn").onclick = (ev) => {
+  ev.stopPropagation();
+  const old = document.querySelector(".menu"); if(old){ old.remove(); return; }
+  const m = document.createElement("div"); m.className="menu";
+  m.innerHTML = `<div class="mh"><b>${esc(me.name)}</b><div>${esc(me.id)} · ${esc(me.office||"")}</div></div>
+    <button id="mProfile">👤  내 정보 수정</button>
+    <button id="mMine">🏠  내 매물 관리</button>
+    <button id="mAdd">＋  매물 등록</button>
+    <button id="mPw">🔒  비밀번호 변경</button>
+    <button class="out" id="mOut">로그아웃</button>`;
+  document.body.appendChild(m);
+  const close=()=>m.remove();
+  setTimeout(()=>document.addEventListener("click", close, { once:true }), 0);
+  m.onclick=e=>e.stopPropagation();
+  $("#mProfile").onclick=()=>{ close(); openProfile(); };
+  $("#mMine").onclick=()=>{ close(); openMine(); };
+  $("#mAdd").onclick=()=>{ close(); openForm(null); };
+  $("#mPw").onclick=()=>{ close(); openPassword(); };
+  $("#mOut").onclick=logout;
+};
+
+function setMe(){
+  $("#meName").textContent = me.name;
+  $("#meAv").textContent = (me.name||"?").slice(0,1);
+  $("#meOffice").textContent = me.office||"";
+}
+
+function openProfile(){
+  modal(`<div class="sh-head"><button class="x" id="px">‹</button><h2>내 정보</h2><span style="width:60px"></span></div>
+  <div class="sh-body"><div class="detail">
+    ${kv("아이디", me.id)}
+    <label class="f">담당자 이름</label><input class="inp" id="pName" value="${esc(me.name)}">
+    <label class="f">연락처</label><input class="inp" id="pPhone" value="${esc(me.phone)}" inputmode="tel" placeholder="010-0000-0000">
+    <label class="f">사무소 이름</label><input class="inp" id="pOffice" value="${esc(me.office)}">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:16px;font-size:14px"><input type="checkbox" id="pSync" checked> 내 매물의 담당자 이름·연락처도 같이 바꾸기</label>
+    <div class="note">이름·연락처는 앱과 웹 모두에 똑같이 적용됩니다.</div>
+  </div></div>
+  <div class="sh-foot"><button class="btn primary block" id="pSave" style="height:54px">저장</button></div>`);
+  $("#px").onclick=closeModal;
+  $("#pSave").onclick=async()=>{
+    const name=$("#pName").value.trim(), phone=$("#pPhone").value.trim(), office=$("#pOffice").value.trim();
+    if(!name) return toast("담당자 이름을 입력해 주세요");
+    if(phone && phone.replace(/\D/g,"").length<9) return toast("연락처를 정확히 입력해 주세요");
+    const btn=$("#pSave"); btn.disabled=true; btn.textContent="저장 중…";
+    const { error } = await sb.from("profiles").update({ name, phone, office }).eq("id", me.uid);
+    if(error){ btn.disabled=false; btn.textContent="저장"; return toast("저장 실패: "+error.message); }
+    const oldName = me.name;
+    Object.assign(me, { name, phone, office }); setMe();
+    if($("#pSync").checked){
+      const mine=[...rows.values()].filter(r=>r.owner===me.uid);
+      for(const r of mine){
+        const l={...r.l};
+        if(!l.manager || l.manager===oldName) l.manager=name;
+        if(phone) l.phone=phone;
+        await sb.from("listings").update({ data:l, manager:l.manager }).eq("id", l.id);
+        rows.set(l.id, {...r, l});
+      }
+    }
+    closeModal(); render(); toast("내 정보를 저장했습니다");
+  };
+}
+
+function openPassword(){
+  modal(`<div class="sh-head"><button class="x" id="wx">‹</button><h2>비밀번호 변경</h2><span style="width:60px"></span></div>
+  <div class="sh-body"><div class="detail">
+    <label class="f">새 비밀번호</label><input class="inp" id="w1" type="password" autocomplete="new-password" placeholder="6자 이상">
+    <label class="f">새 비밀번호 확인</label><input class="inp" id="w2" type="password" autocomplete="new-password">
+    <div class="note">바꾼 비밀번호는 앱 로그인에도 똑같이 적용됩니다.</div>
+  </div></div>
+  <div class="sh-foot"><button class="btn primary block" id="wSave" style="height:54px">변경하기</button></div>`);
+  $("#wx").onclick=closeModal;
+  $("#wSave").onclick=async()=>{
+    const a=$("#w1").value, b=$("#w2").value;
+    if(a.length<6) return toast("비밀번호는 6자 이상입니다");
+    if(a!==b) return toast("비밀번호 확인이 다릅니다");
+    const { error } = await sb.auth.updateUser({ password:a });
+    if(error) return toast("변경 실패: "+error.message);
+    closeModal(); toast("비밀번호를 바꿨습니다");
+  };
+}
+
+/* ================= 내 매물 관리 ================= */
+let mineTab = "진행중";
+function openMine(){
+  const all=[...rows.values()].filter(r=>r.owner===me.uid || (!r.owner && canEdit(r))).sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0));
+  const ing=all.filter(r=>!r.l.sold), done=all.filter(r=>r.l.sold);
+  const list = mineTab==="진행중"? ing : done;
+  modal(`<div class="sh-head"><button class="x" id="mx">‹</button><h2>내 매물 관리</h2><span style="width:60px"></span></div>
+  <div class="sh-body"><div class="detail">
+    <div class="stat"><div><b>${all.length}</b><span>내 매물</span></div><div><b>${ing.length}</b><span>진행중</span></div><div><b>${done.length}</b><span>거래완료</span></div></div>
+    <div class="tabs" style="margin-top:12px">${["진행중","거래완료"].map(t=>`<button class="seg ${t===mineTab?'on':''}" data-mt="${t}">${t}</button>`).join("")}</div>
+    ${list.length? list.map(r=>`<div class="mine-row">
+      <div class="info" data-open="${esc(r.l.id)}"><div class="t">${esc(title(r.l))}</div><div class="s">${esc(dealLabel(r.l))} · ${esc(addrLine(r.l))}</div><div class="s">등록 ${esc(fmtDate(r.l.createdAt))}</div></div>
+      <button class="mini" data-sold="${esc(r.l.id)}">${r.l.sold?"거래중":"완료"}</button>
+      <button class="mini p" data-edit="${esc(r.l.id)}">수정</button>
+    </div>`).join("") : `<div class="empty" style="padding:30px 0">${mineTab==="진행중"?"등록한 매물이 없습니다.":"거래완료 매물이 없습니다."}</div>`}
+  </div></div>
+  <div class="sh-foot"><button class="btn primary block" id="mNew" style="height:54px;background:var(--coral)">＋ 새 매물 등록</button></div>`);
+  $("#mx").onclick=closeModal;
+  $("#mNew").onclick=()=>openForm(null);
+  const M=$("#modal");
+  M.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{ mineTab=b.dataset.mt; openMine(); });
+  M.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
+  M.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openForm(rows.get(b.dataset.edit)));
+  M.querySelectorAll("[data-sold]").forEach(b=>b.onclick=async()=>{
+    const r=rows.get(b.dataset.sold); const l={...r.l, sold:!r.l.sold, updatedAt:Date.now()};
+    const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", l.id);
+    if(error) return toast("실패: "+error.message);
+    rows.set(l.id,{...r,l}); render(); openMine(); toast(l.sold?"거래완료로 바꿨습니다":"거래중으로 바꿨습니다");
+  });
+}
 
 /* ================= 시작 · 동기화 ================= */
 async function start(){
@@ -319,8 +470,7 @@ async function start(){
   const uid = session.user.id;
   const { data: p } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
   me = { uid, id: p?.login_id || session.user.email.split("@")[0], name: p?.name || session.user.email.split("@")[0], phone: p?.phone||"", office: p?.office||"" };
-  $("#meName").textContent = me.name;
-  $("#meOffice").textContent = me.office? `· ${me.office}` : "";
+  setMe();
   $("#auth").classList.add("hidden"); $("#main").classList.remove("hidden");
   rows.clear(); lastSync = "";
   await pull();
@@ -396,7 +546,7 @@ function render(){
 
   const list=[...rows.values()].filter(matches).sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0));
   $("#count").innerHTML = `매물 <b>${list.length}</b>건 · 전체 ${rows.size}건`;
-  $("#empty").classList.toggle("hidden", list.length>0);
+  $("#empty").classList.toggle("hidden", list.length>0 || view==="map");
   $("#grid").innerHTML = list.map(r=>{
     const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
     return `<div class="item" data-id="${esc(l.id)}">
@@ -410,7 +560,55 @@ function render(){
       </div></div>`;
   }).join("");
   $("#grid").querySelectorAll(".item").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
+  lastList = list;
+  if(view==="map") drawMap();
 }
+
+/* ================= 지도 ================= */
+let view = "list", lastList = [], map = null, layer = null, meMarker = null, fitted = false;
+const DEAL_COLOR = { SALE:"#4F46E5", JEONSE:"#0D9488", MONTHLY:"#F97316" };
+function setView(v){
+  view = v;
+  $("#vList").classList.toggle("on", v==="list"); $("#vMap").classList.toggle("on", v==="map");
+  $("#grid").classList.toggle("hidden", v==="map"); $("#mapWrap").classList.toggle("hidden", v!=="map");
+  $("#empty").classList.toggle("hidden", v==="map" || lastList.length>0);
+  if(v==="map"){
+    if(!map){
+      map = L.map("map", { zoomControl:true }).setView([37.4918,126.7237], 15);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, attribution:"&copy; OpenStreetMap" }).addTo(map);
+      layer = L.layerGroup().addTo(map);
+    }
+    setTimeout(()=>{ map.invalidateSize(); drawMap(); }, 50);
+  }
+}
+$("#vList").onclick=()=>setView("list");
+$("#vMap").onclick=()=>setView("map");
+function drawMap(){
+  if(!map) return;
+  layer.clearLayers();
+  const placed = lastList.filter(r => !r.l.needsGeo && r.l.lat && r.l.lng);
+  const pts = [];
+  placed.forEach(r=>{
+    const l=r.l, d=dealList(l)[0]||"SALE";
+    const icon = L.divIcon({ className:"", html:`<div class="pin" style="background:${DEAL_COLOR[d]}">${esc(String(l.id).slice(0,3))}</div>`, iconSize:[30,30], iconAnchor:[15,15] });
+    const m = L.marker([l.lat,l.lng], { icon }).addTo(layer);
+    m.bindTooltip(`<b>${esc(title(l))}</b><br>${esc(dealLabel(l))}`, { direction:"top", offset:[0,-14] });
+    m.on("click", ()=>openDetail(l.id));
+    pts.push([l.lat,l.lng]);
+  });
+  const waiting = lastList.length - placed.length;
+  $("#mapNote").textContent = `지도 ${placed.length}건` + (waiting? ` · 위치 확인 중 ${waiting}건` : "");
+  if(!fitted && pts.length){ map.fitBounds(pts, { padding:[40,40], maxZoom:17 }); fitted = true; }
+}
+$("#locBtn").onclick=()=>{
+  if(!navigator.geolocation) return toast("이 브라우저는 위치를 지원하지 않습니다");
+  toast("내 위치 찾는 중…");
+  navigator.geolocation.getCurrentPosition(p=>{
+    const ll=[p.coords.latitude,p.coords.longitude];
+    if(meMarker) meMarker.setLatLng(ll); else meMarker=L.marker(ll,{ icon:L.divIcon({className:"",html:'<div class="medot"></div>',iconSize:[18,18],iconAnchor:[9,9]}), zIndexOffset:1000 }).addTo(map);
+    map.setView(ll, 16);
+  }, ()=>toast("위치를 가져오지 못했습니다. 브라우저 위치 권한을 허용해 주세요."), { enableHighAccuracy:true, timeout:10000 });
+};
 $("#q").addEventListener("input", render);
 
 /* ================= 모달 공통 ================= */
