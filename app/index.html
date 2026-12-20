@@ -289,6 +289,8 @@ const REGIONS = {
 };
 
 /* ================= 상태 ================= */
+let staffNames = [];      // 가입한 직원 이름
+let showNoPhoto = false;  // 사진 없는 매물도 보기
 let me = null;            // {uid, id, name, phone, office}
 const rows = new Map();   // id -> {l, owner, updated}
 let lastSync = "";
@@ -452,7 +454,7 @@ function renderMePage(){
     btn.disabled=false; btn.textContent="저장";
     if(error) return toast("저장 실패: "+error.message);
     const oldName = me.name;
-    Object.assign(me, { name, phone, office }); setMe();
+    Object.assign(me, { name, phone, office }); setMe(); loadStaff();
     if($("#pSync").checked){
       for(const r of [...rows.values()].filter(r=>r.owner===me.uid && r.l.source!=="매물지")){
         const l={...r.l};
@@ -489,6 +491,7 @@ async function start(){
   me = { uid, id: p?.login_id || session.user.email.split("@")[0], name: p?.name || session.user.email.split("@")[0], phone: p?.phone||"", office: p?.office||"" };
   setMe();
   $("#auth").classList.add("hidden"); $("#main").classList.remove("hidden");
+  loadStaff();
   rows.clear(); lastSync = "";
   await pull();
   route();
@@ -497,6 +500,10 @@ async function start(){
   setInterval(async()=>{ if(await pull()) refresh(); }, 10000);
 }
 
+async function loadStaff(){
+  const { data } = await sb.from("profiles").select("name").order("name");
+  staffNames = [...new Set((data||[]).map(x=>x.name).filter(Boolean))];
+}
 async function pull(){
   let q = sb.from("listings").select("id,data,owner,deleted,updated_at").order("updated_at",{ascending:true}).limit(2000);
   if(lastSync) q = q.gt("updated_at", lastSync);
@@ -563,8 +570,11 @@ function render(){
   $("#pRooms").classList.toggle("on", F.rooms.length>0 || F.pyMin!=="" || F.pyMax!=="");
   $("#pRooms").textContent = F.rooms.length? "방 "+F.rooms.map(n=>n>=4?"4+":n).join(",")+"개" : "방크기";
 
-  const list=[...rows.values()].filter(matches).sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0));
-  $("#count").innerHTML = `매물 <b>${list.length}</b>건 · 전체 ${rows.size}건`;
+  const all=[...rows.values()].filter(matches).sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0));
+  const noPh = all.filter(r=>!(r.l.photos||[]).some(p=>p.startsWith("http")));
+  const list = showNoPhoto? all : all.filter(r=>!noPh.includes(r));
+  $("#count").innerHTML = `매물 <b>${list.length}</b>건 · <a href="#" id="npToggle" style="color:var(--primary);font-weight:800;text-decoration:none">${showNoPhoto?"사진 있는 매물만 보기":`사진 없는 매물도 보기 (${noPh.length}건) ›`}</a>`;
+  $("#npToggle").onclick=e=>{ e.preventDefault(); showNoPhoto=!showNoPhoto; fitted=false; render(); };
   $("#empty").classList.toggle("hidden", list.length>0 || view==="map");
   $("#grid").innerHTML = list.map(r=>{
     const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
@@ -901,7 +911,9 @@ function statusPanel(l){
     <select data-st style="color:${c};border-color:${c}66;background:${c}1a">
       ${st?"":`<option value="" selected>상태 선택</option>`}${STATUSES.map(x=>`<option ${x===st?"selected":""}>${x}</option>`).join("")}
     </select>
-    <input data-staff value="${esc(l.staff||"")}" placeholder="담당자 입력" maxlength="20">
+    <select data-staff>
+      <option value="" ${!l.staff?"selected":""}>담당자 선택</option>${[...new Set([...staffNames, ...(l.staff?[l.staff]:[])])].map(n=>`<option ${n===l.staff?"selected":""}>${esc(n)}</option>`).join("")}
+    </select>
     <button class="padd" data-padd>📷 사진 추가</button>
   </div>`;
 }
@@ -916,10 +928,8 @@ function bindStatus(root){
     const id=p.dataset.sid;
     p.onclick=e=>e.stopPropagation();
     const sel=p.querySelector("[data-st]"), inp=p.querySelector("[data-staff]");
-    sel.onchange=async()=>{ await setStatus(id, sel.value, inp.value.trim()); toast(`상태: ${sel.value}`); refresh(); };
-    const saveStaff=async()=>{ const r=rows.get(id); if(r && inp.value.trim()!==(r.l.staff||"")){ await setStatus(id, r.l.status||"", inp.value.trim()); toast("담당자를 저장했습니다"); } };
-    inp.onkeydown=e=>{ if(e.key==="Enter") inp.blur(); };
-    inp.onblur=saveStaff;
+    sel.onchange=async()=>{ await setStatus(id, sel.value, inp.value); toast(`상태: ${sel.value}`); refresh(); };
+    inp.onchange=async()=>{ const r=rows.get(id); await setStatus(id, r?.l.status||"", inp.value); toast(inp.value?`담당자: ${inp.value}`:"담당자를 비웠습니다"); refresh(); };
     p.querySelector("[data-padd]").onclick=()=>addPhotosOnly(id, p.querySelector("[data-padd]"));
   });
 }
