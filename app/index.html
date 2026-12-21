@@ -609,7 +609,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "22";
+const APP_VER = "23";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -761,6 +761,27 @@ $("#aGo").onclick = async () => {
   }finally{ btn.disabled=false; btn.textContent=old; }
 };
 
+/* 1시간 동안 안 쓰면 로그인 화면으로 (탭끼리 사용 시각 공유) */
+const IDLE_MS = 60*60*1000;
+let idleMem = 0, idleSaved = 0;
+const idleGet = () => { let v=0; try{ v=+localStorage.getItem("lastActive")||0; }catch(e){} return Math.max(v, idleMem); };
+const idleOver = () => { const t=idleGet(); return t>0 && Date.now()-t>=IDLE_MS; };
+let idleBusy = false;
+async function idleOut(){
+  if(idleBusy) return; idleBusy=true;
+  try{ sessionStorage.setItem("idleOut","1"); }catch(e){}
+  await sb.auth.signOut({ scope:"local" }); // 이 브라우저만 로그아웃 (앱 로그인은 그대로)
+  try{ localStorage.removeItem("lastActive"); }catch(e){}
+  location.reload();
+}
+function idleTouch(){
+  if(me && idleOver()) return idleOut();
+  const n=Date.now(); idleMem=n;
+  if(n-idleSaved>15000){ idleSaved=n; try{ localStorage.setItem("lastActive", n); }catch(e){} }
+}
+["pointerdown","keydown","wheel","touchstart"].forEach(ev=>addEventListener(ev, idleTouch, { passive:true, capture:true }));
+setInterval(()=>{ if(me && idleOver()) idleOut(); }, 30000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && me && idleOver()) idleOut(); });
 async function logout(){ await sb.auth.signOut(); location.reload(); }
 $("#pendRe").onclick=()=>location.reload();
 $("#pendOut").onclick=logout;
@@ -1028,7 +1049,12 @@ function setMe(){
 /* ================= 시작 · 동기화 ================= */
 async function start(){
   const { data:{ session } } = await sb.auth.getSession();
-  if(!session){ $("#auth").classList.remove("hidden"); $("#main").classList.add("hidden"); setAuthMode(false); return; }
+  if(!session){ $("#auth").classList.remove("hidden"); $("#main").classList.add("hidden"); setAuthMode(false);
+    let idle=false; try{ idle=sessionStorage.getItem("idleOut")==="1"; sessionStorage.removeItem("idleOut"); }catch(e){}
+    if(idle){ openAuth(false); $("#aErr").textContent="1시간 동안 사용이 없어 로그아웃됐습니다. 다시 로그인해 주세요."; }
+    return; }
+  if(idleOver()) return idleOut();
+  idleTouch();
   const uid = session.user.id;
   const { data: p } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
   me = { uid, id: p?.login_id || session.user.email.split("@")[0], name: p?.name || session.user.email.split("@")[0], phone: p?.phone||"", office: p?.office||"", isAdmin: !!p?.is_admin };
