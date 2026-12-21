@@ -609,7 +609,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "21";
+const APP_VER = "22";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1201,7 +1201,13 @@ function renderSide(inView){
   head.innerHTML = `지도 안 매물 <b>${inView.length}</b>건`;
   if(!inView.length){ box.innerHTML='<div class="sempty">지금 보이는 지도 안에 매물이 없습니다.<br>지도를 옮기거나 축소해 보세요.</div>'; return; }
   const sorted=[...inView].sort(sortFn()).slice(0, renderSide.n||80);
-  box.innerHTML = sorted.map(r=>{
+  box.innerHTML = sorted.map(sideItem).join("") + (inView.length>sorted.length? `<div class="sempty" id="sideMore" style="cursor:pointer;color:var(--primary);font-weight:800">더 보기 (${sorted.length}/${inView.length})</div>` : "");
+  if(!renderSide.keep) box.scrollTop=0;
+  renderSide.keep=false;
+  const sm=$("#sideMore"); if(sm) sm.onclick=()=>{ renderSide.n=(renderSide.n||80)+80; renderSide.keep=true; renderSide(inView); };
+  box.querySelectorAll(".sitem").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
+}
+function sideItem(r){
     const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
     return `<div class="sitem" data-id="${esc(l.id)}">
       <div class="sth">${ph?`<img src="${esc(ph)}" loading="lazy" alt="">`:"사진 없음"}</div>
@@ -1211,11 +1217,6 @@ function renderSide(inView){
         <div class="sm">${l.pyeong||0}평 · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""}${l.year?` · ${l.year%100}년식`:""}</div>
         <div class="sm">${esc(addrLine(l))}</div>
       </div></div>`;
-  }).join("") + (inView.length>sorted.length? `<div class="sempty" id="sideMore" style="cursor:pointer;color:var(--primary);font-weight:800">더 보기 (${sorted.length}/${inView.length})</div>` : "");
-  if(!renderSide.keep) box.scrollTop=0;
-  renderSide.keep=false;
-  const sm=$("#sideMore"); if(sm) sm.onclick=()=>{ renderSide.n=(renderSide.n||80)+80; renderSide.keep=true; renderSide(inView); };
-  box.querySelectorAll(".sitem").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
 }
 let view = "list", lastList = [], map = null, layer = null, meMarker = null, fitted = false;
 const DEAL_COLOR = { SALE:"#0059DB", JEONSE:"#0D9488", MONTHLY:"#F97316" };
@@ -1250,6 +1251,17 @@ function shortPrice(l){
   const d=dealList(l)[0]||"SALE";
   return d==="SALE"? e(l.salePrice||0) : d==="JEONSE"? "전 "+e(l.jeonsePrice||0) : `월 ${l.deposit||0}/${l.rent||0}`;
 }
+function sameSpot(g){
+  const la=g.map(r=>r.l.lat), ln=g.map(r=>r.l.lng);
+  return Math.max(...la)-Math.min(...la)<0.00015 && Math.max(...ln)-Math.min(...ln)<0.0002; // 약 17m 안
+}
+function openGroup(ids){
+  const g=ids.map(id=>rows.get(id)).filter(Boolean);
+  modal(`<div class="sh-head"><button class="x" id="gx">‹</button><h2>이 위치 매물 ${g.length}건</h2><span style="width:60px"></span></div>
+    <div class="sh-body" id="grpBody">${g.map(sideItem).join("")}</div>`);
+  $("#gx").onclick=closeModal;
+  $("#grpBody").querySelectorAll(".sitem").forEach(e=>e.onclick=()=>{ openDetail(e.dataset.id); $("#dx").onclick=()=>openGroup(ids); });
+}
 let idleBound=false;
 function drawMap(){
   if(!map) return;
@@ -1277,7 +1289,12 @@ function drawMap(){
     } else {
       const sz = g.length>=50? 62 : g.length>=10? 54 : 46;
       el.className="cl"; el.style.width=el.style.height=sz+"px"; el.style.fontSize="16px"; el.textContent=g.length;
-      el.onclick=()=>{ map.setLevel(Math.max(1, lvl-2), { anchor: pos }); };
+      el.onclick=()=>{
+        if(g.length===1) return openDetail(g[0].l.id);
+        // 같은 건물(좌표가 거의 같음)이거나 이미 많이 확대했으면 더 확대해도 안 갈라지므로 목록을 연다
+        if(lvl<=2 || sameSpot(g)) return openGroup(g.map(r=>r.l.id));
+        map.setLevel(Math.max(1, lvl-2), { anchor: pos });
+      };
       const ov=new kakao.maps.CustomOverlay({ position:pos, content:el, yAnchor:.5 }); ov.setMap(map); overlays.push(ov);
     }
   });
@@ -1383,6 +1400,7 @@ function openDetail(id){
       ${kv("출처", l.source||"-")}
     </div>
     <div class="sect"><h4>공시가격 · 공시지가</h4><div class="gs" id="gsBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
+    <div class="sect"><h4>건축물 정보</h4><div class="gs" id="bdBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
     <div class="sect"><h4>진행 상태</h4><div style="display:flex;justify-content:flex-start">${statusPanel(l).replace('width:112px','')}</div></div>
     <div class="sect"><h4>${l.source==="매물지"?"매물 메모":"담당자 정보"}</h4>
       ${l.source==="매물지"?"":kv("담당자", l.manager||"-")}
@@ -1401,7 +1419,7 @@ function openDetail(id){
   const sh=$("#modal").querySelector(".sheet");
   const fab=document.createElement("button"); fab.className="calcfab"; fab.textContent="🧮 대출 계산기"; fab.onclick=()=>openLoanCalc(sh, l); sh.appendChild(fab);
   if(!ed) fab.style.bottom="22px";
-  loadGongsi(l, $("#gsBox"));
+  loadGongsi(l, $("#gsBox")); loadBuilding(l, $("#bdBox"));
   $("#modal").querySelectorAll(".photos img").forEach(im=>im.onclick=()=>{ const lb=document.createElement("div"); lb.className="lightbox"; lb.innerHTML=`<img src="${im.src}">`; lb.onclick=()=>lb.remove(); document.body.appendChild(lb); });
   if(ed){
     $("#dEdit").onclick=()=>openForm(r);
@@ -1538,11 +1556,52 @@ async function loadGongsi(l, box){
   }catch(e){ put(`<div class="kv"><span class="k">조회 실패</span><span class="v" style="font-size:12.5px">${esc(e.message||"")}</span></div>`); }
 }
 
+/* ================= 건축물 정보 (브이월드 용도별건물속성, 공시가격과 같은 키) ================= */
+const bldMem=new Map();
+function dongOf(name){ const m=(name||"").match(/([0-9A-Za-z가-힣]{1,4})\s*동(?=\s|\d|$)/); return m? m[1].replace(/^0+/,"").toUpperCase() : ""; }
+function bldRows(x){ // 한 동의 정보를 [이름, 값] 줄로
+  const t=k=>String(x[k]??"").trim(), n=k=>{ const v=parseFloat(t(k)); return v>0? v : 0; };
+  const area=v=>`${v.toLocaleString(undefined,{maximumFractionDigits:2})}㎡ (${(v/3.3058).toFixed(1)}평)`;
+  const out=[], add=(k,v)=>{ if(v) out.push([k,v]); };
+  add("건물명", [t("buldNm"), t("buldDongNm")].filter(Boolean).join(" "));
+  add("용도", [t("mainPrposCodeNm"), t("detailPrposCodeNm")].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" · "));
+  add("구조", t("strctCodeNm"));
+  add("층수", [n("groundFloorCo")?`지상 ${n("groundFloorCo")}층`:"", n("undgrndFloorCo")?`지하 ${n("undgrndFloorCo")}층`:""].filter(Boolean).join(" / "));
+  add("높이", n("buldHg")? n("buldHg")+"m":"");
+  const d=t("useConfmDe").replace(/\D/g,""); add("사용승인일", d.length===8? `${d.slice(0,4)}.${d.slice(4,6)}.${d.slice(6)}` : "");
+  add("대지면적", n("buldPlotAr")? area(n("buldPlotAr")):"");
+  add("건축면적", n("buldBildngAr")? area(n("buldBildngAr")):"");
+  add("연면적", n("buldTotar")? area(n("buldTotar")):"");
+  add("건폐율 / 용적률", (n("btlRt")||n("measrmtRt"))? `${n("btlRt")||"-"}% / ${n("measrmtRt")||"-"}%`:"");
+  return out;
+}
+async function loadBuilding(l, box){
+  const put=h=>{ if(box.isConnected) box.innerHTML=h; };
+  const msg=(a,b="")=>put(`<div class="kv"><span class="k">${esc(a)}</span><span class="v" style="font-size:12.5px">${esc(b)}</span></div>`);
+  try{
+    if(!gongsiCfg){ const { data, error } = await sb.rpc("gongsi_key"); if(error) throw error; gongsiCfg=data||{}; }
+    if(!gongsiCfg.key) return msg("API 키 없음","관리자가 키를 넣으면 표시됩니다");
+    let list=bldMem.get(l.id);
+    if(!list){
+      const pnu=await getPnu(l); if(!pnu) return msg("주소로 필지를 찾지 못했습니다");
+      const j=await vworld("getBuildingUse",{ pnu }); if(!j) return msg("조회 실패","잠시 후 다시 열어 주세요");
+      list=fieldsOf(j).filter(x=>x.mainPrposCodeNm||x.buldTotar||x.strctCodeNm);
+      if(!list.length){ const code=JSON.stringify(j).match(/"resultCode"\s*:\s*"([A-Z_]+)"/)?.[1]; if(code && code!=="OK") return msg("조회 실패",code); return msg("건축물 자료가 없습니다"); }
+      list.sort((a,b)=>(+b.buldTotar||0)-(+a.buldTotar||0));
+      bldMem.set(l.id,list);
+    }
+    const dg=dongOf(l.name);
+    const mine=dg? list.filter(x=>String(x.buldDongNm||"").trim().replace(/동$/,"").replace(/^0+/,"").toUpperCase()===dg) : [];
+    const x=mine[0]||list[0];
+    put(bldRows(x).map(([k,v])=>kv(k,v)).join("") + (list.length>1? `<div class="sub" style="margin-top:6px">이 지번의 건물 ${list.length}동 중 ${mine.length?"해당 동":"가장 큰 건물"} 기준입니다</div>`:""));
+  }catch(e){ msg("조회 실패", e.message||""); }
+}
+
 /* ================= 등록 · 수정 ================= */
 function openForm(r){
   const e = r? r.l : null;
   const l = e? JSON.parse(JSON.stringify(e)) : {
-    id:newId("W"), name:"", area:"", lat:37.4918, lng:126.7237, pyeong:20, rooms:2, bath:1, elev:-1, deals:["SALE"],
+    id:newId("W"), name:"", area:"", lat:37.4918, lng:126.7237, pyeong:0, rooms:2, bath:1, elev:-1, deals:["SALE"],
     salePrice:0, jeonsePrice:0, deposit:0, rent:0, source:"온하우스", photo:false, manager:me.name, phone:me.phone,
     doorPw:"", memo:"", btype:"빌라", sold:false, createdAt:Date.now(), address:"", sido:"인천광역시", gu:"부평구",
     photos:[], needsGeo:true, owner:"", road:"", updatedAt:Date.now()
@@ -1562,7 +1621,7 @@ function openForm(r){
       </div>
       <label class="f">동</label><select class="inp" id="fDong">${(REGIONS[l.sido]?.[Object.keys(REGIONS[l.sido]).find(g=>(l.gu||"").startsWith(g))||Object.keys(REGIONS[l.sido])[0]]||"").split(" ").map(x=>`<option ${l.area===x?'selected':''}>${x}</option>`).join("")}</select>
       <div class="row2">
-        <div><label class="f">평수</label><input class="inp" id="fPy" inputmode="numeric" value="${l.pyeong||""}"></div>
+        <div><label class="f">평수</label><input class="inp" id="fPy" inputmode="numeric" placeholder="0" value="${l.pyeong||""}"></div>
         <div><label class="f">준공연도</label><input class="inp" id="fYear" inputmode="numeric" value="${l.year||""}" placeholder="예: 2014"></div>
         <div><label class="f">방 개수</label><input class="inp" id="fRooms" inputmode="numeric" value="${l.rooms||""}"><label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13.5px;font-weight:700"><input type="checkbox" id="fHalf" ${l.half?"checked":""}> 1.5룸</label></div>
         <div><label class="f">화장실</label><input class="inp" id="fBath" inputmode="numeric" value="${l.bath||""}"></div>
