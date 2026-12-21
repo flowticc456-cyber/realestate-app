@@ -311,7 +311,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "15";
+const APP_VER = "16";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -969,7 +969,7 @@ function openLoanCalc(sheet, l){
       <label class="f">대상</label>
       <div class="chips">${P.types.map(([t,v],i)=>`<button class="chipb ${i===S.type?'on':''}" data-ty="${i}">${t}</button>`).join("")}</div>
       <label class="f">대출 비율 (LTV)</label>
-      <div class="chips">${[70,80].map(v=>`<button class="chipb ${S.ltv===v?'on':''}" data-lt="${v}">${v}%</button>`).join("")}</div>
+      <div class="chips">${[60,70,80].map(v=>`<button class="chipb ${S.ltv===v?'on':''}" data-lt="${v}">${v}%</button>`).join("")}</div>
       <div class="row2">
         <div><label class="f">금리 (%) · 직접 입력</label><input class="inp" id="cRate" inputmode="decimal" placeholder="예: 4.5" value="${esc(S.rate)}"></div>
         <div><label class="f">기간 (년)</label><select class="inp" id="cYears">${[10,15,20,25,30,35,40].map(y=>`<option ${y===S.years?"selected":""}>${y}</option>`).join("")}</select></div>
