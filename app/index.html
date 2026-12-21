@@ -40,6 +40,126 @@
   .link{background:none;border:0;color:var(--primary);font-weight:700;font-size:14.5px;padding:12px}
   .err{color:var(--danger);font-size:13.5px;margin-top:10px;min-height:18px}
 
+  /* ===== 첫 화면(소개) ===== */
+  #auth{display:block!important;min-height:auto}
+  #auth.hidden{display:none!important}
+  .lp{background:#fff;color:var(--text)}
+  .lp-in{max-width:1160px;margin:0 auto;padding:0 22px}
+  .lp-nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid rgba(17,24,39,.06)}
+  .lp-nav .lp-in{display:flex;align-items:center;gap:20px;height:64px}
+  .lp-brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.4px;color:var(--text);text-decoration:none}
+  .lp-logo{width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:0 2px 10px rgba(79,70,229,.25);display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+  .lp-logo img{width:100%;height:100%;object-fit:contain}
+  .lp-logo.lg{width:64px;height:64px;border-radius:18px}
+  .lp-links{display:flex;gap:4px;margin-left:16px}
+  .lp-links a{color:#4B5563;text-decoration:none;font-weight:600;font-size:15px;padding:8px 12px;border-radius:10px}
+  .lp-links a:hover{background:#F3F4F6;color:var(--text)}
+  .lp-cta{margin-left:auto;display:flex;gap:8px}
+  .lp-btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:14.5px;background:linear-gradient(135deg,var(--primary),var(--violet));color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.28);transition:transform .15s,box-shadow .15s}
+  .lp-btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(79,70,229,.34)}
+  .lp-btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line);box-shadow:none}
+  .lp-btn.white{background:#fff;color:var(--primary);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .lp-btn.big{padding:16px 26px;font-size:16.5px;border-radius:14px}
+  .lp-btn.block{width:100%;padding:14px}
+  .lp-hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% -10%,rgba(139,92,246,.18),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(79,70,229,.14),transparent 60%),linear-gradient(180deg,#F7F7FF,#fff)}
+  .lp-hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:72px;padding-bottom:84px}
+  .lp-badge{display:inline-block;background:#EEF2FF;color:var(--primary);font-weight:800;font-size:13px;padding:7px 12px;border-radius:999px}
+  .lp-copy h1{font-size:54px;line-height:1.14;letter-spacing:-1.6px;font-weight:900;margin:18px 0 18px}
+  .lp-copy h1 em{font-style:normal;background:linear-gradient(135deg,var(--primary),var(--violet) 60%,var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lp-copy>p{font-size:17.5px;line-height:1.7;color:#4B5563;margin:0 0 28px}
+  .lp-hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+  .lp-dl{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .lp-store{display:inline-flex;align-items:center;gap:10px;background:#111827;color:#fff;text-decoration:none;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14.5px}
+  .lp-store small{display:block;font-size:11px;font-weight:600;opacity:.7}
+  .lp-store .ic{font-size:18px}
+  .lp-store.off{background:#F3F4F6;color:#374151}
+  .lp-visual{position:relative;height:560px}
+  .phone{position:absolute;left:50%;top:0;transform:translateX(-50%) rotate(-2deg);width:290px;height:560px;border-radius:44px;background:#0B0B12;padding:12px;box-shadow:0 40px 80px rgba(46,42,122,.35),0 0 0 2px #2A2A35 inset;animation:lpFloat 6s ease-in-out infinite}
+  .scr{width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+  .ph-top{background:linear-gradient(135deg,var(--deep),var(--primary));color:#fff;padding:30px 16px 12px;font-weight:800;font-size:15px;display:flex;flex-direction:column;gap:8px}
+  .ph-chip{font-size:11px;font-weight:700;background:rgba(255,255,255,.18);border-radius:999px;padding:5px 10px;align-self:flex-start}
+  .ph-map{position:relative;height:250px;background:
+    linear-gradient(90deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/120px 100%,
+    linear-gradient(0deg,transparent 47%,#fff 47%,#fff 53%,transparent 53%) 0 0/100% 90px,
+    linear-gradient(135deg,#E8F1E4,#EEF3EA 40%,#E3EDF6)}
+  .pin{position:absolute;font-size:11px;font-weight:800;color:#fff;background:var(--sale);padding:5px 8px;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.18);white-space:nowrap}
+  .pin::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:inherit}
+  .pin.j{background:var(--jeonse)} .pin.m{background:var(--monthly)}
+  .pin.p1{left:18px;top:30px;border-top-color:var(--sale)} .pin.p2{left:140px;top:70px} .pin.p3{left:60px;top:150px} .pin.p4{left:160px;top:180px}
+  .clu{position:absolute;width:38px;height:38px;border-radius:50%;background:rgba(79,70,229,.9);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.8)}
+  .clu.c1{left:200px;top:24px} .clu.c2{left:20px;top:200px;background:rgba(13,148,136,.9)}
+  .me{position:absolute;left:120px;top:120px;width:16px;height:16px;border-radius:50%;background:#3B82F6;border:3px solid #fff;box-shadow:0 0 0 8px rgba(59,130,246,.2)}
+  .ph-card{display:flex;gap:10px;background:#fff;margin:10px 12px 0;border-radius:16px;padding:10px;box-shadow:0 4px 14px rgba(31,41,55,.08)}
+  .ph-card b{display:block;font-size:12.5px} .ph-card span{display:block;font-size:11px;color:var(--sub);margin:2px 0}
+  .ph-card em{font-style:normal;font-weight:900;font-size:13px;color:var(--sale)} .ph-card em.j{color:var(--jeonse)}
+  .ph-img{width:58px;height:58px;border-radius:12px;flex:none;background:linear-gradient(135deg,#C7D2FE,#A5B4FC)}
+  .ph-img.b{background:linear-gradient(135deg,#99F6E4,#5EEAD4)}
+  .float{position:absolute;background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 18px 40px rgba(31,41,55,.16);font-size:13px;animation:lpFloat 7s ease-in-out infinite}
+  .float b{display:block;font-size:14px} .float span{color:var(--sub)}
+  .float.f1{left:0;top:90px;animation-delay:-2s} .float.f2{right:0;bottom:90px;animation-delay:-4s}
+  @keyframes lpFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+  .lp-sec{padding:96px 0}
+  .lp-sec.alt{background:#F8F9FD}
+  .lp-eyebrow{color:var(--primary);font-weight:800;font-size:14px;margin:0 0 8px;text-align:center}
+  .lp-sec h2,.lp-final h2{font-size:36px;letter-spacing:-1px;font-weight:900;margin:0 0 44px;text-align:center}
+  .lp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .lp-feat{background:#fff;border:1px solid #EEF0F5;border-radius:22px;padding:28px;transition:transform .2s,box-shadow .2s}
+  .lp-feat:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(31,41,55,.08)}
+  .lp-feat i{font-style:normal;font-size:26px;width:54px;height:54px;border-radius:16px;background:#EEF2FF;display:flex;align-items:center;justify-content:center}
+  .lp-feat h3{font-size:19px;margin:18px 0 8px;font-weight:800}
+  .lp-feat p{margin:0;color:#4B5563;line-height:1.65;font-size:15px}
+  .lp-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+  .lp-steps>div{background:#fff;border-radius:22px;padding:28px;box-shadow:0 4px 18px rgba(31,41,55,.05)}
+  .lp-steps span{display:inline-flex;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--violet));color:#fff;font-weight:900;align-items:center;justify-content:center}
+  .lp-steps h3{margin:16px 0 8px;font-size:19px;font-weight:800} .lp-steps p{margin:0;color:#4B5563;line-height:1.65}
+  .lp-price{display:grid;grid-template-columns:repeat(2,minmax(0,380px));gap:18px;justify-content:center}
+  .lp-plan{border:1px solid var(--line);border-radius:24px;padding:30px;background:#fff}
+  .lp-plan.on{border:2px solid var(--primary);box-shadow:0 24px 50px rgba(79,70,229,.14)}
+  .lp-plan .tag{font-size:12px;font-weight:800;color:#fff;background:var(--primary);padding:5px 10px;border-radius:999px}
+  .lp-plan .tag.gray{background:#9CA3AF}
+  .lp-plan h3{margin:14px 0 6px;font-size:20px;font-weight:800}
+  .lp-plan .amt{font-size:44px;font-weight:900;letter-spacing:-1px} .lp-plan .amt small{font-size:18px;margin-left:2px}
+  .lp-plan .amt.sm{font-size:24px;color:var(--sub);padding:12px 0}
+  .lp-plan ul{list-style:none;padding:0;margin:16px 0 22px} .lp-plan li{padding:7px 0 7px 26px;position:relative;color:#374151}
+  .lp-plan li::before{content:"✓";position:absolute;left:0;color:var(--primary);font-weight:900}
+  .lp-faq{max-width:760px} .lp-faq details{background:#fff;border-radius:16px;padding:18px 22px;margin-bottom:10px;box-shadow:0 2px 10px rgba(31,41,55,.04)}
+  .lp-faq summary{font-weight:800;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+  .lp-faq summary::after{content:"+";color:var(--primary);font-size:20px;line-height:1} .lp-faq details[open] summary::after{content:"−"}
+  .lp-faq details p{margin:12px 0 0;color:#4B5563;line-height:1.7}
+  .lp-final{background:linear-gradient(135deg,var(--deep),var(--primary) 55%,var(--violet));color:#fff;text-align:center;padding:88px 0}
+  .lp-final h2{margin-bottom:10px} .lp-final p{opacity:.85;margin:0 0 28px;font-size:17px}
+  .lp-foot{background:#0F1020;color:#9CA3AF;padding:40px 0;font-size:13.5px}
+  .lp-foot .lp-brand{color:#fff;font-size:17px} .lp-foot .lp-logo{width:28px;height:28px}
+  .lp-foot-links{display:flex;gap:18px;margin:16px 0 8px;flex-wrap:wrap} .lp-foot-links a{color:#D1D5DB;text-decoration:none}
+  .lp-foot p{margin:0}
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease} .rv.in{opacity:1;transform:none}
+  /* 로그인 창 */
+  .auth-ov{position:fixed;inset:0;z-index:100;background:rgba(15,16,32,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:ovIn .2s}
+  .auth-sheet{position:relative;width:100%;max-width:420px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:26px;padding:28px 24px 18px;box-shadow:0 30px 80px rgba(0,0,0,.3);animation:shIn .28s cubic-bezier(.2,.9,.3,1.2)}
+  .auth-sheet.doc{max-width:640px}
+  .docbody{color:#374151;line-height:1.75;font-size:14.5px} .docbody h4{margin:18px 0 4px;color:var(--text)}
+  .auth-x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:#F3F4F6;font-size:15px;color:#4B5563}
+  .auth-head{text-align:center;margin-bottom:16px} .auth-head h2{margin:12px 0 2px;font-size:22px;font-weight:900} .auth-head p{margin:0}
+  .seg{display:flex;background:#F3F4F6;border-radius:14px;padding:4px;margin-bottom:4px}
+  .seg button{flex:1;border:0;background:none;padding:10px;border-radius:11px;font-weight:800;color:#6B7280;font-size:14.5px}
+  .seg button.on{background:#fff;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .pwrap{position:relative} .pwrap .inp{padding-right:60px}
+  .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--primary);font-weight:700;font-size:13px;padding:8px}
+  .agree{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13.5px;color:#4B5563} .agree input{margin-top:2px;width:17px;height:17px;accent-color:var(--primary)}
+  .agree a{color:var(--primary);font-weight:700}
+  @keyframes ovIn{from{opacity:0}} @keyframes shIn{from{opacity:0;transform:translateY(30px) scale(.97)}}
+  @media(max-width:900px){
+    .lp-links{display:none} .lp-hero-in{grid-template-columns:1fr;padding-top:40px;padding-bottom:40px;gap:10px}
+    .lp-copy{text-align:center} .lp-hero-cta,.lp-dl{justify-content:center}
+    .lp-copy h1{font-size:38px;letter-spacing:-1px} .lp-copy>p{font-size:16px} .lp-copy>p br{display:none}
+    .lp-visual{height:500px;transform:scale(.9)} .float.f1{left:-6px} .float.f2{right:-6px}
+    .lp-grid,.lp-steps{grid-template-columns:1fr} .lp-price{grid-template-columns:1fr}
+    .lp-sec{padding:64px 0} .lp-sec h2,.lp-final h2{font-size:27px;margin-bottom:28px}
+    .lp-cta .lp-btn.ghost{display:none}
+    .lp-hero-cta .lp-btn{flex:1;min-width:140px}
+  }
+  @media(max-width:520px){ .auth-ov{align-items:flex-end;padding:0} .auth-sheet{border-radius:26px 26px 0 0;max-height:94vh;padding-bottom:max(18px,env(safe-area-inset-bottom))} @keyframes shIn{from{transform:translateY(100%)}} }
+
   /* 상단 */
   header.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--deep),var(--primary));color:#fff}
   .topin{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 18px}
@@ -218,36 +338,125 @@
 </head>
 <body>
 
-<!-- ================= 로그인 / 회원가입 ================= -->
+<!-- ================= 첫 화면(소개) + 로그인 / 회원가입 ================= -->
 <section id="auth" class="hidden">
-  <div class="hero">
-    <div class="logo"><img src="logo.png" width="72" height="72" alt=""></div>
-    <h1>부동산</h1>
-    <p id="authSub">담당자 로그인</p>
-  </div>
-  <div class="authbox">
-    <div class="card">
-      <h2 id="authTitle" style="margin:0 0 4px;font-size:18px;font-weight:800">로그인</h2>
-      <label class="f">아이디</label>
-      <input class="inp" id="aId" placeholder="영문·숫자 4~20자" autocomplete="username" autocapitalize="off">
-      <label class="f">비밀번호</label>
-      <input class="inp" id="aPw" type="password" placeholder="6자 이상" autocomplete="current-password">
-      <div id="signupFields" class="hidden">
-        <label class="f">비밀번호 확인</label>
-        <input class="inp" id="aPw2" type="password" autocomplete="new-password">
-        <label class="f">담당자 이름</label>
-        <input class="inp" id="aName" placeholder="예: 윤도현">
-        <label class="f">연락처</label>
-        <input class="inp" id="aPhone" placeholder="010-0000-0000" inputmode="tel">
-        <label class="f">사무소 이름</label>
-        <input class="inp" id="aOffice" placeholder="예: OO공인중개사">
+ <div class="lp">
+  <nav class="lp-nav"><div class="lp-in">
+    <a class="lp-brand" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false"><span class="lp-logo"><img src="logo.png" alt=""></span>부동산</a>
+    <div class="lp-links"><a href="#lpF">기능</a><a href="#lpH">사용 방법</a><a href="#lpP">요금</a><a href="#lpQ">자주 묻는 질문</a></div>
+    <div class="lp-cta"><button class="lp-btn ghost" data-auth="login">로그인</button><button class="lp-btn" data-auth="signup">무료로 시작</button></div>
+  </div></nav>
+
+  <header class="lp-hero"><div class="lp-in lp-hero-in">
+    <div class="lp-copy">
+      <span class="lp-badge">공인중개사 전용 매물 관리</span>
+      <h1>사무소 매물,<br><em>지도 한 장</em>으로 끝.</h1>
+      <p>매물장 사진 한 장이면 매물이 등록되고, 지도에서 가격별로 한눈에 봅니다.<br>직원 모두가 앱과 웹에서 같은 매물을 실시간으로 함께 씁니다.</p>
+      <div class="lp-hero-cta">
+        <button class="lp-btn big" data-auth="signup">무료로 시작하기</button>
+        <button class="lp-btn big ghost" data-auth="login">로그인</button>
       </div>
-      <div class="err" id="aErr"></div>
+      <div class="lp-dl">
+        <a class="lp-store" href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk"><span class="ic">▶</span><span><small>안드로이드</small>앱 내려받기</span></a>
+        <span class="lp-store off"><span class="ic"></span><span><small>아이폰</small>웹으로 바로 사용</span></span>
+      </div>
     </div>
-    <button class="btn primary block" id="aGo" style="margin-top:14px;height:56px">로그인</button>
+    <div class="lp-visual" aria-hidden="true">
+      <div class="phone"><div class="scr">
+        <div class="ph-top"><span>매물 지도</span><span class="ph-chip">전체 · 매매 · 전세 · 월세</span></div>
+        <div class="ph-map">
+          <span class="pin p1">매매 1.5억</span><span class="pin p2 j">전세 9천</span><span class="pin p3 m">500/45</span><span class="pin p4">매매 2.3억</span>
+          <span class="clu c1">12</span><span class="clu c2">7</span><span class="me"></span>
+        </div>
+        <div class="ph-card"><div class="ph-img"></div><div><b>신축 투룸 · 방2 화1</b><span>부평동 · 엘베 · 남향</span><em>매매 1억 5,800</em></div></div>
+        <div class="ph-card"><div class="ph-img b"></div><div><b>아파트 25평 · 방3 화2</b><span>주안동 · 주차가능</span><em class="j">전세 2억 1천</em></div></div>
+      </div></div>
+      <div class="float f1"><b>📷 매물장 사진 인식</b><span>표 한 장 → 매물 32개 등록</span></div>
+      <div class="float f2"><b>🏦 대출 계산</b><span>디딤돌 · 생애최초 80%</span></div>
+    </div>
+  </div></header>
+
+  <section class="lp-sec" id="lpF"><div class="lp-in">
+    <p class="lp-eyebrow">기능</p><h2>중개 업무에 필요한 건 다 넣었습니다</h2>
+    <div class="lp-grid">
+      <div class="lp-feat"><i>🗺️</i><h3>지도로 보는 매물</h3><p>카카오맵 위에 매물 수와 가격이 바로 보입니다. 동네별로 모아 보고, 누르면 사진과 상세 정보가 열립니다.</p></div>
+      <div class="lp-feat"><i>📷</i><h3>사진 한 장으로 등록</h3><p>손으로 쓴 매물장이나 엑셀 표를 찍으면 주소·가격·호수·방 개수를 읽어 한 번에 등록합니다.</p></div>
+      <div class="lp-feat"><i>🏦</i><h3>공시가격 · 대출 계산</h3><p>주소만 있으면 공시가격과 공시지가를 불러오고, 디딤돌·생애최초·일반 대출 한도와 월 상환액을 계산합니다.</p></div>
+      <div class="lp-feat"><i>👥</i><h3>사무소 전체가 함께</h3><p>담당자 지정, 상태(업로드 전·완료·거래완료) 관리, 가입 승인까지. 직원 누구나 같은 매물을 봅니다.</p></div>
+      <div class="lp-feat"><i>🔎</i><h3>조건 검색 · 정렬</h3><p>지역, 거래 종류, 가격, 방 개수, 엘리베이터, 주차로 거르고 최신순·가격순으로 정렬합니다.</p></div>
+      <div class="lp-feat"><i>⚡</i><h3>앱과 웹 실시간 동기화</h3><p>현장에서 폰으로 올린 사진이 사무실 PC에 바로 뜹니다. 앱은 자동으로 최신 버전을 받습니다.</p></div>
+    </div>
+  </div></section>
+
+  <section class="lp-sec alt" id="lpH"><div class="lp-in">
+    <p class="lp-eyebrow">사용 방법</p><h2>3단계면 시작합니다</h2>
+    <div class="lp-steps">
+      <div><span>1</span><h3>사무소로 가입</h3><p>아이디와 사무소 이름만 입력하면 됩니다. 대표가 승인하면 바로 사용할 수 있어요.</p></div>
+      <div><span>2</span><h3>매물 올리기</h3><p>매물장을 찍거나 직접 입력하세요. 사진은 웹에서는 끌어다 놓기만 하면 됩니다.</p></div>
+      <div><span>3</span><h3>지도에서 보고 브리핑</h3><p>손님 조건에 맞는 매물을 지도에서 고르고, 대출 계산까지 그 자리에서 보여주세요.</p></div>
+    </div>
+  </div></section>
+
+  <section class="lp-sec" id="lpP"><div class="lp-in">
+    <p class="lp-eyebrow">요금</p><h2>지금은 무료로 써 보세요</h2>
+    <div class="lp-price">
+      <div class="lp-plan on"><span class="tag">베타</span><h3>무료 체험</h3><div class="amt">0<small>원</small></div><ul><li>매물·사진 무제한 등록</li><li>앱 + 웹 동시 사용</li><li>지도 · 사진 인식 · 대출 계산 전부</li><li>직원 계정 여러 개</li></ul><button class="lp-btn block" data-auth="signup">무료로 시작하기</button></div>
+      <div class="lp-plan"><span class="tag gray">정식 출시</span><h3>사무소 요금제</h3><div class="amt sm">월 이용료</div><ul><li>정식 출시 전에 미리 안내합니다</li><li>베타 사용자는 데이터 그대로 이어서 사용</li><li>자동 결제 전 반드시 동의를 받습니다</li></ul><button class="lp-btn block ghost" data-auth="login">로그인</button></div>
+    </div>
+  </div></section>
+
+  <section class="lp-sec alt" id="lpQ"><div class="lp-in lp-faq">
+    <p class="lp-eyebrow">자주 묻는 질문</p><h2>궁금한 점</h2>
+    <details><summary>아이폰에서도 쓸 수 있나요?</summary><p>네. 아이폰은 사파리에서 이 주소로 접속해 로그인하면 됩니다. 공유 버튼 → ‘홈 화면에 추가’를 누르면 앱처럼 쓸 수 있어요.</p></details>
+    <details><summary>앱과 웹의 매물이 같은가요?</summary><p>같은 계정, 같은 매물입니다. 한쪽에서 고치면 다른 쪽에도 몇 초 안에 반영됩니다.</p></details>
+    <details><summary>다른 사무소가 우리 매물을 볼 수 있나요?</summary><p>아니요. 가입 승인을 받은 우리 사무소 직원만 볼 수 있습니다.</p></details>
+    <details><summary>매물장 사진 인식은 어떤 걸 읽나요?</summary><p>엑셀·한글 표를 찍은 사진, 손글씨 매물장 모두 읽습니다. 못 읽은 줄은 따로 표시돼서 직접 고칠 수 있어요.</p></details>
+    <details><summary>가입하면 바로 쓸 수 있나요?</summary><p>가입 후 사무소 관리자가 승인하면 바로 매물을 볼 수 있습니다.</p></details>
+  </div></section>
+
+  <section class="lp-final"><div class="lp-in">
+    <h2>오늘 매물, 오늘 지도에 올리세요</h2>
+    <p>가입은 1분이면 끝납니다.</p>
+    <button class="lp-btn big white" data-auth="signup">무료로 시작하기</button>
+  </div></section>
+
+  <footer class="lp-foot"><div class="lp-in">
+    <div class="lp-brand sm"><span class="lp-logo"><img src="logo.png" alt=""></span>부동산</div>
+    <div class="lp-foot-links"><a href="#" data-doc="terms">이용약관</a><a href="#" data-doc="privacy"><b>개인정보처리방침</b></a><a href="#lpQ">고객센터</a></div>
+    <p>© 2026 부동산. 공인중개사를 위한 매물 관리 서비스.</p>
+  </div></footer>
+ </div>
+
+ <!-- 로그인 / 회원가입 창 -->
+ <div class="auth-ov hidden" id="authOv">
+  <div class="auth-sheet">
+    <button class="auth-x" id="authX" aria-label="닫기">✕</button>
+    <div class="auth-head"><span class="lp-logo lg"><img src="logo.png" alt=""></span><h2 id="authTitle">로그인</h2><p class="sub" id="authSub">담당자 로그인</p></div>
+    <div class="seg" id="authSeg"><button data-m="login" class="on">로그인</button><button data-m="signup">회원가입</button></div>
+    <label class="f">아이디</label>
+    <input class="inp" id="aId" placeholder="영문·숫자 4~20자" autocomplete="username" autocapitalize="off">
+    <label class="f">비밀번호</label>
+    <div class="pwrap"><input class="inp" id="aPw" type="password" placeholder="6자 이상" autocomplete="current-password"><button type="button" class="eye" data-eye="aPw">보기</button></div>
+    <div id="signupFields" class="hidden">
+      <label class="f">비밀번호 확인</label>
+      <input class="inp" id="aPw2" type="password" autocomplete="new-password">
+      <label class="f">담당자 이름</label>
+      <input class="inp" id="aName" placeholder="예: 윤도현">
+      <label class="f">연락처</label>
+      <input class="inp" id="aPhone" placeholder="010-0000-0000" inputmode="tel">
+      <label class="f">사무소 이름</label>
+      <input class="inp" id="aOffice" placeholder="예: OO공인중개사">
+      <label class="agree"><input type="checkbox" id="aAgree"> <span><a href="#" data-doc="terms">이용약관</a>과 <a href="#" data-doc="privacy">개인정보처리방침</a>에 동의합니다</span></label>
+    </div>
+    <div class="err" id="aErr"></div>
+    <button class="btn primary block" id="aGo" style="margin-top:6px;height:54px">로그인</button>
     <div style="text-align:center"><button class="link" id="aSwitch">처음이신가요?  회원가입</button></div>
-    <p class="sub" style="text-align:center">앱과 같은 계정 · 같은 매물을 씁니다.</p>
+    <p class="sub" style="text-align:center;margin:0">앱과 같은 계정 · 같은 매물을 씁니다.</p>
   </div>
+ </div>
+
+ <!-- 약관 창 -->
+ <div class="auth-ov hidden" id="docOv"><div class="auth-sheet doc"><button class="auth-x" id="docX" aria-label="닫기">✕</button><h2 id="docTitle"></h2><div id="docBody" class="docbody"></div></div></div>
 </section>
 
 <section id="pending" class="hidden"><div class="pending"><div class="card">
@@ -311,7 +520,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "18";
+const APP_VER = "19";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -390,8 +599,39 @@ function setAuthMode(s){
   $("#aGo").textContent = s? "가입하고 시작하기" : "로그인";
   $("#aSwitch").textContent = s? "이미 계정이 있나요?  로그인" : "처음이신가요?  회원가입";
   $("#aErr").textContent = "";
+  document.querySelectorAll("#authSeg button").forEach(b=>b.classList.toggle("on", (b.dataset.m==="signup")===s));
+  $("#aPw").setAttribute("autocomplete", s? "new-password":"current-password");
 }
 $("#aSwitch").onclick = () => setAuthMode(!signup);
+document.querySelectorAll("#authSeg button").forEach(b=> b.onclick = () => setAuthMode(b.dataset.m==="signup"));
+function openAuth(s){ setAuthMode(s); $("#authOv").classList.remove("hidden"); document.body.style.overflow="hidden"; setTimeout(()=>$("#aId").focus(),250); }
+function closeOv(id){ $(id).classList.add("hidden"); if($("#authOv").classList.contains("hidden") && $("#docOv").classList.contains("hidden")) document.body.style.overflow=""; }
+document.querySelectorAll("[data-auth]").forEach(b=> b.addEventListener("click", e => { e.preventDefault(); openAuth(b.dataset.auth==="signup"); }));
+$("#authX").onclick = () => closeOv("#authOv");
+$("#docX").onclick = () => closeOv("#docOv");
+["#authOv","#docOv"].forEach(id => $(id).addEventListener("click", e => { if(e.target.id===id.slice(1)) closeOv(id); }));
+document.addEventListener("keydown", e => { if(e.key==="Escape"){ if(!$("#docOv").classList.contains("hidden")) closeOv("#docOv"); else if(!$("#authOv").classList.contains("hidden")) closeOv("#authOv"); } });
+document.querySelectorAll("[data-eye]").forEach(b=> b.onclick = () => { const i=$("#"+b.dataset.eye); const show=i.type==="password"; i.type=show?"text":"password"; b.textContent=show?"숨기기":"보기"; });
+const DOCS = {
+  terms:["이용약관",`<h4>제1조 (목적)</h4>이 약관은 ‘부동산’(이하 서비스)이 공인중개사무소에 제공하는 매물 관리 서비스의 이용 조건을 정합니다.
+<h4>제2조 (가입과 승인)</h4>회원은 아이디·이름·연락처·사무소 이름을 입력해 가입을 신청하고, 사무소 관리자의 승인을 받은 뒤 서비스를 이용합니다.
+<h4>제3조 (회원의 의무)</h4>회원은 사실에 맞는 매물 정보를 등록해야 하며, 소유자 연락처·현관 비밀번호 등 민감한 정보는 업무 목적으로만 사용합니다.
+<h4>제4조 (요금)</h4>현재는 무료 체험 기간입니다. 유료 전환 시 요금과 결제 방법을 미리 알리고, 회원의 동의를 받은 경우에만 결제합니다.
+<h4>제5조 (서비스 중단)</h4>점검·장애 등으로 서비스가 잠시 중단될 수 있으며, 가능한 한 미리 알립니다.
+<h4>제6조 (탈퇴)</h4>회원은 언제든 탈퇴를 요청할 수 있고, 요청 시 개인정보는 관련 법령이 정한 기간이 지나면 지체 없이 삭제합니다.`],
+  privacy:["개인정보처리방침",`<h4>1. 수집 항목</h4>아이디, 비밀번호(암호화 저장), 담당자 이름, 연락처, 사무소 이름. 회원이 등록한 매물 정보와 사진.
+<h4>2. 이용 목적</h4>회원 확인, 가입 승인, 사무소 내 매물 공유와 담당자 표시.
+<h4>3. 보관 기간</h4>탈퇴 시까지. 법령이 보관을 요구하는 경우 그 기간 동안.
+<h4>4. 제3자 제공</h4>회원의 동의 없이 외부에 제공하지 않습니다.
+<h4>5. 처리 위탁</h4>데이터 저장(Supabase), 지도 표시(카카오), 공시가격 조회(국토교통부 브이월드).
+<h4>6. 문의</h4>사무소 관리자 또는 서비스 운영자에게 문의할 수 있습니다.`]
+};
+document.addEventListener("click", e => { const a=e.target.closest("[data-doc]"); if(!a) return; e.preventDefault(); const d=DOCS[a.dataset.doc]; $("#docTitle").textContent=d[0]; $("#docBody").innerHTML=d[1].replace(/\n/g,"<br>"); $("#docOv").classList.remove("hidden"); document.body.style.overflow="hidden"; });
+document.querySelectorAll(".lp-links a, .lp-foot-links a[href^='#lp']").forEach(a=> a.addEventListener("click", e => { e.preventDefault(); document.querySelector(a.getAttribute("href"))?.scrollIntoView({behavior:"smooth"}); }));
+(()=>{ const els=document.querySelectorAll(".lp-feat,.lp-steps>div,.lp-plan,.lp-faq details,.lp-sec h2"); els.forEach(x=>x.classList.add("rv"));
+  if(!("IntersectionObserver" in window)){ els.forEach(x=>x.classList.add("in")); return; }
+  const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target);} }),{threshold:.12});
+  els.forEach(x=>io.observe(x)); })();
 $("#aPw").addEventListener("keydown", e => { if(e.key==="Enter" && !signup) $("#aGo").click(); });
 
 function authErr(e){
@@ -416,6 +656,7 @@ $("#aGo").onclick = async () => {
       if(pw!==$("#aPw2").value) throw {message:"__비밀번호 확인이 다릅니다"};
       if(!name) throw {message:"__담당자 이름을 입력해 주세요"};
       if(phone.replace(/\D/g,"").length<9) throw {message:"__연락처를 정확히 입력해 주세요"};
+      if(!$("#aAgree").checked) throw {message:"__이용약관과 개인정보처리방침에 동의해 주세요"};
       const { data, error } = await sb.auth.signUp({ email, password: pw });
       if(error) throw error;
       if(!data.session) throw {message:"__서버 설정 대기 중입니다"};
