@@ -94,6 +94,11 @@
   .spanel select{appearance:none;-webkit-appearance:none;cursor:pointer}
   .spanel input:focus{background:#fff;border-color:var(--primary)}
   .spanel .padd{border:0;border-radius:10px;padding:8px 0;font-size:12.5px;font-weight:800;color:var(--primary);background:#EEF0FE}
+  .npcheck{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-weight:800;color:var(--primary);cursor:pointer;background:#EEF0FE;padding:6px 12px;border-radius:20px;font-size:13.5px}
+  .npcheck input{width:17px;height:17px;accent-color:var(--primary);margin:0}
+  .cl{border-radius:50%;background:rgba(79,70,229,.92);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(79,70,229,.25);cursor:pointer}
+  .pb{position:relative;background:var(--c);color:#fff;font-weight:800;font-size:12.5px;padding:6px 10px;border-radius:9px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .pb:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--c);border-bottom:0}
   .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34D399;margin-right:5px;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
   .live.off{background:#F87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
 
@@ -290,7 +295,7 @@ const REGIONS = {
 
 /* ================= 상태 ================= */
 let staffNames = [];      // 가입한 직원 이름
-let showNoPhoto = false;  // 사진 없는 매물도 보기
+let showNoPhoto = true;   // 사진 없는 매물도 보기 (기본: 켜짐)
 let me = null;            // {uid, id, name, phone, office}
 const rows = new Map();   // id -> {l, owner, updated}
 let lastSync = "";
@@ -498,6 +503,15 @@ async function start(){
   subscribe();
   fixLocations();
   setInterval(async()=>{ if(await pull()) refresh(); }, 10000);
+  // 1분마다 전체를 다시 받아 서버와 정확히 맞추기 (삭제·거래완료 어긋남 방지)
+  setInterval(async()=>{
+    const { data, error } = await sb.from("listings").select("id,data,owner,deleted,updated_at").eq("deleted", false).limit(5000);
+    if(error || !data) return;
+    const live=new Set(data.map(r=>r.id)); let changed=false;
+    [...rows.keys()].forEach(id=>{ if(!live.has(id)){ rows.delete(id); changed=true; } });
+    data.forEach(r=>{ const cur=rows.get(r.id); if(!cur || cur.updated!==r.updated_at){ applyRow(r); changed=true; } });
+    if(changed) refresh();
+  }, 60000);
 }
 
 async function loadStaff(){
@@ -573,8 +587,8 @@ function render(){
   const all=[...rows.values()].filter(matches).sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0));
   const noPh = all.filter(r=>!(r.l.photos||[]).some(p=>p.startsWith("http")));
   const list = showNoPhoto? all : all.filter(r=>!noPh.includes(r));
-  $("#count").innerHTML = `매물 <b>${list.length}</b>건 · <a href="#" id="npToggle" style="color:var(--primary);font-weight:800;text-decoration:none">${showNoPhoto?"사진 있는 매물만 보기":`사진 없는 매물도 보기 (${noPh.length}건) ›`}</a>`;
-  $("#npToggle").onclick=e=>{ e.preventDefault(); showNoPhoto=!showNoPhoto; fitted=false; render(); };
+  $("#count").innerHTML = `매물 <b>${list.length}</b>건 <label class="npcheck"><input type="checkbox" id="npToggle" ${showNoPhoto?"checked":""}> 사진 없는 매물도 보기${showNoPhoto?"":` (${noPh.length}건 숨김)`}</label>`;
+  $("#npToggle").onchange=e=>{ showNoPhoto=e.target.checked; fitted=false; render(); };
   $("#empty").classList.toggle("hidden", list.length>0 || view==="map");
   $("#grid").innerHTML = list.map(r=>{
     const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
@@ -622,24 +636,47 @@ async function setView(v){
 }
 $("#vList").onclick=()=>setView("list");
 $("#vMap").onclick=()=>setView("map");
+function shortPrice(l){
+  const e=v=> v>=10000? (Math.round(v/1000)/10)+"억" : v+"만";
+  const d=dealList(l)[0]||"SALE";
+  return d==="SALE"? e(l.salePrice||0) : d==="JEONSE"? "전 "+e(l.jeonsePrice||0) : `월 ${l.deposit||0}/${l.rent||0}`;
+}
+let idleBound=false;
 function drawMap(){
   if(!map) return;
+  if(!idleBound){ kakao.maps.event.addListener(map, "idle", drawMap); idleBound=true; }
   overlays.forEach(o=>o.setMap(null)); overlays=[];
   const placed = lastList.filter(r => !r.l.needsGeo && r.l.lat && r.l.lng);
-  const bounds = new kakao.maps.LatLngBounds();
-  placed.forEach(r=>{
-    const l=r.l, d=dealList(l)[0]||"SALE";
-    const el=document.createElement("div");
-    el.className="pin"; el.style.background=DEAL_COLOR[d]; el.style.cursor="pointer";
-    el.textContent=String(l.id).slice(0,3); el.title=`${title(l)}\n${dealLabel(l)}`;
-    el.onclick=()=>openDetail(l.id);
-    const pos=new kakao.maps.LatLng(l.lat,l.lng);
-    const ov=new kakao.maps.CustomOverlay({ position:pos, content:el, yAnchor:.5, xAnchor:.5 });
-    ov.setMap(map); overlays.push(ov); bounds.extend(pos);
-  });
   const waiting = lastList.length - placed.length;
-  $("#mapNote").textContent = `지도 ${placed.length}건` + (waiting? ` · 위치 확인 중 ${waiting}건` : "");
-  if(!fitted && placed.length){ map.setBounds(bounds); fitted = true; }
+  // 직방처럼: 지금 보이는 지도 범위 안의 매물을 칸으로 묶어 개수로 보여주기
+  const b = map.getBounds(), sw=b.getSouthWest(), ne=b.getNorthEast();
+  const inView = placed.filter(r=> r.l.lat>=sw.getLat() && r.l.lat<=ne.getLat() && r.l.lng>=sw.getLng() && r.l.lng<=ne.getLng());
+  const lvl = map.getLevel();
+  const w = $("#map").clientWidth || 800;
+  const cell = (ne.getLng()-sw.getLng()) / w * 100; // 약 100px 칸
+  const groups = new Map();
+  inView.forEach(r=>{ const k=Math.floor(r.l.lat/cell)+":"+Math.floor(r.l.lng/cell); (groups.get(k)||groups.set(k,[]).get(k)).push(r); });
+  groups.forEach(g=>{
+    const lat=g.reduce((s,r)=>s+r.l.lat,0)/g.length, lng=g.reduce((s,r)=>s+r.l.lng,0)/g.length;
+    const pos=new kakao.maps.LatLng(lat,lng);
+    const el=document.createElement("div");
+    if(g.length===1 && lvl<=4){
+      const l=g[0].l, d=dealList(l)[0]||"SALE";
+      el.className="pb"; el.style.setProperty("--c", DEAL_COLOR[d]); el.textContent=shortPrice(l); el.title=title(l);
+      el.onclick=()=>openDetail(l.id);
+      const ov=new kakao.maps.CustomOverlay({ position:pos, content:el, yAnchor:1.25 }); ov.setMap(map); overlays.push(ov);
+    } else {
+      const sz = g.length>=50? 62 : g.length>=10? 54 : 46;
+      el.className="cl"; el.style.width=el.style.height=sz+"px"; el.style.fontSize="16px"; el.textContent=g.length;
+      el.onclick=()=>{ map.setLevel(Math.max(1, lvl-2), { anchor: pos }); };
+      const ov=new kakao.maps.CustomOverlay({ position:pos, content:el, yAnchor:.5 }); ov.setMap(map); overlays.push(ov);
+    }
+  });
+  $("#mapNote").textContent = `이 지역 ${inView.length}건` + (waiting? ` · 위치 확인 중 ${waiting}건` : "");
+  if(!fitted && placed.length){
+    const bb=new kakao.maps.LatLngBounds(); placed.forEach(r=>bb.extend(new kakao.maps.LatLng(r.l.lat,r.l.lng)));
+    fitted=true; map.setBounds(bb);
+  }
 }
 $("#locBtn").onclick=()=>{
   if(!navigator.geolocation) return toast("이 브라우저는 위치를 지원하지 않습니다");
