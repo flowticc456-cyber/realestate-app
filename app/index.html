@@ -160,6 +160,84 @@
   }
   @media(max-width:520px){ .auth-ov{align-items:flex-end;padding:0} .auth-sheet{border-radius:26px 26px 0 0;max-height:94vh;padding-bottom:max(18px,env(safe-area-inset-bottom))} @keyframes shIn{from{transform:translateY(100%)}} }
 
+  /* ===== 메인 홈 ===== */
+  #homePage{padding-bottom:20px}
+  .h-hero{position:relative;overflow:hidden;border-radius:28px;padding:30px 30px 26px;color:#fff;background:radial-gradient(600px 300px at 100% 0,rgba(255,255,255,.16),transparent 60%),linear-gradient(135deg,var(--deep),var(--primary) 55%,var(--violet));box-shadow:0 20px 50px rgba(79,70,229,.25)}
+  .h-hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.07)}
+  .h-date{font-size:13.5px;opacity:.8;font-weight:600}
+  .h-hi{font-size:28px;font-weight:900;letter-spacing:-.6px;margin:6px 0 18px;line-height:1.3}
+  .h-search{position:relative;z-index:1;display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:6px 6px 6px 16px;box-shadow:0 10px 30px rgba(0,0,0,.15);max-width:640px}
+  .h-search input{flex:1;border:0;outline:none;font-size:16px;padding:10px 0;color:var(--text);background:none;min-width:0}
+  .h-search button{border:0;background:var(--primary);color:#fff;font-weight:800;border-radius:12px;padding:11px 18px;font-size:14.5px}
+  .h-deals{position:relative;z-index:1;display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .h-deals button{border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:800;border-radius:999px;padding:9px 15px;font-size:14px;backdrop-filter:blur(4px)}
+  .h-deals button b{margin-left:6px;opacity:.75;font-weight:700}
+  .h-deals button:hover{background:rgba(255,255,255,.26)}
+  .h-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+  .h-stat{background:#fff;border-radius:20px;padding:18px;box-shadow:0 3px 14px rgba(31,41,55,.06);cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+  .h-stat:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(31,41,55,.1)}
+  .h-stat .k{font-size:13px;color:var(--sub);font-weight:700;display:flex;align-items:center;gap:6px}
+  .h-stat .k i{font-style:normal;width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+  .h-stat .v{font-size:30px;font-weight:900;letter-spacing:-1px;margin-top:8px}
+  .h-stat .v small{font-size:14px;font-weight:700;color:var(--sub);margin-left:3px}
+  .h-stat .d{font-size:12px;color:var(--sub);margin-top:2px}
+  .h-acts{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:26px}
+  .h-act{background:#fff;border:0;border-radius:20px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;font-weight:800;font-size:13.5px;color:var(--text);box-shadow:0 3px 14px rgba(31,41,55,.05);transition:transform .15s}
+  .h-act:hover{transform:translateY(-2px)}
+  .h-act i{font-style:normal;width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:23px}
+  .h-sec{margin-bottom:26px}
+  .h-sh{display:flex;align-items:flex-end;margin-bottom:12px}
+  .h-sh h3{margin:0;font-size:19px;font-weight:900;letter-spacing:-.4px}
+  .h-sh .s{font-size:13px;color:var(--sub);margin-left:8px;margin-bottom:2px}
+  .h-sh a{margin-left:auto;color:var(--primary);font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
+  .h-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin}
+  .h-card{flex:0 0 230px;scroll-snap-align:start;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 3px 14px rgba(31,41,55,.07);cursor:pointer;transition:transform .15s}
+  .h-card:hover{transform:translateY(-3px)}
+  .h-card .hph{height:150px;background:linear-gradient(135deg,#E0E7FF,#EDE9FE);position:relative;display:flex;align-items:center;justify-content:center;color:#A5B4FC;font-size:34px}
+  .h-card .hph img{width:100%;height:100%;object-fit:cover}
+  .h-card .hph .tg{position:absolute;left:10px;top:10px;display:flex;gap:4px}
+  .h-card .hph .tg span{font-size:11px;font-weight:800;color:#fff;padding:4px 8px;border-radius:7px}
+  .h-card .hph .hnew{position:absolute;right:10px;top:10px;background:var(--coral);color:#fff;font-size:10.5px;font-weight:900;padding:3px 7px;border-radius:6px}
+  .h-card .bd{padding:12px 14px 14px}
+  .h-card .pr{font-size:16.5px;font-weight:900;letter-spacing:-.3px}
+  .h-card .nm{font-size:13.5px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .h-card .mt{font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .h-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .h-box{background:#fff;border-radius:22px;padding:20px;box-shadow:0 3px 14px rgba(31,41,55,.06)}
+  .h-todo{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #F1F2F6;cursor:pointer}
+  .h-todo:last-child{border-bottom:0}
+  .h-todo .tb{width:46px;height:46px;border-radius:12px;flex:none;background:#EEF2FF center/cover;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .h-todo .tx{flex:1;min-width:0} .h-todo .tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .h-todo .tx span{font-size:12.5px;color:var(--sub)}
+  .h-todo .st{font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;flex:none}
+  .h-bar{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer}
+  .h-bar .n{width:68px;font-size:13.5px;font-weight:700;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .h-bar .tr{flex:1;height:12px;border-radius:6px;background:#F1F2F6;overflow:hidden}
+  .h-bar .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--primary),var(--violet));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .h-bar .c{width:40px;text-align:right;font-size:13px;font-weight:800;color:var(--sub)}
+  .h-mix{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 12px}
+  .h-mix i{display:block;height:100%}
+  .h-leg{display:flex;gap:14px;font-size:12.5px;color:var(--sub);flex-wrap:wrap} .h-leg b{color:var(--text)}
+  .h-leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--c)}
+  .h-feed{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #F1F2F6;cursor:pointer}
+  .h-feed:last-child{border-bottom:0}
+  .h-feed .av{width:36px;height:36px;border-radius:50%;flex:none;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .h-feed .tx{font-size:13.5px;line-height:1.5;min-width:0} .h-feed .tx b{font-weight:800} .h-feed .tm{font-size:12px;color:var(--sub)}
+  .h-empty{color:var(--sub);font-size:14px;padding:18px 0;text-align:center}
+  @media(max-width:900px){ .h-stats{grid-template-columns:repeat(2,1fr)} .h-acts{grid-template-columns:repeat(3,1fr)} .h-two{grid-template-columns:1fr} }
+  @media(max-width:560px){ .h-hero{padding:24px 18px 20px;border-radius:24px} .h-hi{font-size:23px} .h-stat .v{font-size:26px} .h-card{flex-basis:200px} .h-card .hph{height:130px} .h-search button{padding:11px 14px} }
+
+  .btab{display:none}
+  .mebtn{white-space:nowrap}
+  @media(max-width:700px){
+    header.top .nav,#meOffice{display:none}
+    .btab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(17,24,39,.07);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center}
+    .btab a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#9CA3AF;text-decoration:none;padding:4px 0}
+    .btab a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+    .btab a.on{color:var(--primary)}
+    .btab button{flex:none;width:52px;height:52px;margin:-22px 6px 0;border:0;border-radius:18px;background:linear-gradient(135deg,var(--primary),var(--violet));color:#fff;font-size:28px;font-weight:300;box-shadow:0 8px 20px rgba(79,70,229,.4);display:flex;align-items:center;justify-content:center}
+    .fab{display:none!important}
+    main{padding-bottom:110px!important}
+  }
   /* 상단 */
   header.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--deep),var(--primary));color:#fff}
   .topin{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 18px}
@@ -472,13 +550,14 @@
   <header class="top">
     <div class="topin">
       <a href="#/" class="home" id="homeLink" title="메인으로"><span class="logo"><img src="logo.png" width="30" height="30" alt=""></span><span class="brand">부동산</span></a>
-      <nav class="nav"><a href="#/" id="navList">매물</a><a href="#/me" id="navMe">내 정보</a><a href="#/admin" id="navAdmin" class="hidden">관리자</a></nav>
+      <nav class="nav"><a href="#/" id="navHome">홈</a><a href="#/list" id="navList">매물</a><a href="#/me" id="navMe">내 정보</a><a href="#/admin" id="navAdmin" class="hidden">관리자</a></nav>
       <div class="who"><span class="live" id="liveDot"></span><span id="meOffice"></span></div>
       <button class="mebtn" id="meBtn"><span class="av" id="meAv"></span><b id="meName"></b><span style="opacity:.8">▾</span></button>
     </div>
   </header>
   <main>
-   <div id="listPage">
+   <div id="homePage" class="hidden"></div>
+   <div id="listPage" class="hidden">
     <div class="bar">
       <button class="fbtn" id="openFilter" title="전체필터">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"><line x1="5" y1="3" x2="5" y2="21"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="19" y1="3" x2="19" y2="21"/><circle cx="5" cy="14" r="2.4" fill="#fff"/><circle cx="12" cy="8" r="2.4" fill="#fff"/><circle cx="19" cy="15" r="2.4" fill="#fff"/></svg>
@@ -511,6 +590,13 @@
    <div id="adminPage" class="hidden"></div>
   </main>
   <button class="fab" id="addBtn">＋ 매물 등록</button>
+  <nav class="btab" id="btab">
+    <a href="#/" data-b="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+    <a href="#/list" data-b="list"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>매물</a>
+    <button data-b="add" id="bAdd"><span>＋</span></button>
+    <a href="#/me" data-b="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>내 정보</a>
+    <a href="#/admin" data-b="admin" id="bAdmin"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>관리자</a>
+  </nav>
 </section>
 
 <div id="modal"></div>
@@ -520,7 +606,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "19";
+const APP_VER = "20";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -684,7 +770,12 @@ function route(){
   if(!me) return;
   const isAdmin = location.hash.startsWith("#/admin") && me.isAdmin;
   const isMe = location.hash.startsWith("#/me");
-  const isList = !isMe && !isAdmin;
+  const isList = location.hash.startsWith("#/list");
+  const isHome = !isMe && !isAdmin && !isList;
+  $("#homePage").classList.toggle("hidden", !isHome);
+  $("#navHome").classList.toggle("on", isHome);
+  document.querySelectorAll("#btab [data-b]").forEach(a=>a.classList.toggle("on", (a.dataset.b==="home"&&isHome)||(a.dataset.b==="list"&&isList)||(a.dataset.b==="me"&&isMe)||(a.dataset.b==="admin"&&isAdmin)));
+  $("#bAdmin").classList.toggle("hidden", !me.isAdmin);
   $("#listPage").classList.toggle("hidden", !isList);
   $("#mePage").classList.toggle("hidden", !isMe);
   $("#adminPage").classList.toggle("hidden", !isAdmin);
@@ -693,10 +784,111 @@ function route(){
   $("#navMe").classList.toggle("on", isMe);
   $("#navAdmin").classList.toggle("on", isAdmin);
   closeModal();
-  if(isMe) renderMePage(); else if(isAdmin) renderAdmin(); else { render(); if(view==="map" && map) setTimeout(()=>{ map.relayout(); drawMap(); },50); }
+  if(isMe) renderMePage(); else if(isAdmin) renderAdmin(); else if(isHome) renderHome(); else { render(); if(view==="map" && map) setTimeout(()=>{ map.relayout(); drawMap(); },50); }
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
+
+/* ================= 메인 홈 ================= */
+function ago(ms){ if(!ms) return ""; const s=(Date.now()-ms)/1000; if(s<60) return "방금"; if(s<3600) return Math.floor(s/60)+"분 전"; if(s<86400) return Math.floor(s/3600)+"시간 전"; if(s<86400*7) return Math.floor(s/86400)+"일 전"; return fmtDate(ms); }
+function greet(){ const h=new Date().getHours(); return h<5? "늦은 시간까지 수고 많으세요" : h<11? "좋은 아침이에요" : h<14? "점심은 드셨어요?" : h<18? "오후도 힘내세요" : "오늘도 수고하셨어요"; }
+const AV_COLORS=["#4F46E5","#0D9488","#F97316","#8B5CF6","#EF4444","#2563EB","#DB2777","#059669"];
+function avColor(n){ let h=0; for(const c of (n||"")) h=(h*31+c.charCodeAt(0))>>>0; return AV_COLORS[h%AV_COLORS.length]; }
+function goList(opts={}){
+  F=emptyFilter(); srcTab="전체";
+  if(opts.deals) F.deals=opts.deals;
+  if(opts.dongs) F.dongs=opts.dongs;
+  if(opts.sold) F.sold=true;
+  if(opts.src) srcTab=opts.src;
+  $("#q").value = opts.q||"";
+  const v = opts.view||"list";
+  location.hash="#/list";
+  setTimeout(()=>{ if(view!==v) setView(v); else render(); },0);
+}
+function photoOf(l){ return (l.photos||[]).find(p=>p.startsWith("http")); }
+function renderHome(){
+  const all=[...rows.values()];
+  const act=all.filter(r=>!r.l.sold);
+  const week=Date.now()-7*86400000;
+  const mStart=new Date(); mStart.setDate(1); mStart.setHours(0,0,0,0);
+  const newW=act.filter(r=>(r.l.createdAt||0)>week);
+  const todo=act.filter(r=>r.l.status!=="업로드완료");
+  const soldM=all.filter(r=>r.l.sold && (r.l.updatedAt||0)>=+mStart);
+  const mine=act.filter(r=>r.owner===me.uid);
+  const dc=d=>act.filter(r=>(r.l.deals||[]).includes(d)).length;
+  const d=new Date(), wd="일월화수목금토"[d.getDay()];
+  const recent=[...act].sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0)).slice(0,12);
+  const todoList=[...todo].sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0)).slice(0,6);
+  const areas={}; act.forEach(r=>{ const a=r.l.area; if(a) areas[a]=(areas[a]||0)+1; });
+  const top=Object.entries(areas).sort((a,b)=>b[1]-a[1]).slice(0,7); const mx=top[0]?.[1]||1;
+  const S=dc("SALE"), J=dc("JEONSE"), M=dc("MONTHLY"), T=(S+J+M)||1;
+  const feed=[...all].sort((a,b)=>(b.l.updatedAt||b.l.createdAt||0)-(a.l.updatedAt||a.l.createdAt||0)).slice(0,6);
+  const DC={SALE:"var(--sale)",JEONSE:"var(--jeonse)",MONTHLY:"var(--monthly)"};
+  const card=r=>{ const l=r.l, ph=photoOf(l), dl=dealList(l), d0=dl[0];
+    return `<div class="h-card" data-id="${esc(l.id)}"><div class="hph">${ph?`<img src="${esc(ph)}" loading="lazy" alt="">`:"🏠"}
+      <div class="tg">${dl.map(x=>`<span style="background:${DC[x]}">${DEALS[x]}</span>`).join("")}</div>${(l.createdAt||0)>week?'<span class="hnew">NEW</span>':""}</div>
+      <div class="bd"><div class="pr" style="color:${DC[d0]||"var(--text)"}">${d0? esc(DEALS[d0]+" "+priceText(l,d0)) : "가격 미입력"}</div>
+      <div class="nm">${esc(l.name||"이름 없음")}</div>
+      <div class="mt">${esc([l.area, l.btype, l.half?"1.5룸":(l.rooms?`방${l.rooms}`:""), l.pyeong?`${l.pyeong}평`:""].filter(Boolean).join(" · "))}</div></div></div>`; };
+  $("#homePage").innerHTML = `
+  <section class="h-hero">
+    <div class="h-date">${d.getMonth()+1}월 ${d.getDate()}일 ${wd}요일${me.office?` · ${esc(me.office)}`:""}</div>
+    <div class="h-hi">${esc(me.name)}님, ${greet()} 👋</div>
+    <form class="h-search" id="hSearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input id="hQ" placeholder="동네, 건물명, 주소, 메모로 매물 찾기" autocomplete="off"><button>검색</button></form>
+    <div class="h-deals">
+      <button data-deal="SALE">매매<b>${S}</b></button><button data-deal="JEONSE">전세<b>${J}</b></button><button data-deal="MONTHLY">월세<b>${M}</b></button><button data-go="map">🗺️ 지도로 보기</button>
+    </div>
+  </section>
+  <div class="h-stats">
+    <div class="h-stat" data-go="all"><div class="k"><i style="background:#EEF2FF">🏠</i>진행 중 매물</div><div class="v">${act.length.toLocaleString()}<small>건</small></div><div class="d">사무소 전체</div></div>
+    <div class="h-stat" data-go="all"><div class="k"><i style="background:#FFF1F2">✨</i>이번 주 신규</div><div class="v" style="color:var(--coral)">${newW.length}<small>건</small></div><div class="d">최근 7일 등록</div></div>
+    <div class="h-stat" data-go="todo"><div class="k"><i style="background:#FFF7ED">📤</i>업로드 할 매물</div><div class="v" style="color:var(--monthly)">${todo.length}<small>건</small></div><div class="d">업로드완료 전</div></div>
+    <div class="h-stat" data-go="sold"><div class="k"><i style="background:#ECFDF5">🤝</i>이번 달 거래완료</div><div class="v" style="color:var(--accent)">${soldM.length}<small>건</small></div><div class="d">${d.getMonth()+1}월</div></div>
+  </div>
+  <div class="h-acts">
+    <button class="h-act" data-act="add"><i style="background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff">＋</i>매물 등록</button>
+    <button class="h-act" data-act="map"><i style="background:#E0F2FE">🗺️</i>지도</button>
+    <button class="h-act" data-act="mine"><i style="background:#EEF2FF">📁</i>내 매물 <span style="color:var(--sub);font-weight:700;font-size:12px;margin-top:-6px">${mine.length}건</span></button>
+    <button class="h-act" data-act="loan"><i style="background:#ECFDF5">🏦</i>대출 계산</button>
+    <button class="h-act" data-act="filter"><i style="background:#FFF7ED">🔎</i>조건 검색</button>
+    <button class="h-act" data-act="${me.isAdmin?"admin":"me"}"><i style="background:#FDF2F8">${me.isAdmin?"🛡️":"👤"}</i>${me.isAdmin?"직원 관리":"내 정보"}</button>
+  </div>
+  <section class="h-sec"><div class="h-sh"><h3>새로 들어온 매물</h3><span class="s">${newW.length? `이번 주 ${newW.length}건` : ""}</span><a data-go="all">전체 보기 ›</a></div>
+    ${recent.length? `<div class="h-row">${recent.map(card).join("")}</div>` : `<div class="h-box h-empty">아직 매물이 없어요. 첫 매물을 등록해 보세요.</div>`}
+  </section>
+  <div class="h-two h-sec">
+    <div class="h-box"><div class="h-sh"><h3>📤 업로드 할 매물</h3><span class="s">${todo.length}건</span><a data-go="todo">더 보기 ›</a></div>
+      ${todoList.length? todoList.map(r=>{ const l=r.l, ph=photoOf(l), st=l.status||"상태 미정", c=ST_COLOR[l.status]||"#9CA3AF";
+        return `<div class="h-todo" data-id="${esc(l.id)}"><div class="tb" ${ph?`style="background-image:url('${esc(ph)}')"`:""}>${ph?"":"🏠"}</div><div class="tx"><b>${esc(l.name||"이름 없음")}</b><span>${esc(dealLabel(l)||"가격 미입력")}</span></div><span class="st" style="color:${c};background:${c}1a">${esc(st)}</span></div>`; }).join("") : `<div class="h-empty">모두 업로드했어요 🎉</div>`}
+    </div>
+    <div class="h-box"><div class="h-sh"><h3>📊 매물 현황</h3><span class="s">진행 중 ${act.length}건</span></div>
+      <div class="h-mix"><i style="width:${S/T*100}%;background:var(--sale)"></i><i style="width:${J/T*100}%;background:var(--jeonse)"></i><i style="width:${M/T*100}%;background:var(--monthly)"></i></div>
+      <div class="h-leg"><span style="--c:var(--sale)">매매 <b>${S}</b></span><span style="--c:var(--jeonse)">전세 <b>${J}</b></span><span style="--c:var(--monthly)">월세 <b>${M}</b></span></div>
+      <div style="height:14px"></div>
+      ${top.length? top.map(([a,n])=>`<div class="h-bar" data-area="${esc(a)}"><span class="n">${esc(a)}</span><span class="tr"><i style="width:0" data-w="${n/mx*100}"></i></span><span class="c">${n}</span></div>`).join("") : `<div class="h-empty">동네 정보가 있는 매물이 없어요</div>`}
+    </div>
+  </div>
+  <section class="h-box h-sec"><div class="h-sh"><h3>⚡ 사무소 최근 활동</h3></div>
+    ${feed.length? feed.map(r=>{ const l=r.l, who=l.staff||l.manager||"담당자", isNew=Math.abs((l.updatedAt||0)-(l.createdAt||0))<60000;
+      return `<div class="h-feed" data-id="${esc(l.id)}"><span class="av" style="background:${avColor(who)}">${esc(who.slice(0,1))}</span><div class="tx"><b>${esc(who)}</b>님이 <b>${esc(l.name||"매물")}</b>${l.sold? "을(를) 거래완료 했어요" : isNew? "을(를) 등록했어요" : "을(를) 수정했어요"}<div class="tm">${ago(l.updatedAt||l.createdAt)}${l.area?` · ${esc(l.area)}`:""}</div></div></div>`; }).join("") : `<div class="h-empty">아직 활동이 없어요</div>`}
+  </section>`;
+  const P=$("#homePage");
+  P.querySelectorAll("[data-id]").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
+  P.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>goList({deals:[b.dataset.deal]}));
+  P.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>goList({dongs:[b.dataset.area]}));
+  P.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ const g=b.dataset.go; if(g==="map") goList({view:"map"}); else if(g==="sold") goList({sold:true}); else goList(); });
+  $("#hSearch").onsubmit=e=>{ e.preventDefault(); goList({q:$("#hQ").value.trim()}); };
+  P.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{ const a=b.dataset.act;
+    if(a==="add") openForm(null);
+    else if(a==="map") goList({view:"map"});
+    else if(a==="mine") goList({src:"내 매물"});
+    else if(a==="filter"){ goList(); setTimeout(()=>openFilter(),60); }
+    else if(a==="loan"){ modal(""); const sh=document.querySelector("#modal .sheet"); openLoanCalc(sh, {}); new MutationObserver((m,o)=>{ if(!sh.querySelector(".calc")){ o.disconnect(); closeModal(); } }).observe(sh,{childList:true}); }
+    else location.hash = a==="admin"? "#/admin" : "#/me";
+  });
+  requestAnimationFrame(()=>setTimeout(()=>P.querySelectorAll(".h-bar i[data-w]").forEach(i=>i.style.width=i.dataset.w+"%"),30));
+}
 
 /* ================= 내 정보 페이지 ================= */
 let mineTab = "진행중";
@@ -896,7 +1088,7 @@ async function pull(){
 // 화면 다시 그리기는 몰아서 한 번만 (매물이 한꺼번에 많이 바뀌어도 버벅이지 않게)
 let refreshT=null;
 function refresh(){ clearTimeout(refreshT); refreshT=setTimeout(refreshNow, 300); }
-function refreshNow(){ if(location.hash.startsWith("#/admin")) return; if(location.hash.startsWith("#/me")) { if(!$("#modal").innerHTML) renderMePage(); } else render(true); }
+function refreshNow(){ const h=location.hash; if(h.startsWith("#/admin")) return; if(h.startsWith("#/me")) { if(!$("#modal").innerHTML) renderMePage(); } else if(h.startsWith("#/list")) render(true); else if(!$("#modal").innerHTML) renderHome(); }
 function applyRow(r){
   if(r.deleted){ rows.delete(r.id); return; }
   const l = r.data || {}; l.id = r.id;
@@ -1565,6 +1757,7 @@ function shrink(file){
 }
 
 $("#addBtn").onclick=()=>openForm(null);
+$("#bAdd").onclick=()=>openForm(null);
 start();
 </script>
 </body>
