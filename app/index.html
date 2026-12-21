@@ -82,7 +82,21 @@
   .stat div{background:#F7F7FB;border-radius:12px;padding:12px;text-align:center}
   .stat b{display:block;font-size:20px;color:var(--primary)}
   .stat span{font-size:12px;color:var(--sub)}
-  #mapWrap{position:relative;height:calc(100vh - 230px);min-height:420px;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(31,41,55,.08)}
+  #mapArea{display:flex;gap:12px;height:calc(100vh - 230px);min-height:420px}
+  #mapWrap{position:relative;flex:1;min-width:0;height:100%;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(31,41,55,.08)}
+  #mapSide{width:380px;flex:none;height:100%;display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 3px 14px rgba(31,41,55,.08);overflow:hidden}
+  #mapSide .sh{padding:14px 16px;font-weight:800;font-size:15px;border-bottom:1px solid #EEF0F4;flex:none}
+  #mapSide .sh b{color:var(--primary)}
+  #sideList{overflow-y:auto;flex:1}
+  .sitem{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid #F2F3F7;cursor:pointer}
+  .sitem:hover{background:#F6F5FF}
+  .sitem .sth{width:92px;height:72px;border-radius:10px;background:#EEF0F4;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--sub)}
+  .sitem .sth img{width:100%;height:100%;object-fit:cover}
+  .sitem .sp{font-weight:800;font-size:15px;color:var(--primary)}
+  .sitem .st{font-weight:700;font-size:13.5px;margin-top:2px;word-break:keep-all}
+  .sitem .sm{font-size:12px;color:var(--sub);margin-top:2px}
+  .sempty{padding:40px 16px;text-align:center;color:var(--sub);font-size:14px}
+  @media (max-width:860px){#mapArea{flex-direction:column;height:auto}#mapWrap{height:60vh;flex:none}#mapSide{width:auto;height:50vh}}
   #map{position:absolute;inset:0}
   .locbtn{position:absolute;right:14px;bottom:14px;z-index:500;width:50px;height:50px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
   .mapnote{position:absolute;left:14px;bottom:14px;z-index:500;background:var(--deep);color:#fff;border-radius:20px;padding:9px 14px;font-weight:800;font-size:13.5px}
@@ -249,10 +263,13 @@
       <p class="count" id="count" style="margin:0;flex:1"></p>
       <div class="viewsw"><button id="vList" class="on">목록</button><button id="vMap">지도</button></div>
     </div>
-    <div id="mapWrap" class="hidden">
+    <div id="mapArea" class="hidden">
+    <div id="mapWrap">
       <div id="map"></div>
       <div class="mapnote" id="mapNote"></div>
       <button class="locbtn" id="locBtn" title="내 위치"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.4"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="#2563EB"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/></svg></button>
+    </div>
+    <aside id="mapSide"><div class="sh" id="sideHead"></div><div id="sideList"></div></aside>
     </div>
     <div class="grid" id="grid"></div>
     <div class="empty hidden" id="empty">조건에 맞는 매물이 없습니다.</div>
@@ -269,7 +286,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "12";
+const APP_VER = "13";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -621,6 +638,26 @@ function render(){
 }
 
 /* ================= 지도 ================= */
+// 직방처럼: 지금 지도에 보이는 매물만 오른쪽 목록에 (스크롤)
+function renderSide(inView){
+  const head=$("#sideHead"), box=$("#sideList"); if(!head||!box) return;
+  head.innerHTML = `지도 안 매물 <b>${inView.length}</b>건`;
+  if(!inView.length){ box.innerHTML='<div class="sempty">지금 보이는 지도 안에 매물이 없습니다.<br>지도를 옮기거나 축소해 보세요.</div>'; return; }
+  const sorted=[...inView].sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0));
+  box.innerHTML = sorted.map(r=>{
+    const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
+    return `<div class="sitem" data-id="${esc(l.id)}">
+      <div class="sth">${ph?`<img src="${esc(ph)}" loading="lazy" alt="">`:"사진 없음"}</div>
+      <div style="min-width:0;flex:1">
+        <div class="sp">${esc(dealLabel(l))}</div>
+        <div class="st">${esc(title(l))}</div>
+        <div class="sm">${l.pyeong||0}평 · 방${l.rooms||0}${(l.bath||1)>1?"/화"+l.bath:""}${l.year?` · ${l.year%100}년식`:""}</div>
+        <div class="sm">${esc(addrLine(l))}</div>
+      </div></div>`;
+  }).join("");
+  box.scrollTop=0;
+  box.querySelectorAll(".sitem").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
+}
 let view = "list", lastList = [], map = null, layer = null, meMarker = null, fitted = false;
 const DEAL_COLOR = { SALE:"#4F46E5", JEONSE:"#0D9488", MONTHLY:"#F97316" };
 let kakaoReady = null;
@@ -635,7 +672,7 @@ let overlays = [];
 async function setView(v){
   view = v;
   $("#vList").classList.toggle("on", v==="list"); $("#vMap").classList.toggle("on", v==="map");
-  $("#grid").classList.toggle("hidden", v==="map"); $("#mapWrap").classList.toggle("hidden", v!=="map");
+  $("#grid").classList.toggle("hidden", v==="map"); $("#mapArea").classList.toggle("hidden", v!=="map");
   $("#empty").classList.toggle("hidden", v==="map" || lastList.length>0);
   if(v==="map"){
     try{ await loadKakao(); }catch(e){ toast(e.message); return; }
@@ -685,6 +722,7 @@ function drawMap(){
     }
   });
   $("#mapNote").textContent = `이 지역 ${inView.length}건` + (waiting? ` · 위치 확인 중 ${waiting}건` : "");
+  renderSide(inView);
   if(!fitted && placed.length){
     const bb=new kakao.maps.LatLngBounds(); placed.forEach(r=>bb.extend(new kakao.maps.LatLng(r.l.lat,r.l.lng)));
     fitted=true; map.setBounds(bb);
