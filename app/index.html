@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google" content="notranslate">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>이끌림 · 매물 관리</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -266,6 +268,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
+// 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
+const APP_VER = "12";
+async function checkVer(){
+  try{
+    const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
+    if(v && v!==APP_VER){ location.replace(location.pathname+"?v="+v+location.hash); }
+  }catch(e){}
+}
+checkVer(); setInterval(checkVer, 60000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkVer(); });
 /* ================= 설정 (앱과 같은 서버) ================= */
 const SB_URL = "https://ddunlnoplhrqdlgjdvis.supabase.co";
 const SB_KEY = "sb_publishable_VYQmOm1F9H1ymVz2_O6jeg_AqM4-niy"; // 공개용 키 (권한은 서버 규칙이 지킴)
