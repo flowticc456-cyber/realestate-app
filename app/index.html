@@ -311,7 +311,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "17";
+const APP_VER = "18";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -610,15 +610,24 @@ async function start(){
   await pull();
   route();
   subscribe();
-  fixLocations();
+  setTimeout(fixLocations, 5000); setInterval(fixLocations, 120000);
   setInterval(async()=>{ if(await pull()) refresh(); }, 10000);
   // 1분마다 전체를 다시 받아 서버와 정확히 맞추기 (삭제·거래완료 어긋남 방지)
   setInterval(async()=>{
-    const { data, error } = await sb.from("listings").select("id,data,owner,deleted,updated_at").eq("deleted", false).limit(5000);
-    if(error || !data) return;
-    const live=new Set(data.map(r=>r.id)); let changed=false;
+    // 번호·수정시각만 가볍게 받아 비교하고, 달라진 것만 내용을 받는다
+    const ids=[]; let from=0;
+    while(true){
+      const { data, error } = await sb.from("listings").select("id,updated_at").eq("deleted", false).order("id").range(from, from+999);
+      if(error || !data) return;
+      ids.push(...data); if(data.length<1000 || from>50000) break; from+=1000;
+    }
+    const live=new Set(ids.map(r=>r.id)); let changed=false;
     [...rows.keys()].forEach(id=>{ if(!live.has(id)){ rows.delete(id); changed=true; } });
-    data.forEach(r=>{ const cur=rows.get(r.id); if(!cur || cur.updated!==r.updated_at){ applyRow(r); changed=true; } });
+    const need=ids.filter(r=>{ const cur=rows.get(r.id); return !cur || cur.updated!==r.updated_at; }).map(r=>r.id);
+    for(let i=0;i<need.length;i+=150){
+      const { data } = await sb.from("listings").select("id,data,owner,deleted,updated_at").in("id", need.slice(i,i+150));
+      (data||[]).forEach(applyRow); changed=true;
+    }
     if(changed) refresh();
   }, 60000);
 }
@@ -627,17 +636,26 @@ async function loadStaff(){
   const { data } = await sb.from("profiles").select("name").eq("approved", true).order("name");
   staffNames = [...new Set((data||[]).map(x=>x.name).filter(Boolean))];
 }
+// 서버는 한 번에 1000건까지만 주므로 나눠서 끝까지 받는다
 async function pull(){
-  let q = sb.from("listings").select("id,data,owner,deleted,updated_at").order("updated_at",{ascending:true}).limit(2000);
-  if(lastSync) q = q.gt("updated_at", lastSync);
-  const { data, error } = await q;
-  $("#liveDot").classList.toggle("off", !!error);
-  if(error || !data?.length) return false;
-  data.forEach(applyRow);
-  lastSync = data[data.length-1].updated_at;
-  return true;
+  let got=false, from=0;
+  while(true){
+    let q = sb.from("listings").select("id,data,owner,deleted,updated_at").order("updated_at",{ascending:true}).order("id",{ascending:true}).range(from, from+999);
+    if(lastSync) q = q.gt("updated_at", lastSync);
+    const { data, error } = await q;
+    $("#liveDot").classList.toggle("off", !!error);
+    if(error || !data?.length) break;
+    data.forEach(applyRow); got=true;
+    if(data.length<1000) { lastSync = data[data.length-1].updated_at; break; }
+    from += 1000;
+    if(from>50000) break;
+  }
+  return got;
 }
-function refresh(){ if(location.hash.startsWith("#/me")) { if(!$("#modal").innerHTML) renderMePage(); } else render(); }
+// 화면 다시 그리기는 몰아서 한 번만 (매물이 한꺼번에 많이 바뀌어도 버벅이지 않게)
+let refreshT=null;
+function refresh(){ clearTimeout(refreshT); refreshT=setTimeout(refreshNow, 300); }
+function refreshNow(){ if(location.hash.startsWith("#/admin")) return; if(location.hash.startsWith("#/me")) { if(!$("#modal").innerHTML) renderMePage(); } else render(true); }
 function applyRow(r){
   if(r.deleted){ rows.delete(r.id); return; }
   const l = r.data || {}; l.id = r.id;
@@ -686,7 +704,22 @@ function sortFn(){
   if(sortBy==="high") return (a,b)=>mainPrice(b.l)-mainPrice(a.l) || (b.l.createdAt||0)-(a.l.createdAt||0);
   return (a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0);
 }
-function render(){
+const PAGE=60;
+let shownN=PAGE, lastKey="";
+function itemHtml(r){
+  const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
+  return `<div class="item" data-id="${esc(l.id)}">
+      <div class="thumb">${ph?`<img src="${esc(ph)}" loading="lazy" alt="">`:"사진 없음"}</div>
+      <div style="min-width:0;flex:1">
+        <div class="tags">${dealList(l).map(d=>`<span class="tag ${d}">${DEALS[d]}</span>`).join("")}${l.sold?'<span class="tag sold">거래완료</span>':''}${r.owner===me.uid?'<span class="tag mine">내 매물</span>':''}</div>
+        <div class="t">${esc(title(l))}</div>
+        <div class="a">${esc(addrLine(l))}</div>
+        <div class="p">${esc(dealLabel(l))}</div>
+        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${l.pyeong||0}평 · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
+      </div>${statusPanel(l)}</div>`;
+}
+let gridObs=null;
+function render(keepCount){
   // 출처 탭
   const tabs=["전체","내 매물",...SOURCES];
   $("#srcTabs").innerHTML = tabs.map(t=>`<button class="seg ${t===srcTab?'on':''}" data-t="${t}">${t}</button>`).join("") +
@@ -707,22 +740,22 @@ function render(){
   $("#npToggle").onchange=e=>{ showNoPhoto=e.target.checked; fitted=false; render(); };
   $("#sortSel").onchange=e=>{ sortBy=e.target.value; try{ localStorage.setItem("sortBy", sortBy); }catch(_){} render(); };
   $("#empty").classList.toggle("hidden", list.length>0 || view==="map");
-  $("#grid").innerHTML = list.map(r=>{
-    const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
-    return `<div class="item" data-id="${esc(l.id)}">
-      <div class="thumb">${ph?`<img src="${esc(ph)}" loading="lazy" alt="">`:"사진 없음"}</div>
-      <div style="min-width:0;flex:1">
-        <div class="tags">${dealList(l).map(d=>`<span class="tag ${d}">${DEALS[d]}</span>`).join("")}${l.sold?'<span class="tag sold">거래완료</span>':''}${r.owner===me.uid?'<span class="tag mine">내 매물</span>':''}</div>
-        <div class="t">${esc(title(l))}</div>
-        <div class="a">${esc(addrLine(l))}</div>
-        <div class="p">${esc(dealLabel(l))}</div>
-        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${l.pyeong||0}평 · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
-      </div>${statusPanel(l)}</div>`;
-  }).join("");
-  $("#grid").querySelectorAll(".item").forEach(e=>e.onclick=ev=>{ if(ev.target.closest(".spanel")) return; openDetail(e.dataset.id); });
-  bindStatus($("#grid"));
+  // 처음엔 60개만 그리고, 아래로 내리면 60개씩 더 (매물이 많아도 가볍게)
+  const key=JSON.stringify([F,srcTab,sortBy,showNoPhoto,$("#q")?.value||""]);
+  if(!keepCount || key!==lastKey) shownN=PAGE;
+  lastKey=key;
   lastList = list;
-  if(view==="map") drawMap();
+  if(view==="map"){ drawMap(); return; }
+  const grid=$("#grid");
+  const draw=()=>{
+    grid.innerHTML = list.slice(0, shownN).map(itemHtml).join("") + (list.length>shownN? `<div id="more" class="empty" style="grid-column:1/-1;padding:18px">아래로 내리면 더 보여요 (${shownN}/${list.length})</div>` : "");
+    grid.querySelectorAll(".item").forEach(e=>e.onclick=ev=>{ if(ev.target.closest(".spanel")) return; openDetail(e.dataset.id); });
+    bindStatus(grid);
+    if(gridObs) gridObs.disconnect();
+    const more=$("#more");
+    if(more){ gridObs=new IntersectionObserver(es=>{ if(es.some(x=>x.isIntersecting)){ shownN+=PAGE; draw(); } }, { rootMargin:"600px" }); gridObs.observe(more); }
+  };
+  draw();
 }
 
 /* ================= 지도 ================= */
@@ -731,7 +764,7 @@ function renderSide(inView){
   const head=$("#sideHead"), box=$("#sideList"); if(!head||!box) return;
   head.innerHTML = `지도 안 매물 <b>${inView.length}</b>건`;
   if(!inView.length){ box.innerHTML='<div class="sempty">지금 보이는 지도 안에 매물이 없습니다.<br>지도를 옮기거나 축소해 보세요.</div>'; return; }
-  const sorted=[...inView].sort(sortFn());
+  const sorted=[...inView].sort(sortFn()).slice(0, renderSide.n||80);
   box.innerHTML = sorted.map(r=>{
     const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
     return `<div class="sitem" data-id="${esc(l.id)}">
@@ -742,8 +775,10 @@ function renderSide(inView){
         <div class="sm">${l.pyeong||0}평 · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""}${l.year?` · ${l.year%100}년식`:""}</div>
         <div class="sm">${esc(addrLine(l))}</div>
       </div></div>`;
-  }).join("");
-  box.scrollTop=0;
+  }).join("") + (inView.length>sorted.length? `<div class="sempty" id="sideMore" style="cursor:pointer;color:var(--primary);font-weight:800">더 보기 (${sorted.length}/${inView.length})</div>` : "");
+  if(!renderSide.keep) box.scrollTop=0;
+  renderSide.keep=false;
+  const sm=$("#sideMore"); if(sm) sm.onclick=()=>{ renderSide.n=(renderSide.n||80)+80; renderSide.keep=true; renderSide(inView); };
   box.querySelectorAll(".sitem").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
 }
 let view = "list", lastList = [], map = null, layer = null, meMarker = null, fitted = false;
@@ -762,6 +797,7 @@ async function setView(v){
   $("#vList").classList.toggle("on", v==="list"); $("#vMap").classList.toggle("on", v==="map");
   $("#grid").classList.toggle("hidden", v==="map"); $("#mapArea").classList.toggle("hidden", v!=="map");
   $("#empty").classList.toggle("hidden", v==="map" || lastList.length>0);
+  if(v==="list"){ render(true); return; }
   if(v==="map"){
     try{ await loadKakao(); }catch(e){ toast(e.message); return; }
     if(!map){
@@ -810,6 +846,7 @@ function drawMap(){
     }
   });
   $("#mapNote").textContent = `이 지역 ${inView.length}건` + (waiting? ` · 위치 확인 중 ${waiting}건` : "");
+  if(!renderSide.keep) renderSide.n=80;
   renderSide(inView);
   if(!fitted && placed.length){
     const bb=new kakao.maps.LatLngBounds(); placed.forEach(r=>bb.extend(new kakao.maps.LatLng(r.l.lat,r.l.lng)));
@@ -1191,13 +1228,15 @@ async function geocode(l){
 }
 /* 내 매물 중 지도 위치가 없는 것은 주소로 위치를 찾아 서버에 저장 */
 async function fixLocations(){
-  const todo=[...rows.values()].filter(r=>r.l.needsGeo && r.l.address && canEdit(r));
+  if(fixLocations.busy) return; fixLocations.busy=true;
+  const todo=[...rows.values()].filter(r=>r.l.needsGeo && r.l.address && canEdit(r)).slice(0, 25);
   for(const r of todo){
     const l={...r.l}; await geocode(l);
     if(l.needsGeo) continue;
     const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", l.id);
     if(!error) rows.set(l.id,{...r,l});
   }
+  fixLocations.busy=false;
   if(todo.length) refresh();
 }
 async function save(l, r){
