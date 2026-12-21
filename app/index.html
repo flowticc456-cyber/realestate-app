@@ -311,7 +311,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "16";
+const APP_VER = "17";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -716,7 +716,7 @@ function render(){
         <div class="t">${esc(title(l))}</div>
         <div class="a">${esc(addrLine(l))}</div>
         <div class="p">${esc(dealLabel(l))}</div>
-        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${l.pyeong||0}평 · 방${l.rooms||0}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
+        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${l.pyeong||0}평 · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
       </div>${statusPanel(l)}</div>`;
   }).join("");
   $("#grid").querySelectorAll(".item").forEach(e=>e.onclick=ev=>{ if(ev.target.closest(".spanel")) return; openDetail(e.dataset.id); });
@@ -739,7 +739,7 @@ function renderSide(inView){
       <div style="min-width:0;flex:1">
         <div class="sp">${esc(dealLabel(l))}</div>
         <div class="st">${esc(title(l))}</div>
-        <div class="sm">${l.pyeong||0}평 · 방${l.rooms||0}${(l.bath||1)>1?"/화"+l.bath:""}${l.year?` · ${l.year%100}년식`:""}</div>
+        <div class="sm">${l.pyeong||0}평 · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""}${l.year?` · ${l.year%100}년식`:""}</div>
         <div class="sm">${esc(addrLine(l))}</div>
       </div></div>`;
   }).join("");
@@ -903,7 +903,7 @@ function openDetail(id){
       ${kv("최초 등록일", fmtDate(l.createdAt))}
       ${kv("준공 (연식)", l.year? `${l.year}년 (${nowYear-l.year+1}년차)` : "-")}
       ${kv("평수", `${l.pyeong||0}평`)}
-      ${kv("방 / 화장실", `${l.rooms||0}개 / ${l.bath||1}개`)}
+      ${kv("방 / 화장실", `${l.half?"1.5룸":(l.rooms||0)+"개"} / ${l.bath||1}개`)}
       ${kv("관리비", l.mgmt? `월 ${l.mgmt}만원` : "-")}
       ${kv("건물 유형", l.btype||"-")}
       ${kv("엘리베이터", elevLabel(l))}
@@ -1091,7 +1091,7 @@ function openForm(r){
       <div class="row2">
         <div><label class="f">평수</label><input class="inp" id="fPy" inputmode="numeric" value="${l.pyeong||""}"></div>
         <div><label class="f">준공연도</label><input class="inp" id="fYear" inputmode="numeric" value="${l.year||""}" placeholder="예: 2014"></div>
-        <div><label class="f">방 개수</label><input class="inp" id="fRooms" inputmode="numeric" value="${l.rooms||""}"></div>
+        <div><label class="f">방 개수</label><input class="inp" id="fRooms" inputmode="numeric" value="${l.rooms||""}"><label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13.5px;font-weight:700"><input type="checkbox" id="fHalf" ${l.half?"checked":""}> 1.5룸</label></div>
         <div><label class="f">화장실</label><input class="inp" id="fBath" inputmode="numeric" value="${l.bath||""}"></div>
       </div>
       <label class="f">거래 (여러 개 선택 가능)</label>
@@ -1124,6 +1124,7 @@ function openForm(r){
       const g=id=>M.querySelector(id)?.value;
       l.name=g("#fName")??l.name; l.address=g("#fAddr")??l.address; l.sido=g("#fSido")??l.sido; l.gu=g("#fGu")??l.gu; l.area=g("#fDong")??l.area;
       l.pyeong=+(g("#fPy")||0); l.year=+(g("#fYear")||0)||undefined; l.rooms=+(g("#fRooms")||0); l.bath=+(g("#fBath")||1);
+      if(M.querySelector("#fHalf")){ if(M.querySelector("#fHalf").checked){ l.half=true; l.rooms=1; } else delete l.half; }
       if(M.querySelector("#fSale")) l.salePrice=+(g("#fSale")||0);
       if(M.querySelector("#fJeonse")) l.jeonsePrice=+(g("#fJeonse")||0);
       if(M.querySelector("#fDep")) l.deposit=+(g("#fDep")||0);
