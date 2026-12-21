@@ -6,7 +6,7 @@
 <meta name="google" content="notranslate">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<title>이끌림 · 매물 관리</title>
+<title>부동산 · 매물 관리</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root{
@@ -198,6 +198,22 @@
   .toast.show{opacity:.92}
   .lightbox{position:fixed;inset:0;background:#000;z-index:90;display:flex;align-items:center;justify-content:center}
   .lightbox img{max-width:100%;max-height:100%}
+  .pending{max-width:420px;margin:12vh auto;padding:0 18px;text-align:center}
+  .pending .card{padding:28px 22px}
+  .admin-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #F3F4F6}
+  .admin-row .t{font-weight:800}
+  .admin-row .s{font-size:12.5px;color:var(--sub)}
+  .badge{display:inline-block;border-radius:10px;padding:2px 8px;font-size:11.5px;font-weight:800}
+  .dropzone{border:2px dashed #C7D2FE;border-radius:14px;padding:18px;text-align:center;color:var(--sub);font-size:13.5px;background:#F8F9FF;margin-top:6px;cursor:pointer}
+  .dropzone.on{border-color:var(--primary);background:#EEF2FF;color:var(--primary);font-weight:800}
+  .sortsel{border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-weight:700;font-size:13.5px;background:#fff;color:var(--text)}
+  .calcfab{position:absolute;right:18px;bottom:86px;z-index:5;border:0;border-radius:28px;background:var(--deep);color:#fff;font-weight:800;padding:13px 18px;font-size:14.5px;box-shadow:0 6px 18px rgba(30,27,75,.35);cursor:pointer}
+  .sheet{position:relative}
+  .calc{position:absolute;inset:0;z-index:6;background:#fff;display:flex;flex-direction:column}
+  .calc .out{background:#F5F3FF;border-radius:16px;padding:14px 16px;margin-top:14px}
+  .calc .out .kv{border-color:#E9E5FF}
+  .calc .big{font-size:20px;font-weight:900;color:var(--primary)}
+  .gs{background:#F8FAFC;border-radius:14px;padding:4px 14px}
 </style>
 </head>
 <body>
@@ -206,7 +222,7 @@
 <section id="auth" class="hidden">
   <div class="hero">
     <div class="logo"><img src="logo.png" width="72" height="72" alt=""></div>
-    <h1>이끌림</h1>
+    <h1>부동산</h1>
     <p id="authSub">담당자 로그인</p>
   </div>
   <div class="authbox">
@@ -224,7 +240,7 @@
         <label class="f">연락처</label>
         <input class="inp" id="aPhone" placeholder="010-0000-0000" inputmode="tel">
         <label class="f">사무소 이름</label>
-        <input class="inp" id="aOffice" value="이끌림 부동산">
+        <input class="inp" id="aOffice" placeholder="예: OO공인중개사">
       </div>
       <div class="err" id="aErr"></div>
     </div>
@@ -234,12 +250,20 @@
   </div>
 </section>
 
+<section id="pending" class="hidden"><div class="pending"><div class="card">
+  <div style="font-size:42px">⏳</div>
+  <h2 style="margin:8px 0">관리자 승인 대기 중</h2>
+  <p class="sub" id="pendMsg">가입 신청이 접수됐습니다. 관리자가 승인하면 매물을 볼 수 있습니다.</p>
+  <button class="btn primary block" id="pendRe" style="margin-top:16px">승인됐는지 다시 확인</button>
+  <button class="btn ghost block" id="pendOut" style="margin-top:8px">로그아웃</button>
+</div></div></section>
+
 <!-- ================= 본 화면 ================= -->
 <section id="main" class="hidden">
   <header class="top">
     <div class="topin">
-      <a href="#/" class="home" id="homeLink" title="메인으로"><span class="logo"><img src="logo.png" width="30" height="30" alt=""></span><span class="brand">이끌림</span></a>
-      <nav class="nav"><a href="#/" id="navList">매물</a><a href="#/me" id="navMe">내 정보</a></nav>
+      <a href="#/" class="home" id="homeLink" title="메인으로"><span class="logo"><img src="logo.png" width="30" height="30" alt=""></span><span class="brand">부동산</span></a>
+      <nav class="nav"><a href="#/" id="navList">매물</a><a href="#/me" id="navMe">내 정보</a><a href="#/admin" id="navAdmin" class="hidden">관리자</a></nav>
       <div class="who"><span class="live" id="liveDot"></span><span id="meOffice"></span></div>
       <button class="mebtn" id="meBtn"><span class="av" id="meAv"></span><b id="meName"></b><span style="opacity:.8">▾</span></button>
     </div>
@@ -275,6 +299,7 @@
     <div class="empty hidden" id="empty">조건에 맞는 매물이 없습니다.</div>
    </div>
    <div id="mePage" class="hidden"></div>
+   <div id="adminPage" class="hidden"></div>
   </main>
   <button class="fab" id="addBtn">＋ 매물 등록</button>
 </section>
@@ -286,7 +311,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "13";
+const APP_VER = "14";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -407,6 +432,8 @@ $("#aGo").onclick = async () => {
 };
 
 async function logout(){ await sb.auth.signOut(); location.reload(); }
+$("#pendRe").onclick=()=>location.reload();
+$("#pendOut").onclick=logout;
 
 /* ================= 내 정보 메뉴 ================= */
 $("#meBtn").onclick = () => { location.hash = "#/me"; };
@@ -414,14 +441,18 @@ $("#meBtn").onclick = () => { location.hash = "#/me"; };
 /* ================= 화면 이동 (#/ 매물, #/me 내 정보) ================= */
 function route(){
   if(!me) return;
+  const isAdmin = location.hash.startsWith("#/admin") && me.isAdmin;
   const isMe = location.hash.startsWith("#/me");
-  $("#listPage").classList.toggle("hidden", isMe);
+  const isList = !isMe && !isAdmin;
+  $("#listPage").classList.toggle("hidden", !isList);
   $("#mePage").classList.toggle("hidden", !isMe);
-  $("#addBtn").classList.toggle("hidden", isMe);
-  $("#navList").classList.toggle("on", !isMe);
+  $("#adminPage").classList.toggle("hidden", !isAdmin);
+  $("#addBtn").classList.toggle("hidden", !isList);
+  $("#navList").classList.toggle("on", isList);
   $("#navMe").classList.toggle("on", isMe);
+  $("#navAdmin").classList.toggle("on", isAdmin);
   closeModal();
-  if(isMe) renderMePage(); else { render(); if(view==="map" && map) setTimeout(()=>map.invalidateSize(),50); }
+  if(isMe) renderMePage(); else if(isAdmin) renderAdmin(); else { render(); if(view==="map" && map) setTimeout(()=>{ map.relayout(); drawMap(); },50); }
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
@@ -510,6 +541,48 @@ function renderMePage(){
   };
 }
 
+/* ================= 관리자 페이지 (가입 승인 · 공시가격 키) ================= */
+async function renderAdmin(){
+  const P=$("#adminPage");
+  P.innerHTML='<div class="page-title">관리자</div><div class="card">불러오는 중…</div>';
+  const [{ data: ps }, st] = await Promise.all([
+    sb.from("profiles").select("id,login_id,name,phone,office,approved,is_admin,created_at").order("created_at",{ascending:false}),
+    sb.rpc("admin_settings_status").then(r=>r.data||{}),
+  ]);
+  const pend=(ps||[]).filter(x=>!x.approved), ok=(ps||[]).filter(x=>x.approved);
+  const row=(x,btn)=>`<div class="admin-row"><div style="flex:1;min-width:0">
+      <div class="t">${esc(x.name||"-")} ${x.is_admin?'<span class="badge" style="background:#EEF2FF;color:var(--primary)">관리자</span>':''}</div>
+      <div class="s">아이디 ${esc(x.login_id||"-")} · ${esc(x.phone||"-")}${x.office?` · ${esc(x.office)}`:""} · 가입 ${esc(fmtDate(Date.parse(x.created_at)))}</div>
+    </div>${btn}</div>`;
+  P.innerHTML=`<div class="page-title">관리자</div>
+  <div class="two">
+    <div>
+      <div class="card"><h3>가입 승인 대기 <span style="color:var(--primary)">${pend.length}</span></h3>
+        ${pend.length? pend.map(x=>row(x,`<button class="mini" data-no="${x.id}">거절</button><button class="mini p" data-ok="${x.id}">승인</button>`)).join("") : '<div class="sub" style="padding:14px 0">대기 중인 가입 신청이 없습니다.</div>'}
+      </div>
+      <div class="card" style="margin-top:14px"><h3>승인된 직원 ${ok.length}명</h3>
+        ${ok.map(x=>row(x, x.id===me.uid||x.is_admin? "" : `<button class="mini" data-no="${x.id}">승인 취소</button>`)).join("")}
+      </div>
+    </div>
+    <div class="card"><h3>공시가격 · 공시지가 API 키 (브이월드)</h3>
+      <div class="sub">지금 상태: ${st.hasKey? `<b style="color:#10B981">저장됨</b> (끝자리 ${esc(st.tail)})` : '<b style="color:#EF4444">없음</b>'}</div>
+      <label class="f">인증키</label><input class="inp" id="gKey" type="password" autocomplete="off" placeholder="${st.hasKey?"바꿀 때만 입력":"브이월드에서 받은 인증키"}">
+      <label class="f">키에 등록한 서비스 URL</label><input class="inp" id="gDom" value="${esc(st.domain||"https://flowticc456-cyber.github.io")}">
+      <button class="btn primary block" id="gSave" style="margin-top:14px">저장</button>
+      <div class="sub" style="margin-top:10px">키는 승인된 직원의 앱·웹에서만 쓰이고, 승인 전 계정이나 외부에는 나가지 않습니다.</div>
+    </div>
+  </div>`;
+  const act=async(id,okv)=>{ const { error } = await sb.rpc("admin_set_approved",{ p_id:id, p_ok:okv }); if(error) return toast("실패: "+error.message); toast(okv?"승인했습니다":"승인을 취소했습니다"); loadStaff(); renderAdmin(); };
+  P.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>act(b.dataset.ok,true));
+  P.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{ if(confirm("이 계정은 매물을 볼 수 없게 됩니다. 계속할까요?")) act(b.dataset.no,false); });
+  $("#gSave").onclick=async()=>{
+    const k=$("#gKey").value.trim(), d=$("#gDom").value.trim();
+    if(k){ const { error } = await sb.rpc("admin_set_setting",{ p_key:"gongsi_key", p_value:k }); if(error) return toast("저장 실패: "+error.message); }
+    const { error } = await sb.rpc("admin_set_setting",{ p_key:"gongsi_domain", p_value:d }); if(error) return toast("저장 실패: "+error.message);
+    gongsiCfg=null; toast("저장했습니다"); renderAdmin();
+  };
+}
+
 function setMe(){
   $("#meName").textContent = me.name;
   $("#meAv").textContent = (me.name||"?").slice(0,1);
@@ -522,7 +595,14 @@ async function start(){
   if(!session){ $("#auth").classList.remove("hidden"); $("#main").classList.add("hidden"); setAuthMode(false); return; }
   const uid = session.user.id;
   const { data: p } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
-  me = { uid, id: p?.login_id || session.user.email.split("@")[0], name: p?.name || session.user.email.split("@")[0], phone: p?.phone||"", office: p?.office||"" };
+  me = { uid, id: p?.login_id || session.user.email.split("@")[0], name: p?.name || session.user.email.split("@")[0], phone: p?.phone||"", office: p?.office||"", isAdmin: !!p?.is_admin };
+  if(!p || p.approved === false){
+    $("#auth").classList.add("hidden"); $("#main").classList.add("hidden"); $("#pending").classList.remove("hidden");
+    $("#pendMsg").textContent = `${me.name}님, 가입 신청이 접수됐습니다. 관리자가 승인하면 바로 매물을 볼 수 있습니다.`;
+    return;
+  }
+  $("#pending").classList.add("hidden");
+  $("#navAdmin").classList.toggle("hidden", !me.isAdmin);
   setMe();
   $("#auth").classList.add("hidden"); $("#main").classList.remove("hidden");
   loadStaff();
@@ -544,7 +624,7 @@ async function start(){
 }
 
 async function loadStaff(){
-  const { data } = await sb.from("profiles").select("name").order("name");
+  const { data } = await sb.from("profiles").select("name").eq("approved", true).order("name");
   staffNames = [...new Set((data||[]).map(x=>x.name).filter(Boolean))];
 }
 async function pull(){
@@ -599,6 +679,13 @@ function matches(r){
 }
 function filterActive(){ return JSON.stringify({...F,sold:false})!==JSON.stringify({...emptyFilter(),sold:false}); }
 
+let sortBy = (()=>{ try{ return localStorage.getItem("sortBy")||"new"; }catch(_){ return "new"; } })();
+function mainPrice(l){ const d=dealList(l); return d.includes("SALE")? (l.salePrice||0) : d.includes("JEONSE")? (l.jeonsePrice||0) : (l.deposit||0); }
+function sortFn(){
+  if(sortBy==="low") return (a,b)=>mainPrice(a.l)-mainPrice(b.l) || (b.l.createdAt||0)-(a.l.createdAt||0);
+  if(sortBy==="high") return (a,b)=>mainPrice(b.l)-mainPrice(a.l) || (b.l.createdAt||0)-(a.l.createdAt||0);
+  return (a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0);
+}
 function render(){
   // 출처 탭
   const tabs=["전체","내 매물",...SOURCES];
@@ -613,11 +700,12 @@ function render(){
   $("#pRooms").classList.toggle("on", F.rooms.length>0 || F.pyMin!=="" || F.pyMax!=="");
   $("#pRooms").textContent = F.rooms.length? "방 "+F.rooms.map(n=>n>=4?"4+":n).join(",")+"개" : "방크기";
 
-  const all=[...rows.values()].filter(matches).sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0));
+  const all=[...rows.values()].filter(matches).sort(sortFn());
   const noPh = all.filter(r=>!(r.l.photos||[]).some(p=>p.startsWith("http")));
   const list = showNoPhoto? all : all.filter(r=>!noPh.includes(r));
-  $("#count").innerHTML = `매물 <b>${list.length}</b>건 <label class="npcheck"><input type="checkbox" id="npToggle" ${showNoPhoto?"checked":""}> 사진 없는 매물도 보기${showNoPhoto?"":` (${noPh.length}건 숨김)`}</label>`;
+  $("#count").innerHTML = `매물 <b>${list.length}</b>건 <select class="sortsel" id="sortSel">${[["new","최신순"],["low","가격 낮은순"],["high","가격 높은순"]].map(([v,t])=>`<option value="${v}" ${sortBy===v?"selected":""}>${t}</option>`).join("")}</select> <label class="npcheck"><input type="checkbox" id="npToggle" ${showNoPhoto?"checked":""}> 사진 없는 매물도 보기${showNoPhoto?"":` (${noPh.length}건 숨김)`}</label>`;
   $("#npToggle").onchange=e=>{ showNoPhoto=e.target.checked; fitted=false; render(); };
+  $("#sortSel").onchange=e=>{ sortBy=e.target.value; try{ localStorage.setItem("sortBy", sortBy); }catch(_){} render(); };
   $("#empty").classList.toggle("hidden", list.length>0 || view==="map");
   $("#grid").innerHTML = list.map(r=>{
     const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
@@ -628,7 +716,7 @@ function render(){
         <div class="t">${esc(title(l))}</div>
         <div class="a">${esc(addrLine(l))}</div>
         <div class="p">${esc(dealLabel(l))}</div>
-        <div class="m">${l.pyeong||0}평 · 방${l.rooms||0}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
+        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${l.pyeong||0}평 · 방${l.rooms||0}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
       </div>${statusPanel(l)}</div>`;
   }).join("");
   $("#grid").querySelectorAll(".item").forEach(e=>e.onclick=ev=>{ if(ev.target.closest(".spanel")) return; openDetail(e.dataset.id); });
@@ -643,7 +731,7 @@ function renderSide(inView){
   const head=$("#sideHead"), box=$("#sideList"); if(!head||!box) return;
   head.innerHTML = `지도 안 매물 <b>${inView.length}</b>건`;
   if(!inView.length){ box.innerHTML='<div class="sempty">지금 보이는 지도 안에 매물이 없습니다.<br>지도를 옮기거나 축소해 보세요.</div>'; return; }
-  const sorted=[...inView].sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0));
+  const sorted=[...inView].sort(sortFn());
   box.innerHTML = sorted.map(r=>{
     const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
     return `<div class="sitem" data-id="${esc(l.id)}">
@@ -816,10 +904,12 @@ function openDetail(id){
       ${kv("준공 (연식)", l.year? `${l.year}년 (${nowYear-l.year+1}년차)` : "-")}
       ${kv("평수", `${l.pyeong||0}평`)}
       ${kv("방 / 화장실", `${l.rooms||0}개 / ${l.bath||1}개`)}
+      ${kv("관리비", l.mgmt? `월 ${l.mgmt}만원` : "-")}
       ${kv("건물 유형", l.btype||"-")}
       ${kv("엘리베이터", elevLabel(l))}
       ${kv("출처", l.source||"-")}
     </div>
+    <div class="sect"><h4>공시가격 · 공시지가</h4><div class="gs" id="gsBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
     <div class="sect"><h4>진행 상태</h4><div style="display:flex;justify-content:flex-start">${statusPanel(l).replace('width:112px','')}</div></div>
     <div class="sect"><h4>${l.source==="매물지"?"매물 메모":"담당자 정보"}</h4>
       ${l.source==="매물지"?"":kv("담당자", l.manager||"-")}
@@ -835,6 +925,10 @@ function openDetail(id){
   ${ed?`<div class="sh-foot"><button class="btn danger" id="dDel">삭제</button><button class="btn ghost" id="dSold">${l.sold?"거래중으로":"거래완료로"}</button><button class="btn primary" style="flex:1" id="dEdit">수정하기</button></div>`:""}`);
   $("#dx").onclick=closeModal;
   bindStatus($("#modal"));
+  const sh=$("#modal").querySelector(".sheet");
+  const fab=document.createElement("button"); fab.className="calcfab"; fab.textContent="🧮 대출 계산기"; fab.onclick=()=>openLoanCalc(sh, l); sh.appendChild(fab);
+  if(!ed) fab.style.bottom="22px";
+  loadGongsi(l, $("#gsBox"));
   $("#modal").querySelectorAll(".photos img").forEach(im=>im.onclick=()=>{ const lb=document.createElement("div"); lb.className="lightbox"; lb.innerHTML=`<img src="${im.src}">`; lb.onclick=()=>lb.remove(); document.body.appendChild(lb); });
   if(ed){
     $("#dEdit").onclick=()=>openForm(r);
@@ -848,6 +942,124 @@ function openDetail(id){
   }
 }
 function kv(k,v,raw){ return `<div class="kv"><span class="k">${k}</span><span class="v">${raw? v : esc(v)}</span></div>`; }
+
+/* ================= 대출 계산기 ================= */
+const LOAN_PRODUCTS = [
+  { name:"디딤돌", types:[["생애최초",80],["신혼부부",80],["일반",70]] },
+];
+function monthlyPay(P, ratePct, years){
+  const n=years*12, r=ratePct/100/12;
+  if(P<=0 || n<=0) return 0;
+  if(r===0) return P/n;
+  return P*r/(1-Math.pow(1+r,-n));
+}
+function openLoanCalc(sheet, l){
+  const S={ price: l.salePrice || l.jeonsePrice || 0, prod:0, type:0, ltv:LOAN_PRODUCTS[0].types[0][1], rate:"", years:30 };
+  const box=document.createElement("div"); box.className="calc"; sheet.appendChild(box);
+  const draw=()=>{
+    const P=LOAN_PRODUCTS[S.prod];
+    const price=+S.price||0, loan=Math.floor(price*S.ltv/100), cash=price-loan, rate=parseFloat(S.rate);
+    const pay = rate>0? monthlyPay(loan*10000, rate, S.years) : 0;
+    box.innerHTML=`<div class="sh-head"><button class="x" id="cx">‹</button><h2>대출 계산기</h2><span style="width:60px"></span></div>
+    <div class="sh-body"><div class="detail">
+      <label class="f">집 가격 (만원)</label><input class="inp" id="cPrice" inputmode="numeric" value="${price||""}">
+      <div class="sub">${price? won(price) : ""}</div>
+      <label class="f">대출 상품</label>
+      <div class="chips">${LOAN_PRODUCTS.map((p,i)=>`<button class="chipb ${i===S.prod?'on':''}" data-pr="${i}">${p.name}</button>`).join("")}</div>
+      <label class="f">대상</label>
+      <div class="chips">${P.types.map(([t,v],i)=>`<button class="chipb ${i===S.type?'on':''}" data-ty="${i}">${t}</button>`).join("")}</div>
+      <label class="f">대출 비율 (LTV)</label>
+      <div class="chips">${[70,80].map(v=>`<button class="chipb ${S.ltv===v?'on':''}" data-lt="${v}">${v}%</button>`).join("")}</div>
+      <div class="row2">
+        <div><label class="f">금리 (%) · 직접 입력</label><input class="inp" id="cRate" inputmode="decimal" placeholder="예: 4.5" value="${esc(S.rate)}"></div>
+        <div><label class="f">기간 (년)</label><select class="inp" id="cYears">${[10,15,20,25,30,35,40].map(y=>`<option ${y===S.years?"selected":""}>${y}</option>`).join("")}</select></div>
+      </div>
+      <div class="out">
+        ${kv("집 가격", won(price))}
+        ${kv(`대출 가능 (${S.ltv}%)`, won(loan))}
+        <div class="kv"><span class="k">필요 현금</span><span class="v big">${won(cash)}</span></div>
+        <div class="kv" style="border:0"><span class="k">예상 월 납입금</span><span class="v big">${rate>0? Math.round(pay).toLocaleString()+"원" : "금리를 입력하세요"}</span></div>
+        <div class="sub">원리금균등 · ${S.years}년${rate>0?` · 연 ${rate}%`:""} 기준 예상치입니다. 실제 한도·금리는 은행 심사에 따라 달라집니다.</div>
+      </div>
+    </div></div>`;
+    box.querySelector("#cx").onclick=()=>box.remove();
+    const re=()=>{ const pos=document.activeElement?.id, c=document.activeElement?.selectionStart; draw(); if(pos){ const e=box.querySelector("#"+pos); if(e){ e.focus(); try{ e.setSelectionRange(c,c); }catch(_){} } } };
+    box.querySelector("#cPrice").oninput=e=>{ S.price=e.target.value.replace(/\D/g,""); re(); };
+    box.querySelector("#cRate").oninput=e=>{ S.rate=e.target.value.replace(/[^0-9.]/g,""); re(); };
+    box.querySelector("#cYears").onchange=e=>{ S.years=+e.target.value; draw(); };
+    box.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{ S.prod=+b.dataset.pr; S.type=0; S.ltv=LOAN_PRODUCTS[S.prod].types[0][1]; draw(); });
+    box.querySelectorAll("[data-ty]").forEach(b=>b.onclick=()=>{ S.type=+b.dataset.ty; S.ltv=P.types[S.type][1]; draw(); });
+    box.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{ S.ltv=+b.dataset.lt; draw(); });
+  };
+  draw();
+}
+
+/* ================= 공시가격 · 공시지가 (브이월드, 직원 PC에서 직접 조회) ================= */
+let gongsiCfg=null;
+const gongsiMem=new Map();
+async function getPnu(l){
+  if(l.pnu && /^\d{19}$/.test(l.pnu)) return l.pnu;
+  await loadKakao();
+  const gc=new kakao.maps.services.Geocoder();
+  const q=l.address || l.road; if(!q) return null;
+  const res=await new Promise(ok=>gc.addressSearch(q,(d,st)=>ok(st===kakao.maps.services.Status.OK? d:[])));
+  const a=res[0]?.address; if(!a || !a.b_code) return null;
+  return a.b_code + (a.mountain_yn==="Y"?"2":"1") + String(a.main_address_no||0).padStart(4,"0") + String(a.sub_address_no||0).padStart(4,"0");
+}
+function vworld(op, params){
+  const qs=new URLSearchParams({ key:gongsiCfg.key, domain:gongsiCfg.domain, format:"json", numOfRows:"1000", pageNo:"1", ...params });
+  const url=`https://api.vworld.kr/ned/data/${op}?${qs}`;
+  return fetch(url).then(r=>r.json()).catch(()=>new Promise((ok)=>{ // 브라우저가 막으면 JSONP로
+    const cb="vw"+Math.random().toString(36).slice(2); const sc=document.createElement("script");
+    const t=setTimeout(()=>{ delete window[cb]; sc.remove(); ok(null); }, 8000);
+    window[cb]=d=>{ clearTimeout(t); delete window[cb]; sc.remove(); ok(d); };
+    sc.src=url+"&callback="+cb; sc.onerror=()=>{ clearTimeout(t); ok(null); }; document.head.appendChild(sc);
+  }));
+}
+function fieldsOf(j){ // 응답에서 레코드 배열 찾기
+  let out=[]; const walk=o=>{ if(Array.isArray(o)){ if(o.length && typeof o[0]==="object" && !Array.isArray(o[0])) out=out.concat(o); else o.forEach(walk); } else if(o && typeof o==="object") Object.values(o).forEach(walk); };
+  walk(j); return out;
+}
+async function fetchYear(op, pnu){
+  const y=new Date().getFullYear();
+  for(const yr of [y, y-1, y-2]){
+    const j=await vworld(op,{ pnu, stdrYear:String(yr) });
+    if(j===null) return { err:true };
+    const f=fieldsOf(j).filter(x=>x.pblntfPclnd||x.pblntfPc||x.housePc);
+    if(f.length) return { year:yr, rows:f };
+  }
+  return { rows:[] };
+}
+function hoOf(name){ const m=(name||"").match(/(?:[Bb비지]\s?)?(\d{2,4})\s*호?\s*$/) || (name||"").match(/(\d{3,4})\s*호/); return m? m[1].replace(/^0+/,"") : ""; }
+async function loadGongsi(l, box){
+  const put=h=>{ if(box.isConnected) box.innerHTML=h; };
+  try{
+    if(!gongsiCfg){ const { data, error } = await sb.rpc("gongsi_key"); if(error) throw error; gongsiCfg=data||{}; }
+    if(!gongsiCfg.key) return put(`<div class="kv"><span class="k">API 키 없음</span><span class="v" style="font-size:12.5px">${me.isAdmin?'<a href="#/admin">관리자 페이지</a>에서 키를 넣으면 표시됩니다':'관리자가 키를 넣으면 표시됩니다'}</span></div>`);
+    let c=gongsiMem.get(l.id);
+    if(!c){
+      const pnu=await getPnu(l); if(!pnu) return put('<div class="kv"><span class="k">주소로 필지를 찾지 못했습니다</span><span class="v"></span></div>');
+      const [land, apt, house] = await Promise.all([fetchYear("getIndvdLandPriceAttr",pnu), fetchYear("getApartHousingPriceAttr",pnu), fetchYear("getIndvdHousingPriceAttr",pnu)]);
+      c={ pnu, land, apt, house }; if(!land.err) gongsiMem.set(l.id,c);
+    }
+    const { land, apt, house } = c;
+    if(land.err && apt.err) return put('<div class="kv"><span class="k">조회 실패</span><span class="v" style="font-size:12.5px">키 또는 서비스 URL을 확인해 주세요</span></div>');
+    let h="";
+    if(apt.rows?.length){
+      const ho=hoOf(l.name);
+      const mine=ho? apt.rows.filter(x=>String(x.hoNm||"").replace(/\D/g,"").replace(/^0+/,"")===ho) : [];
+      if(mine.length===1) h+=kv(`공동주택 공시가격 (${apt.year})`, `${won(Math.round(+mine[0].pblntfPc/10000))} <span class="sub">(${esc(mine[0].dongNm||"")} ${esc(mine[0].hoNm||"")}${mine[0].prvuseAr?` · 전용 ${(+mine[0].prvuseAr).toFixed(1)}㎡`:""})</span>`, true);
+      else { const v=apt.rows.map(x=>+x.pblntfPc).filter(Boolean); h+=kv(`공동주택 공시가격 (${apt.year})`, `${won(Math.round(Math.min(...v)/10000))} ~ ${won(Math.round(Math.max(...v)/10000))} <span class="sub">(${v.length}세대${ho?` · ${ho}호 못 찾음`:""})</span>`, true); }
+    } else if(house.rows?.length){
+      const x=house.rows[0]; h+=kv(`개별주택 공시가격 (${house.year})`, won(Math.round(+x.housePc/10000)));
+    }
+    if(land.rows?.length){
+      const x=land.rows[0]; const per=+x.pblntfPclnd;
+      h+=kv(`개별공시지가 (${land.year})`, `㎡당 ${per.toLocaleString()}원 <span class="sub">(평당 ${Math.round(per*3.3058/10000).toLocaleString()}만원)</span>`, true);
+    }
+    put(h || '<div class="kv"><span class="k">공시 자료가 없습니다</span><span class="v"></span></div>');
+  }catch(e){ put(`<div class="kv"><span class="k">조회 실패</span><span class="v" style="font-size:12.5px">${esc(e.message||"")}</span></div>`); }
+}
 
 /* ================= 등록 · 수정 ================= */
 function openForm(r){
@@ -885,12 +1097,14 @@ function openForm(r){
         ${(l.deals||[]).includes("JEONSE")?`<div><label class="f">전세가 (만원)</label><input class="inp" id="fJeonse" inputmode="numeric" value="${l.jeonsePrice||""}"></div>`:""}
         ${(l.deals||[]).includes("MONTHLY")?`<div><label class="f">월세 보증금 (만원)</label><input class="inp" id="fDep" inputmode="numeric" value="${l.deposit||""}"></div><div><label class="f">월세 (만원)</label><input class="inp" id="fRent" inputmode="numeric" value="${l.rent||""}"></div>`:""}
       </div>
+      <label class="f">관리비 (만원/월)</label><input class="inp" id="fMgmt" inputmode="decimal" value="${l.mgmt||""}" placeholder="예: 7">
       <label class="f">건물 유형</label>
       <div class="chips">${BTYPES.map(([t])=>`<button class="chipb ${l.btype===t?'on':''}" data-bt="${t}">${t}</button>`).join("")}</div>
       <label class="f">엘리베이터</label>
       <div class="chips">${[[1,"있음"],[0,"없음"],[-1,"미확인"]].map(([v,t])=>`<button class="chipb ${l.elev===v?'on':''}" data-ev="${v}">${t}</button>`).join("")}</div>
       <label class="f">사진</label>
-      <input type="file" id="fPhotos" accept="image/*" multiple>
+      <div class="dropzone" id="fDrop">📷 사진을 여기로 끌어다 놓거나, 눌러서 고르세요 (여러 장 가능)</div>
+      <input type="file" id="fPhotos" accept="image/*" multiple class="hidden">
       <div class="ph-list">${(l.photos||[]).filter(p=>p.startsWith("http")).map((p,i)=>`<div class="ph"><img src="${esc(p)}"><button data-rm="${i}">✕</button></div>`).join("")}</div>
       <div class="sect"><h4>담당자 정보</h4></div>
       <div class="row2">
@@ -910,6 +1124,7 @@ function openForm(r){
       if(M.querySelector("#fJeonse")) l.jeonsePrice=+(g("#fJeonse")||0);
       if(M.querySelector("#fDep")) l.deposit=+(g("#fDep")||0);
       if(M.querySelector("#fRent")) l.rent=+(g("#fRent")||0);
+      if(M.querySelector("#fMgmt")){ const mv=parseFloat(g("#fMgmt")); if(mv>0) l.mgmt=Math.round(mv*10)/10; else delete l.mgmt; }
       l.manager=g("#fMgr")??l.manager; l.phone=g("#fPhone")??l.phone; l.doorPw=g("#fDoor")??l.doorPw; l.memo=g("#fMemo")??l.memo;
     };
     $("#ex").onclick=closeModal;
@@ -920,9 +1135,9 @@ function openForm(r){
     M.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{ keep(); l.btype=b.dataset.bt; const ev=BTYPES.find(x=>x[0]===l.btype)[1]; l.elev= ev===true?1: ev===false?0 : l.elev; draw(); });
     M.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{ keep(); l.elev=+b.dataset.ev; draw(); });
     M.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ keep(); const urls=(l.photos||[]).filter(p=>p.startsWith("http")); urls.splice(+b.dataset.rm,1); l.photos=urls; draw(); });
-    $("#fPhotos").onchange=async ev=>{
-      keep(); const files=[...ev.target.files]; if(!files.length) return;
-      toast("사진 올리는 중…");
+    const upFiles=async files=>{
+      keep(); files=files.filter(f=>/^image\//.test(f.type)); if(!files.length) return toast("사진 파일만 올릴 수 있습니다");
+      toast(`사진 ${files.length}장 올리는 중…`);
       for(const f of files){
         const blob = await shrink(f);
         const path = `${me.uid.slice(0,8)}/${crypto.randomUUID()}.jpg`;
@@ -932,6 +1147,12 @@ function openForm(r){
       }
       draw(); toast("사진을 올렸습니다");
     };
+    $("#fPhotos").onchange=ev=>upFiles([...ev.target.files]);
+    const dz=$("#fDrop"), sheet=M.querySelector(".sheet");
+    dz.onclick=()=>$("#fPhotos").click();
+    sheet.ondragover=ev=>{ ev.preventDefault(); dz.classList.add("on"); dz.scrollIntoView({block:"nearest"}); };
+    sheet.ondragleave=ev=>{ if(!sheet.contains(ev.relatedTarget)) dz.classList.remove("on"); };
+    sheet.ondrop=ev=>{ ev.preventDefault(); dz.classList.remove("on"); upFiles([...(ev.dataTransfer?.files||[])]); };
     $("#fSave").onclick=async()=>{
       keep();
       if(!l.name.trim()) return toast("매물명을 입력해 주세요");
