@@ -311,7 +311,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "14";
+const APP_VER = "15";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1047,8 +1047,12 @@ async function loadGongsi(l, box){
     let h="";
     if(apt.rows?.length){
       const ho=hoOf(l.name);
-      const mine=ho? apt.rows.filter(x=>String(x.hoNm||"").replace(/\D/g,"").replace(/^0+/,"")===ho) : [];
-      if(mine.length===1) h+=kv(`공동주택 공시가격 (${apt.year})`, `${won(Math.round(+mine[0].pblntfPc/10000))} <span class="sub">(${esc(mine[0].dongNm||"")} ${esc(mine[0].hoNm||"")}${mine[0].prvuseAr?` · 전용 ${(+mine[0].prvuseAr).toFixed(1)}㎡`:""})</span>`, true);
+      const dm=(l.name||"").match(/([0-9A-Za-z가-힣]{1,4})\s*동(?=\s|\d|$)/); const dg=dm? dm[1].replace(/^0+/,"").toUpperCase() : "";
+      let mine=ho? apt.rows.filter(x=>String(x.hoNm||"").replace(/\D/g,"").replace(/^0+/,"")===ho) : [];
+      if(dg && mine.length>1){ const md=mine.filter(x=>String(x.dongNm||"").replace(/동$/,"").replace(/^0+/,"").toUpperCase()===dg); if(md.length) mine=md; }
+      mine=mine.filter((x,i,a)=>a.findIndex(y=>y.dongNm===x.dongNm&&y.hoNm===x.hoNm)===i);
+      if(mine.length>1 && new Set(mine.map(x=>x.pblntfPc)).size===1) mine=[mine[0]];
+      if(mine.length===1) h+=kv(`공동주택 공시가격 (${apt.year})`, `${won(Math.round(+mine[0].pblntfPc/10000))} <span class="sub">(${esc([mine[0].dongNm? String(mine[0].dongNm).replace(/동?$/,"동"):"", mine[0].hoNm? String(mine[0].hoNm).replace(/호?$/,"호"):""].filter(Boolean).join(" "))}${mine[0].prvuseAr?` · 전용 ${(+mine[0].prvuseAr).toFixed(1)}㎡`:""})</span>`, true);
       else { const v=apt.rows.map(x=>+x.pblntfPc).filter(Boolean); h+=kv(`공동주택 공시가격 (${apt.year})`, `${won(Math.round(Math.min(...v)/10000))} ~ ${won(Math.round(Math.max(...v)/10000))} <span class="sub">(${v.length}세대${ho?` · ${ho}호 못 찾음`:""})</span>`, true); }
     } else if(house.rows?.length){
       const x=house.rows[0]; h+=kv(`개별주택 공시가격 (${house.year})`, won(Math.round(+x.housePc/10000)));
