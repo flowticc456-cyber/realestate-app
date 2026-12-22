@@ -410,6 +410,7 @@
   .lightbox img{max-width:100%;max-height:100%}
   .pending{max-width:420px;margin:12vh auto;padding:0 18px;text-align:center}
   .pending .card{padding:28px 22px}
+  @media(min-width:900px){ #adminPage .two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)} }
   .admin-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #F3F4F6}
   .admin-row .t{font-weight:800}
   .admin-row .s{font-size:12.5px;color:var(--sub)}
@@ -481,7 +482,7 @@
   <section class="lp-sec alt" id="lpH"><div class="lp-in">
     <p class="lp-eyebrow">사용 방법</p><h2>3단계면 시작합니다</h2>
     <div class="lp-steps">
-      <div><span>1</span><h3>사무소로 가입</h3><p>아이디와 사무소 이름만 입력하면 됩니다. 대표가 승인하면 바로 사용할 수 있어요.</p></div>
+      <div><span>1</span><h3>사무소로 가입</h3><p>아이디와 사무소 이름만 입력하면 됩니다. 새 사무소는 운영자가, 동료는 같은 사무소 직원이 승인해요.</p></div>
       <div><span>2</span><h3>매물 올리기</h3><p>매물장을 찍거나 직접 입력하세요. 사진은 웹에서는 끌어다 놓기만 하면 됩니다.</p></div>
       <div><span>3</span><h3>지도에서 보고 브리핑</h3><p>손님 조건에 맞는 매물을 지도에서 고르고, 대출 계산까지 그 자리에서 보여주세요.</p></div>
     </div>
@@ -501,7 +502,7 @@
     <details><summary>앱과 웹의 매물이 같은가요?</summary><p>같은 계정, 같은 매물입니다. 한쪽에서 고치면 다른 쪽에도 몇 초 안에 반영됩니다.</p></details>
     <details><summary>다른 사무소가 우리 매물을 볼 수 있나요?</summary><p>아니요. 가입 승인을 받은 우리 사무소 직원만 볼 수 있습니다.</p></details>
     <details><summary>매물장 사진 인식은 어떤 걸 읽나요?</summary><p>엑셀·한글 표를 찍은 사진, 손글씨 매물장 모두 읽습니다. 못 읽은 줄은 따로 표시돼서 직접 고칠 수 있어요.</p></details>
-    <details><summary>가입하면 바로 쓸 수 있나요?</summary><p>가입 후 사무소 관리자가 승인하면 바로 매물을 볼 수 있습니다.</p></details>
+    <details><summary>가입하면 바로 쓸 수 있나요?</summary><p>새 사무소는 운영자가, 이미 이용 중인 사무소의 직원은 같은 사무소 동료가 승인하면 바로 쓸 수 있습니다.</p></details>
   </div></section>
 
   <section class="lp-final"><div class="lp-in">
@@ -536,6 +537,7 @@
       <input class="inp" id="aPhone" placeholder="010-0000-0000" inputmode="tel">
       <label class="f">사무소 이름</label>
       <input class="inp" id="aOffice" placeholder="예: OO공인중개사">
+      <div class="sub" style="margin-top:6px">이미 쓰고 있는 사무소라면 동료와 똑같은 이름을 넣어 주세요. 같은 사무소 직원이 승인합니다.</div>
       <label class="agree"><input type="checkbox" id="aAgree"> <span><a href="#" data-doc="terms">이용약관</a>과 <a href="#" data-doc="privacy">개인정보처리방침</a>에 동의합니다</span></label>
     </div>
     <label class="agree" id="aSaveBox"><input type="checkbox" id="aSave" checked> <span>아이디·비밀번호 저장</span></label>
@@ -552,7 +554,7 @@
 
 <section id="pending" class="hidden"><div class="pending"><div class="card">
   <div style="font-size:42px">⏳</div>
-  <h2 style="margin:8px 0">관리자 승인 대기 중</h2>
+  <h2 style="margin:8px 0" id="pendT">승인 대기 중</h2>
   <p class="sub" id="pendMsg">가입 신청이 접수됐습니다. 관리자가 승인하면 매물을 볼 수 있습니다.</p>
   <button class="btn primary block" id="pendRe" style="margin-top:16px">승인됐는지 다시 확인</button>
   <button class="btn ghost block" id="pendOut" style="margin-top:8px">로그아웃</button>
@@ -620,7 +622,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "30";
+const APP_VER = "31";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -731,7 +733,7 @@ document.addEventListener("keydown", e => { if(e.key==="Escape"){ if(!$("#docOv"
 document.querySelectorAll("[data-eye]").forEach(b=> b.onclick = () => { const i=$("#"+b.dataset.eye); const show=i.type==="password"; i.type=show?"text":"password"; b.textContent=show?"숨기기":"보기"; });
 const DOCS = {
   terms:["이용약관",`<h4>제1조 (목적)</h4>이 약관은 ‘매물링’(이하 서비스)이 공인중개사무소에 제공하는 매물 관리 서비스의 이용 조건을 정합니다.
-<h4>제2조 (가입과 승인)</h4>회원은 아이디·이름·연락처·사무소 이름을 입력해 가입을 신청하고, 사무소 관리자의 승인을 받은 뒤 서비스를 이용합니다.
+<h4>제2조 (가입과 승인)</h4>회원은 아이디·이름·연락처·사무소 이름을 입력해 가입을 신청합니다. 새 사무소는 운영자의 승인을, 이미 이용 중인 사무소의 직원은 같은 사무소 직원의 승인을 받은 뒤 서비스를 이용합니다.
 <h4>제3조 (회원의 의무)</h4>회원은 사실에 맞는 매물 정보를 등록해야 하며, 소유자 연락처·현관 비밀번호 등 민감한 정보는 업무 목적으로만 사용합니다.
 <h4>제4조 (요금)</h4>현재는 무료 체험 기간입니다. 유료 전환 시 요금과 결제 방법을 미리 알리고, 회원의 동의를 받은 경우에만 결제합니다.
 <h4>제5조 (서비스 중단)</h4>점검·장애 등으로 서비스가 잠시 중단될 수 있으며, 가능한 한 미리 알립니다.
@@ -773,6 +775,7 @@ $("#aGo").onclick = async () => {
       if(pw!==$("#aPw2").value) throw {message:"__비밀번호 확인이 다릅니다"};
       if(!name) throw {message:"__담당자 이름을 입력해 주세요"};
       if(phone.replace(/\D/g,"").length<9) throw {message:"__연락처를 정확히 입력해 주세요"};
+      if(!office && id!=="admin") throw {message:"__사무소 이름을 입력해 주세요"};
       if(!$("#aAgree").checked) throw {message:"__이용약관과 개인정보처리방침에 동의해 주세요"};
       const { data, error } = await sb.auth.signUp({ email, password: pw });
       if(error) throw error;
@@ -917,6 +920,7 @@ function renderHome(){
       <button data-deal="SALE">매매<b>${S}</b></button><button data-deal="JEONSE">전세<b>${J}</b></button><button data-deal="MONTHLY">월세<b>${M}</b></button><button data-go="map">🗺️ 지도로 보기</button>
     </div>
   </section>
+  ${me.pending? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">🙋 가입 승인을 기다리는 신청이 ${me.pending}건 있습니다</div><a class="mini p" href="${me.isAdmin?"#/admin":"#/me"}" style="text-decoration:none">확인하기</a></div>`:""}
   <div class="h-stats">
     <div class="h-stat" data-go="all"><div class="k"><i style="background:#EAF2FF">🏠</i>진행 중 매물</div><div class="v">${act.length.toLocaleString()}<small>건</small></div><div class="d">사무소 전체</div></div>
     <div class="h-stat" data-go="all"><div class="k"><i style="background:#FFF1F2">✨</i>이번 주 신규</div><div class="v" style="color:var(--coral)">${newW.length}<small>건</small></div><div class="d">최근 7일 등록</div></div>
@@ -929,7 +933,7 @@ function renderHome(){
     <button class="h-act" data-act="mine"><i style="background:#EAF2FF">📁</i>내 매물 <span style="color:var(--sub);font-weight:700;font-size:12px;margin-top:-6px">${mine.length}건</span></button>
     <button class="h-act" data-act="loan"><i style="background:#ECFDF5">🏦</i>대출 계산</button>
     <button class="h-act" data-act="filter"><i style="background:#FFF7ED">🔎</i>조건 검색</button>
-    <button class="h-act" data-act="${me.isAdmin?"admin":"me"}"><i style="background:#FDF2F8">${me.isAdmin?"🛡️":"👤"}</i>${me.isAdmin?"직원 관리":"내 정보"}</button>
+    <button class="h-act" data-act="${me.isAdmin?"admin":"me"}"><i style="background:#FDF2F8">${me.isAdmin?"🛡️":"👤"}</i>${me.isAdmin?"사무소 관리":"내 정보"}</button>
   </div>
   <section class="h-sec"><div class="h-sh"><h3>새로 들어온 매물</h3><span class="s">${newW.length? `이번 주 ${newW.length}건` : ""}</span><a data-go="all">전체 보기 ›</a></div>
     ${recent.length? `<div class="h-row">${recent.map(card).join("")}</div>` : `<div class="h-box h-empty">아직 매물이 없어요. 첫 매물을 등록해 보세요.</div>`}
@@ -1130,7 +1134,7 @@ function renderMePage(){
         ${kv("아이디", me.id)}
         <label class="f">담당자 이름</label><input class="inp" id="pName" value="${esc(me.name)}">
         <label class="f">연락처</label><input class="inp" id="pPhone" value="${esc(me.phone)}" inputmode="tel" placeholder="010-0000-0000">
-        <label class="f">사무소 이름</label><input class="inp" id="pOffice" value="${esc(me.office)}">
+        ${kv("사무소", me.office||"-")}
         <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13.5px"><input type="checkbox" id="pSync" checked> 내 매물의 담당자 이름·연락처도 같이 바꾸기</label>
         <button class="btn primary block" id="pSave" style="margin-top:14px">저장</button>
         <div class="sub">앱과 웹에 똑같이 적용됩니다.</div>
@@ -1141,6 +1145,7 @@ function renderMePage(){
         <label class="f">새 비밀번호 확인</label><input class="inp" id="w2" type="password" autocomplete="new-password">
         <button class="btn ghost block" id="wSave" style="margin-top:14px">변경하기</button>
       </div>
+      ${me.officeId?'<div class="card" style="margin-top:14px" id="teamBox">'+teamHtml()+'</div>':''}
       <button class="btn danger block" id="mOut" style="margin-top:14px">로그아웃</button>
     </div>
     <div class="card">
@@ -1163,6 +1168,7 @@ function renderMePage(){
   </div>`;
   const P=$("#mePage");
   $("#mOut").onclick=logout;
+  bindTeam(); if(Date.now()-teamAt>5000) loadTeam();
   $("#mNew").onclick=()=>openForm(null);
   P.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{ mineTab=b.dataset.mt; renderMePage(); });
   P.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
@@ -1179,15 +1185,15 @@ function renderMePage(){
     rows.set(l.id,{...r,l}); renderMePage(); toast(l.sold?"거래완료로 바꿨습니다":"거래중으로 바꿨습니다");
   });
   $("#pSave").onclick=async()=>{
-    const name=$("#pName").value.trim(), phone=$("#pPhone").value.trim(), office=$("#pOffice").value.trim();
+    const name=$("#pName").value.trim(), phone=$("#pPhone").value.trim();
     if(!name) return toast("담당자 이름을 입력해 주세요");
     if(phone && phone.replace(/\D/g,"").length<9) return toast("연락처를 정확히 입력해 주세요");
     const btn=$("#pSave"); btn.disabled=true; btn.textContent="저장 중…";
-    const { error } = await sb.from("profiles").update({ name, phone, office }).eq("id", me.uid);
+    const { error } = await sb.from("profiles").update({ name, phone }).eq("id", me.uid);
     btn.disabled=false; btn.textContent="저장";
     if(error) return toast("저장 실패: "+error.message);
     const oldName = me.name;
-    Object.assign(me, { name, phone, office }); setMe(); loadStaff();
+    Object.assign(me, { name, phone }); setMe(); loadStaff();
     if($("#pSync").checked){
       for(const r of [...rows.values()].filter(r=>r.owner===me.uid && r.l.source!=="매물지")){
         const l={...r.l};
@@ -1211,31 +1217,59 @@ function renderMePage(){
   };
 }
 
-/* ================= 관리자 페이지 (가입 승인 · 공시가격 키) ================= */
+/* ================= 우리 사무소 직원 (내 정보) ================= */
+let team=[], teamAt=0;
+function teamHtml(){
+  const pend=team.filter(x=>!x.approved), ok=team.filter(x=>x.approved);
+  const row=(x,btn)=>`<div class="admin-row"><div style="flex:1;min-width:0"><div class="t">${esc(x.name||"-")}${x.id===me.uid?' <span class="sub">(나)</span>':""}</div><div class="s">아이디 ${esc(x.login_id)} · ${esc(x.phone||"-")}</div></div>${btn}</div>`;
+  return `<h3>우리 사무소 직원 <span style="color:var(--primary)">${ok.length}</span></h3>
+    ${pend.length?`<div class="sub" style="margin:0">승인을 기다리는 직원입니다. 아는 분인지 확인하고 승인해 주세요.</div>`+pend.map(x=>row(x,`<button class="mini" data-tno="${x.id}">거절</button><button class="mini p" data-tok="${x.id}">승인</button>`)).join(""):""}
+    ${ok.map(x=>row(x,"")).join("")}`;
+}
+async function loadTeam(){ const { data }=await sb.rpc("team_list"); teamAt=Date.now(); team=data||[]; const b=$("#teamBox"); if(b){ b.innerHTML=teamHtml(); bindTeam(); } }
+function bindTeam(){
+  const go=async(id,okv)=>{ const { error }=await sb.rpc("team_approve",{ p_id:id, p_ok:okv }); toast(error? "처리하지 못했습니다. 이미 처리된 신청일 수 있습니다" : okv?"승인했습니다":"거절했습니다"); me.pending=Math.max(0,(me.pending||0)-(error?0:1)); loadTeam(); loadStaff(); };
+  document.querySelectorAll("[data-tok]").forEach(b=>b.onclick=()=>{ const x=team.find(t=>t.id===b.dataset.tok); if(confirm(`${x?.name||""}님을 승인할까요?\n우리 사무소의 모든 매물을 볼 수 있게 됩니다.`)) go(b.dataset.tok,true); });
+  document.querySelectorAll("[data-tno]").forEach(b=>b.onclick=()=>{ if(confirm("이 신청을 거절할까요?")) go(b.dataset.tno,false); });
+}
+
+/* ================= 총관리자 페이지 (사무소 · 요금 · API 키) ================= */
+const won0=n=>(+n||0).toLocaleString();
+const OST={ pending:["승인 대기","#F97316"], active:["이용 중","#10B981"], stopped:["이용 정지","#EF4444"] };
 async function renderAdmin(){
   const P=$("#adminPage");
-  P.innerHTML='<div class="page-title">관리자</div><div class="card">불러오는 중…</div>';
-  const [{ data: ps }, st, bs] = await Promise.all([
-    sb.from("profiles").select("id,login_id,name,phone,office,approved,is_admin,created_at").order("created_at",{ascending:false}),
+  if(!P.innerHTML) P.innerHTML='<div class="page-title">사무소 관리</div><div class="card">불러오는 중…</div>';
+  const [ov, st, bs] = await Promise.all([
+    sb.rpc("admin_overview").then(r=>r.data||{offices:[],none:[]}),
     sb.rpc("admin_settings_status").then(r=>r.data||{}),
     sb.rpc("admin_bld_status").then(r=>r.data||{}),
   ]);
-  const pend=(ps||[]).filter(x=>!x.approved), ok=(ps||[]).filter(x=>x.approved);
-  const row=(x,btn)=>`<div class="admin-row"><div style="flex:1;min-width:0">
-      <div class="t">${esc(x.name||"-")} ${x.is_admin?'<span class="badge" style="background:#EAF2FF;color:var(--primary)">관리자</span>':''}</div>
-      <div class="s">아이디 ${esc(x.login_id||"-")} · ${esc(x.phone||"-")}${x.office?` · ${esc(x.office)}`:""} · 가입 ${esc(fmtDate(Date.parse(x.created_at)))}</div>
-    </div>${btn}</div>`;
-  P.innerHTML=`<div class="page-title">관리자</div>
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  const act=ov.offices.filter(o=>o.status==="active"), fee=act.reduce((n,o)=>n+o.fee,0);
+  const opts=ov.offices.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join("");
+  const person=(x,inOffice)=>`<div class="admin-row" style="flex-wrap:wrap"><div style="flex:1;min-width:150px">
+      <div class="t">${esc(x.name||"-")} ${x.is_admin?'<span class="badge" style="background:#EAF2FF;color:var(--primary)">총관리자</span>':x.blocked?'<span class="badge" style="background:#FEE2E2;color:#EF4444">차단</span>':!x.approved?'<span class="badge" style="background:#FFF7ED;color:#F97316">승인 대기</span>':""}</div>
+      <div class="s">아이디 ${esc(x.login_id)} · ${esc(x.phone||"-")} · 가입 ${esc(fmtDate(Date.parse(x.at)))}</div></div>
+      ${x.is_admin||x.id===me.uid?"": x.login_id==="admin"? `<button class="mini p" data-tr="${x.id}">총관리자로 지정</button>` : `
+        ${opts?`<select class="mini" data-mv="${x.id}" aria-label="사무소 옮기기"><option value="">사무소 옮기기</option>${opts}</select>`:""}
+        ${x.approved&&!x.blocked? `<button class="mini" data-no="${x.id}">차단</button>` : inOffice? `<button class="mini p" data-ok="${x.id}">${x.blocked?"다시 허용":"승인"}</button>${x.blocked?"":`<button class="mini" data-no="${x.id}">거절</button>`}` : ""}
+        ${x.blocked?`<button class="mini" style="color:var(--danger,#EF4444)" data-del="${x.id}" data-nm="${esc(x.name)} (${esc(x.login_id)})">계정 삭제</button>`:""}`}
+    </div>`;
+  const office=o=>{ const [sn,sc]=OST[o.status], late=o.paid_until && o.paid_until<today; return `<div class="card" style="margin-bottom:14px" data-of="${o.id}">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${esc(o.name)}</h3><span class="badge" style="background:${sc}1a;color:${sc}">${sn}</span>${late&&o.status==="active"?'<span class="badge" style="background:#FEE2E2;color:#EF4444">이용 기간 지남</span>':""}<span style="flex:1"></span>
+        ${o.status==="pending"?`<button class="mini" data-os="stopped">거절</button><button class="mini p" data-os="active">사무소 승인</button>`:o.status==="active"?`<button class="mini" data-os="stopped">이용 정지</button>`:`<button class="mini p" data-os="active">다시 이용</button>`}</div>
+      <div class="sub">직원 ${o.members.filter(m=>m.approved).length}명 · 매물 ${won0(o.listings)}건 · 신청 ${esc(fmtDate(Date.parse(o.at)))}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f">월 요금 (원)</label><input class="inp" data-f="fee" inputmode="numeric" value="${o.fee?won0(o.fee):""}" placeholder="0"></div><div><label class="f">이용 기간 (언제까지)</label><input class="inp" data-f="until" type="date" value="${o.paid_until||""}"></div></div>
+      <label class="f">메모</label><div style="display:flex;gap:8px"><input class="inp" data-f="memo" value="${esc(o.memo)}" placeholder="예: 12월분 입금 확인" style="flex:1"><button class="mini p" data-osave>저장</button></div>
+      <div style="margin-top:10px">${o.members.map(m=>person(m,true)).join("")}</div></div>`; };
+  P.innerHTML=`<div class="page-title">사무소 관리</div>
   <div class="two">
     <div>
-      <div class="card"><h3>가입 승인 대기 <span style="color:var(--primary)">${pend.length}</span></h3>
-        ${pend.length? pend.map(x=>row(x,`<button class="mini" data-no="${x.id}">거절</button><button class="mini p" data-ok="${x.id}">승인</button>`)).join("") : '<div class="sub" style="padding:14px 0">대기 중인 가입 신청이 없습니다.</div>'}
-      </div>
-      <div class="card" style="margin-top:14px"><h3>승인된 직원 ${ok.length}명</h3>
-        ${ok.map(x=>row(x, x.id===me.uid||x.is_admin? "" : `<button class="mini" data-no="${x.id}">승인 취소</button>`)).join("")}
-      </div>
+      <div class="card" style="margin-bottom:14px"><div class="stat"><div><b>${act.length}</b><span>이용 중 사무소</span></div><div><b>${ov.offices.filter(o=>o.status==="pending").length}</b><span>승인 대기</span></div><div><b>${won0(fee)}</b><span>월 요금 합계(원)</span></div></div></div>
+      ${ov.offices.map(office).join("")}
+      ${ov.none.length?`<div class="card"><h3>사무소가 없는 계정</h3>${ov.none.map(x=>person(x,false)).join("")}</div>`:""}
     </div>
-    <div><div class="card" style="margin-bottom:14px"><h3>엘리베이터 · 주차 API 키 (공공데이터포털)</h3>
+  <div><div class="card" style="margin-bottom:14px"><h3>엘리베이터 · 주차 API 키 (공공데이터포털)</h3>
       <div class="sub">지금 상태: ${bs.hasKey? `<b style="color:#10B981">저장됨</b> (끝자리 ${esc(bs.tail)})` : '<b style="color:#EF4444">없음</b>'}${bs.hasKey?` · 조회한 주소 ${bldMap.size.toLocaleString()}곳`:""}</div>
       ${bldStop?`<div class="sub" style="color:#EF4444;margin-top:6px">${esc(bldStop)}</div>`:""}
       <label class="f">인증키</label><input class="inp" id="bKey" type="password" autocomplete="off" placeholder="${bs.hasKey?"바꿀 때만 입력":"공공데이터포털에서 받은 인증키"}">
@@ -1250,9 +1284,16 @@ async function renderAdmin(){
       <div class="sub" style="margin-top:10px">키는 승인된 직원의 앱·웹에서만 쓰이고, 승인 전 계정이나 외부에는 나가지 않습니다.</div>
     </div></div>
   </div>`;
-  const act=async(id,okv)=>{ const { error } = await sb.rpc("admin_set_approved",{ p_id:id, p_ok:okv }); if(error) return toast("실패: "+error.message); toast(okv?"승인했습니다":"승인을 취소했습니다"); loadStaff(); renderAdmin(); };
-  P.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>act(b.dataset.ok,true));
-  P.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{ if(confirm("이 계정은 매물을 볼 수 없게 됩니다. 계속할까요?")) act(b.dataset.no,false); });
+  const call=async(fn,args,msg)=>{ const { error }=await sb.rpc(fn,args); toast(error? "실패: "+({"has listings":"등록한 매물이 있어 삭제할 수 없습니다","no office":"사무소를 먼저 정해 주세요"}[error.message]||error.message) : msg); loadStaff(); renderAdmin(); };
+  P.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>call("admin_set_approved",{ p_id:b.dataset.ok, p_ok:true },"승인했습니다"));
+  P.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{ if(confirm("이 계정은 매물을 볼 수 없게 됩니다. 계속할까요?")) call("admin_set_approved",{ p_id:b.dataset.no, p_ok:false },"차단했습니다"); });
+  P.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(confirm(`${b.dataset.nm} 계정을 완전히 삭제할까요?\n되돌릴 수 없습니다.`)) call("admin_delete_user",{ p_id:b.dataset.del },"계정을 삭제했습니다"); });
+  P.querySelectorAll("[data-mv]").forEach(b=>b.onchange=()=>{ const n=b.selectedOptions[0].textContent; if(b.value && confirm(`${n} 사무소로 옮길까요?\n이미 올린 매물은 원래 사무소에 남습니다.`)) call("admin_user_move",{ p_id:b.dataset.mv, p_office:b.value },"옮겼습니다"); else b.value=""; });
+  P.querySelectorAll("[data-tr]").forEach(b=>b.onclick=async()=>{ if(!confirm("admin 계정을 총관리자로 지정할까요?\n지금 계정은 일반 직원이 되고, 사무소 관리와 API 키는 admin 계정에서만 바꿀 수 있습니다.")) return; const { error }=await sb.rpc("admin_transfer",{ p_id:b.dataset.tr }); if(error) return toast("실패: "+error.message); alert("옮겼습니다. 이제 admin 계정으로 로그인하면 사무소를 관리할 수 있습니다."); location.hash="#/"; location.reload(); });
+  P.querySelectorAll("[data-of]").forEach(c=>{ const o=ov.offices.find(x=>x.id===c.dataset.of), v=k=>c.querySelector(`[data-f="${k}"]`).value.trim();
+    const save=(status,msg)=>call("admin_office_set",{ p_id:o.id, p_status:status, p_fee:+v("fee").replace(/\D/g,"")||0, p_paid_until:v("until")||null, p_memo:v("memo") },msg);
+    c.querySelector("[data-osave]").onclick=()=>save(o.status,"저장했습니다");
+    c.querySelectorAll("[data-os]").forEach(b=>b.onclick=()=>{ const t=b.dataset.os; if(t==="stopped" && !confirm(`${o.name} 사무소 직원 모두가 매물을 볼 수 없게 됩니다. 계속할까요?`)) return; save(t, t==="active"?"사무소를 승인했습니다":"이용을 정지했습니다"); }); });
   $("#bSave").onclick=async()=>{
     let k=$("#bKey").value.trim(); if(!k) return toast("인증키를 넣어 주세요"); if(/%[0-9A-F]{2}/i.test(k)) try{ k=decodeURIComponent(k); }catch(e){}
     const { error } = await sb.rpc("admin_set_bld_key",{ p_value:k }); if(error) return toast("저장 실패: "+error.message);
@@ -1283,14 +1324,20 @@ async function start(){
   idleTouch();
   const uid = session.user.id;
   const { data: p } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
-  me = { uid, id: p?.login_id || session.user.email.split("@")[0], name: p?.name || session.user.email.split("@")[0], phone: p?.phone||"", office: p?.office||"", isAdmin: !!p?.is_admin };
-  if(!p || p.approved === false){
+  me = { uid, id: p?.login_id || session.user.email.split("@")[0], name: p?.name || session.user.email.split("@")[0], phone: p?.phone||"", office: p?.office||"", officeId: p?.office_id||null, isAdmin: !!p?.is_admin };
+  const ms=(await sb.rpc("my_state")).data || { approved: !!p?.approved }; me.pending=ms.pending||0;
+  if(!p || !ms.approved){
     $("#auth").classList.add("hidden"); $("#main").classList.add("hidden"); $("#pending").classList.remove("hidden");
-    $("#pendMsg").textContent = `${me.name}님, 가입 신청이 접수됐습니다. 관리자가 승인하면 바로 매물을 볼 수 있습니다.`;
+    const [t,m] = ms.blocked? ["이용할 수 없는 계정","이 계정은 이용이 중지됐습니다. 사무소나 운영자에게 문의해 주세요."]
+      : ms.office_status==="stopped"? ["사무소 이용 정지",`${me.office} 사무소의 이용이 정지됐습니다. 운영자에게 문의해 주세요.`]
+      : ms.office_status==="active"? ["승인 대기 중",`${me.name}님, 가입 신청이 접수됐습니다. ${me.office} 직원이 승인하면 바로 매물을 볼 수 있습니다.`]
+      : ["승인 대기 중",`${me.name}님, 가입 신청이 접수됐습니다. 운영자가 승인하면 바로 쓸 수 있습니다.`];
+    $("#pendT").textContent=t; $("#pendMsg").textContent=m;
     return;
   }
   $("#pending").classList.add("hidden");
   $("#navAdmin").classList.toggle("hidden", !me.isAdmin);
+  setInterval(async()=>{ const { data }=await sb.rpc("my_state"); if(!data) return; if(!data.approved) return location.reload(); if(data.pending!==me.pending){ me.pending=data.pending; refresh(); } }, 60000);
   setMe();
   $("#auth").classList.add("hidden"); $("#main").classList.remove("hidden");
   loadStaff(); customers=[]; loadCustomers();
@@ -1322,8 +1369,8 @@ async function start(){
 }
 
 async function loadStaff(){
-  const { data } = await sb.from("profiles").select("name").eq("approved", true).order("name");
-  staffNames = [...new Set((data||[]).map(x=>x.name).filter(Boolean))];
+  const { data } = await sb.rpc("team_list");
+  staffNames = [...new Set((data||[]).filter(x=>x.approved).map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));
 }
 // 서버는 한 번에 1000건까지만 주므로 나눠서 끝까지 받는다
 async function pull(){
