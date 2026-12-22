@@ -609,7 +609,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "23";
+const APP_VER = "24";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -790,8 +790,18 @@ $("#pendOut").onclick=logout;
 $("#meBtn").onclick = () => { location.hash = "#/me"; };
 
 /* ================= 화면 이동 (#/ 매물, #/me 내 정보) ================= */
+/* 뒤로 가면 보던 스크롤 위치 그대로, 메뉴로 새로 들어가면 맨 위 */
+try{ history.scrollRestoration="manual"; }catch(e){}
+const scrollPos={}; let navKey=null;
+addEventListener("scroll", ()=>{ if(navKey) scrollPos[navKey]=window.scrollY; }, { passive:true });
+function navEnter(){ // 돌아온 화면이면 보관한 위치, 새 화면이면 0
+  let k=history.state && history.state.sk;
+  if(!k){ k=Date.now().toString(36)+Math.random().toString(36).slice(2,6); history.replaceState({ ...(history.state||{}), sk:k }, ""); }
+  navKey=k; return scrollPos[k]||0;
+}
 function route(){
   if(!me) return;
+  const backY=navEnter();
   const isAdmin = location.hash.startsWith("#/admin") && me.isAdmin;
   const isMe = location.hash.startsWith("#/me");
   const isList = location.hash.startsWith("#/list");
@@ -808,8 +818,8 @@ function route(){
   $("#navMe").classList.toggle("on", isMe);
   $("#navAdmin").classList.toggle("on", isAdmin);
   closeModal();
-  if(isMe) renderMePage(); else if(isAdmin) renderAdmin(); else if(isHome) renderHome(); else { render(); if(view==="map" && map) setTimeout(()=>{ map.relayout(); drawMap(); },50); }
-  window.scrollTo(0,0);
+  if(isMe) renderMePage(); else if(isAdmin) renderAdmin(); else if(isHome) renderHome(); else { render(backY>0); if(view==="map" && map) setTimeout(()=>{ map.relayout(); drawMap(); },50); }
+  window.scrollTo(0,backY);
 }
 window.addEventListener("hashchange", route);
 
