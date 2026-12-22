@@ -620,7 +620,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "28";
+const APP_VER = "29";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1052,7 +1052,7 @@ function openCustomer(c0){
 
 /* ================= 내 정보 페이지 ================= */
 let mineTab = "진행중";
-/* ---------- 사진 일괄 저장 (ZIP 한 파일, 매물마다 폴더) ---------- */
+/* ---------- 사진 일괄 저장 (JPG 한 장씩 또는 ZIP 한 파일) ---------- */
 const picked = new Set();
 const photosHttp = l => (l.photos||[]).filter(p=>p.startsWith("http"));
 const CRC_T = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
@@ -1077,7 +1077,13 @@ function makeZip(files){ // [{name, data:Uint8Array}] → Blob (사진은 이미
 }
 function saveBlob(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }
 let savingPh=false;
-async function savePhotos(list){
+// JPG 가 아닌 사진은 JPG 로 바꾼다
+async function toJpg(blob){
+  if(/jpe?g/.test(blob.type)) return blob;
+  try{ const b=await createImageBitmap(blob), c=document.createElement("canvas"); c.width=b.width; c.height=b.height; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(b,0,0);
+    return await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error("변환 실패")),"image/jpeg",.93)); }catch(e){ return null; }
+}
+async function savePhotos(list, jpg){
   if(savingPh) return toast("사진을 저장하고 있습니다");
   const safe=s=>String(s||"").replace(/[\\/:*?"<>|\x00-\x1f]/g," ").replace(/\s+/g," ").trim().replace(/\.+$/,"").slice(0,60);
   const jobs=[]; list.forEach((r,i)=>{ const dir=(list.length>1? String(i+1).padStart(2,"0")+"_":"")+(safe([r.l.area, r.l.name].filter(Boolean).join(" "))||"매물");
@@ -1096,10 +1102,12 @@ async function savePhotos(list){
       const got=await Promise.all(jobs.slice(i,i+5).map(async j=>{
         for(let t=0;t<2;t++) try{
           const res=await fetch(j.u); if(!res.ok) throw 0;
+          if(jpg){ const o=await toJpg(await res.blob()); return o? { name:j.name.replace("/","_")+".jpg", blob:o } : null; }
           const ty=res.headers.get("content-type")||"", data=new Uint8Array(await res.arrayBuffer());
           return { name:j.name+(ty.includes("png")?".png":ty.includes("webp")?".webp":".jpg"), data };
         }catch(e){}
         return null; }));
+      if(jpg){ for(const f of got){ done++; if(f){ saveBlob(f.blob, f.name); await new Promise(ok=>setTimeout(ok,250)); } else fail++; } continue; } // 너무 빨리 이어 받으면 브라우저가 빠뜨린다
       got.forEach(f=>{ done++; if(f){ buf.push(f); size+=f.data.length; } else fail++; });
       if(size>300*1024*1024) flush(false);
     }
@@ -1142,7 +1150,7 @@ function renderMePage(){
       <div class="sub" style="margin-top:10px">담당자가 <b>${esc(me.name)}</b>님인 매물입니다. 최근에 바뀐 순서로 보입니다.</div>
       ${withPh.length? `<div class="pickbar"><label><input type="checkbox" id="pkAll" ${pickedNow.length===withPh.length?"checked":""}> 전체 선택</label>
         <span class="sub" style="flex:1;margin:0">사진 있는 매물 ${withPh.length}건</span>
-        <button class="mini p" id="pkSave" ${pickedNow.length?"":"disabled"}>📥 사진 일괄 저장${pickedNow.length?` (${pickedNow.length}건 · ${pickedNow.reduce((s,r)=>s+photosHttp(r.l).length,0)}장)`:""}</button></div>`:""}
+        <button class="mini p" id="pkJpg" ${pickedNow.length?"":"disabled"}>🖼 JPG로 저장${pickedNow.length?` (${pickedNow.length}건 · ${pickedNow.reduce((s,r)=>s+photosHttp(r.l).length,0)}장)`:""}</button><button class="mini" id="pkSave" ${pickedNow.length?"":"disabled"}>📦 압축파일로 저장</button></div>`:""}
       ${list.length? list.map(r=>{ const cov=(r.l.photos||[]).find(p=>p.startsWith("http")); return `<div class="mine-row">
         <input type="checkbox" class="pk" data-pk="${esc(r.l.id)}" aria-label="사진 저장 선택" ${cov?"":"disabled"} ${cov&&picked.has(r.l.id)?"checked":""}>
         <div class="mthumb" data-open="${esc(r.l.id)}">${cov?`<img src="${esc(cov)}" loading="lazy" alt="">`:"사진<br>없음"}${(r.l.photos||[]).length>1?`<span>${r.l.photos.length}</span>`:""}</div>
@@ -1162,6 +1170,7 @@ function renderMePage(){
   bindStatus(P);
   P.querySelectorAll("[data-pk]").forEach(c=>c.onchange=()=>{ c.checked? picked.add(c.dataset.pk) : picked.delete(c.dataset.pk); renderMePage(); });
   if($("#pkAll")) $("#pkAll").onchange=e=>{ withPh.forEach(r=>e.target.checked? picked.add(r.l.id) : picked.delete(r.l.id)); renderMePage(); };
+  if($("#pkJpg")) $("#pkJpg").onclick=()=>savePhotos(pickedNow, true);
   if($("#pkSave")) $("#pkSave").onclick=()=>savePhotos(pickedNow);
   P.querySelectorAll("[data-sold]").forEach(b=>b.onclick=async()=>{
     const r=rows.get(b.dataset.sold); const l={...r.l, sold:!r.l.sold, updatedAt:Date.now()};
@@ -1641,7 +1650,7 @@ function openDetail(id){
   const photos=(l.photos||[]).filter(p=>p.startsWith("http"));
   modal(`<div class="sh-head"><button class="x" id="dx">‹</button><h2>매물 정보</h2><span style="width:60px"></span></div>
   <div class="sh-body"><div class="detail">
-    ${photos.length?`<div class="photos">${photos.map(p=>`<img src="${esc(p)}" alt="">`).join("")}</div><button class="mini p" id="phSave" style="margin-top:8px">📥 사진 전체 저장 (${photos.length}장)</button>`:""}
+    ${photos.length?`<div class="photos">${photos.map(p=>`<img src="${esc(p)}" alt="">`).join("")}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mini p" id="phJpg">🖼 JPG로 저장 (${photos.length}장)</button><button class="mini" id="phSave">📦 압축파일로 저장</button></div>`:""}
     <div class="tags" style="margin-top:8px">${dealList(l).map(d=>`<span class="tag ${d}">${DEALS[d]}</span>`).join("")}${l.sold?'<span class="tag sold">거래완료</span>':''}</div>
     <div class="t">${esc(title(l))}</div>
     ${l.road?`<div class="addr">도로명 &nbsp;${esc(l.road)}</div>`:""}
@@ -1678,6 +1687,7 @@ function openDetail(id){
   const sh=$("#modal").querySelector(".sheet");
   const fab=document.createElement("button"); fab.className="calcfab"; fab.textContent="🧮 대출 계산기"; fab.onclick=()=>openLoanCalc(sh, l); sh.appendChild(fab);
   if(!ed) fab.style.bottom="22px";
+  if($("#phJpg")) $("#phJpg").onclick=()=>savePhotos([r], true);
   if($("#phSave")) $("#phSave").onclick=()=>savePhotos([r]);
   bldOne(l).then(()=>{ const x=$("#bldKv"); if(x && openId===l.id) x.innerHTML=kv("엘리베이터", elevDetail(l))+kv("주차", parkDetail(l)); });
   loadGongsi(l, $("#gsBox")); loadBuilding(l, $("#bdBox")); loadLand(l, $("#ldBox"));
