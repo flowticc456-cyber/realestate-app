@@ -625,7 +625,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "32";
+const APP_VER = "33";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -912,7 +912,7 @@ function renderHome(){
       <div class="tg">${dl.map(x=>`<span style="background:${DC[x]}">${DEALS[x]}</span>`).join("")}</div>${(l.createdAt||0)>week?'<span class="hnew">NEW</span>':""}</div>
       <div class="bd"><div class="pr" style="color:${DC[d0]||"var(--text)"}">${d0? esc(DEALS[d0]+" "+priceText(l,d0)) : "가격 미입력"}</div>
       <div class="nm">${esc(l.name||"이름 없음")}</div>
-      <div class="mt">${esc([l.area, l.btype, l.half?"1.5룸":(l.rooms?`방${l.rooms}`:""), l.pyeong?`${l.pyeong}평`:""].filter(Boolean).join(" · "))}</div></div></div>`; };
+      <div class="mt">${esc([l.area, l.btype, l.half?"1.5룸":(l.rooms?`방${l.rooms}`:""), unitOf(l)||l.pyeong?areaShort(l):""].filter(Boolean).join(" · "))}</div></div></div>`; };
   $("#homePage").innerHTML = `
   <section class="h-hero">
     <div class="h-date">${d.getMonth()+1}월 ${d.getDate()}일 ${wd}요일${me.office?` · ${esc(me.office)}`:""}</div>
@@ -1355,7 +1355,7 @@ async function admKeys(){
   $("#bSave").onclick=async()=>{
     let k=$("#bKey").value.trim(); if(!k) return toast("인증키를 넣어 주세요"); if(/%[0-9A-F]{2}/i.test(k)) try{ k=decodeURIComponent(k); }catch(e){}
     const { error } = await sb.rpc("admin_set_bld_key",{ p_value:k }); if(error) return toast("저장 실패: "+error.message);
-    bldKeyV=""; bldStop=""; bldTried.clear(); toast("저장했습니다. 매물 정보를 가져오기 시작합니다"); admKeys(); bldTick();
+    bldKeyV=""; bldStop=""; bldTried.clear(); unitTried.clear(); toast("저장했습니다. 매물 정보를 가져오기 시작합니다"); admKeys(); bldTick();
   };
   $("#gSave").onclick=async()=>{
     const k=$("#gKey").value.trim(), d=$("#gDom").value.trim();
@@ -1480,8 +1480,8 @@ function matchF(r, F){
   const ok = cand.some(d => d==="SALE"? inR(l.salePrice||0,F.saleMin,F.saleMax) : d==="JEONSE"? inR(l.jeonsePrice||0,F.jeonseMin,F.jeonseMax) : inR(l.deposit||0,F.depMin,F.depMax)&&inR(l.rent||0,F.rentMin,F.rentMax));
   if(!ok) return false;
   if(F.rooms.length && !F.rooms.includes(l.rooms) && !(F.rooms.includes(4) && l.rooms>=4)) return false;
-  if(F.pyMin!=="" && (l.pyeong||0) < +F.pyMin) return false;
-  if(F.pyMax!=="" && (l.pyeong||0) > +F.pyMax) return false;
+  if(F.pyMin!=="" && pyOf(l) < +F.pyMin) return false;
+  if(F.pyMax!=="" && pyOf(l) > +F.pyMax) return false;
   if(F.age){ if(!l.year) return false; const old=nowYear-l.year; if(F.age===99? old<15 : old>F.age) return false; }
   if(F.elev!==null && elevOf(l)!==(F.elev?1:0)) return false;
   if(F.bath!==null && (l.bath||1) < F.bath) return false;
@@ -1516,7 +1516,7 @@ function itemHtml(r){
         <div class="t">${esc(title(l))}</div>
         <div class="a">${esc(addrLine(l))}</div>
         <div class="p">${esc(dealLabel(l))}</div>
-        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${l.pyeong||0}평 · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${parkShort(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
+        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${areaShort(l)} · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${parkShort(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
       </div>${statusPanel(l)}</div>`;
 }
 let gridObs=null;
@@ -1579,7 +1579,7 @@ function sideItem(r){
       <div style="min-width:0;flex:1">
         <div class="sp">${esc(dealLabel(l))}</div>
         <div class="st">${esc(title(l))}</div>
-        <div class="sm">${l.pyeong||0}평 · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""}${l.year?` · ${l.year%100}년식`:""}</div>
+        <div class="sm">${areaShort(l)} · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""}${l.year?` · ${l.year%100}년식`:""}</div>
         <div class="sm">${esc(addrLine(l))}</div>
       </div></div>`;
 }
@@ -1765,7 +1765,8 @@ function openDetail(id){
     <div class="sect"><h4>매물 정보</h4>
       ${kv("최초 등록일", fmtDate(l.createdAt))}
       ${kv("준공 (연식)", l.year? `${l.year}년 (${nowYear-l.year+1}년차)` : "-")}
-      ${kv("평수", `${l.pyeong||0}평`)}
+      <div id="areaKv">${areaKv(l)}</div>
+      ${l.pyeong?kv("평수 (등록값)", `${l.pyeong}평`):""}
       ${kv("방 / 화장실", `${l.half?"1.5룸":(l.rooms||0)+"개"} / ${l.bath||1}개`)}
       ${kv("관리비", l.mgmt? `월 ${l.mgmt}만원` : "-")}
       ${kv("건물 유형", l.btype||"-")}
@@ -1795,6 +1796,7 @@ function openDetail(id){
   if(!ed) fab.style.bottom="22px";
   if($("#phJpg")) $("#phJpg").onclick=()=>savePhotos([r], true);
   if($("#phSave")) $("#phSave").onclick=()=>savePhotos([r]);
+  unitOne(l).then(()=>{ const x=$("#areaKv"); if(x && openId===l.id) x.innerHTML=areaKv(l); });
   bldOne(l).then(()=>{ const x=$("#bldKv"); if(x && openId===l.id) x.innerHTML=kv("엘리베이터", elevDetail(l))+kv("주차", parkDetail(l)); });
   loadGongsi(l, $("#gsBox")); loadBuilding(l, $("#bdBox")); loadLand(l, $("#ldBox"));
   $("#modal").querySelectorAll(".photos img").forEach(im=>im.onclick=()=>{ const lb=document.createElement("div"); lb.className="lightbox"; lb.innerHTML=`<img src="${im.src}">`; lb.onclick=()=>lb.remove(); document.body.appendChild(lb); });
@@ -2017,10 +2019,10 @@ async function loadBld(){
 }
 // 한꺼번에 물어보면 잠시 막히므로 하나씩, 0.35초 간격으로
 let bldGate=Promise.resolve();
-function bldCall(op, p){ const run=bldGate.then(()=>bldCall1(op,p)); bldGate=run.catch(()=>{}).then(()=>new Promise(ok=>setTimeout(ok,350))); return run; }
-async function bldCall1(op, p){
+function bldCall(op, p, more){ const run=bldGate.then(()=>bldCall1(op,p,more)); bldGate=run.catch(()=>{}).then(()=>new Promise(ok=>setTimeout(ok,350))); return run; }
+async function bldCall1(op, p, more){
   if(bldStop && Date.now()<bldStopAt){ const e=new Error(bldStop); e.halt=true; throw e; }
-  const qs=new URLSearchParams({ serviceKey:bldKeyV, sigunguCd:p.slice(0,5), bjdongCd:p.slice(5,10), platGbCd:p[10]==="2"?"1":"0", bun:p.slice(11,15), ji:p.slice(15,19), numOfRows:"100", pageNo:"1", _type:"json" });
+  const qs=new URLSearchParams({ serviceKey:bldKeyV, sigunguCd:p.slice(0,5), bjdongCd:p.slice(5,10), platGbCd:p[10]==="2"?"1":"0", bun:p.slice(11,15), ji:p.slice(15,19), numOfRows:"100", pageNo:"1", _type:"json", ...(more||{}) });
   const res=await fetch("https://apis.data.go.kr/1613000/BldRgstHubService/"+op+"?"+qs), t=await res.text();
   let j=null; try{ j=JSON.parse(t); }catch(e){}
   const code=String(j?.response?.header?.resultCode ?? j?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnReasonCode ?? t.match(/<returnReasonCode>(\d+)/)?.[1] ?? "");
@@ -2028,7 +2030,7 @@ async function bldCall1(op, p){
   if(res.status===429 || code==="22"){ bldHalt("오늘 조회 한도를 다 썼습니다. 내일 이어서 가져옵니다", 3600000); }
   if(res.status===401 || res.status===403 || ["20","30","31","32"].includes(code)){ bldHalt("키를 쓸 수 없습니다. 공공데이터포털에서 '건축HUB 건축물대장정보 서비스' 활용신청이 됐는지 확인해 주세요", 600000); }
   if(!res.ok || !j?.response || !/^0+$/.test(code)) throw new Error("조회 실패 "+(code||res.status));
-  const it=j.response.body?.items?.item; return Array.isArray(it)? it : it? [it] : [];
+  const it=j.response.body?.items?.item, a=Array.isArray(it)? it : it? [it] : []; a.total=+j.response.body?.totalCount||a.length; return a;
 }
 function bldHalt(msg, ms){ bldStop=msg; bldStopAt=Date.now()+ms; const e=new Error(msg); e.halt=true; throw e; }
 async function bldFetch(l){ // 건축물대장 → {b:[{d,e,a}], p, h} / 없으면 {none:1} / 주소를 못 찾으면 null
@@ -2054,11 +2056,84 @@ async function bldOne(l){ // 상세를 열었을 때 아직 없으면 바로 조
   const a=bldAddr(l); if(!a || bldFresh(bldMap.get(a))) return;
   try{ if(!await bldReady()) return; const d=await bldFetch(l); if(d){ bldMap.set(a,d); await bldSave([{ addr:a, data:d }]); } }catch(e){}
 }
+/* ---------- 전용·공급면적 (건축물대장 전유부). 주소+동+호마다 한 번만 조회 ---------- */
+const unitMap=new Map(), unitTried=new Set(), lotMem=new Map(); let unitSince="";
+function unitHo(name){ // "202호"→202, "B01호·비01호·지하1호"→B1
+  const n=String(name||""), re=/(?:(B|b)|(?:^|[\s\d동)])(비|지하|지층|지))?\s*(\d{1,4})\s*호/g; let m, x=null; while((m=re.exec(n))) x=m;
+  x=x||n.match(/(?:(B|b)|(?:^|[\s\d동)])(비|지하|지층|지))?\s*(\d{2,4})\D{0,2}$/);
+  if(!x) return ""; const d=x[3].replace(/^0+/,""); return d? (x[1]||x[2]?"B":"")+d : "";
+}
+const regHo=x=>{ const t=String(x.hoNm||"").replace(/\s/g,"").replace(/^제/,"").replace(/호.*$/,""), d=(t.match(/(\d+)\D*$/)||[])[1]||""; return d? (/^(B|b|비|지)/.test(t)||x.flrGbCdNm==="지하"?"B":"")+d.replace(/^0+/,"") : ""; };
+const regDong=x=>String(x.dongNm||"").trim().replace(/동$/,"").replace(/^[제\s]*0*/,"").toUpperCase();
+const unitKey=l=>{ const a=bldAddr(l), h=unitHo(l.name); return a&&h? a+"|"+dongOf(l.name)+"|"+h : ""; };
+const unitFresh=d=>!!d && !(d.none && Date.now()-(d.t||0)>30*86400000);
+const unitOf=l=>{ const d=unitMap.get(unitKey(l)); return d&&d.e? d : null; };
+const py=m=>(m/3.3058).toFixed(1);
+const areaTxt=m=>`${+(+m).toFixed(2)}㎡ (${py(m)}평)`;
+const pyOf=l=>l.pyeong||(unitOf(l)? +py(unitOf(l).e) : 0); // 평수 칸이 비었으면 전용 평수
+function areaShort(l){ const u=unitOf(l); return u? `전용 ${py(u.e)}평${u.s?` · 공급 ${py(u.s)}평`:""}` : `${l.pyeong||0}평`; }
+function areaKv(l){
+  const u=unitOf(l); if(u) return kv("전용면적", areaTxt(u.e))+kv("공급면적", u.s? areaTxt(u.s) : "대장에서 구분 안 됨");
+  return kv("전용 · 공급면적", !unitHo(l.name)? "호수를 적으면 나옵니다" : unitMap.get(unitKey(l))?.many? "몇 동인지 적으면 나옵니다" : unitMap.get(unitKey(l))?.none||bldMap.get(bldAddr(l))?.none? "대장에 호수별 면적 없음" : "미확인");
+}
+function unitCalc(rows, dong, ho){ // 한 호의 전유·공용 줄 → {e 전용, s 공급, c 전체}
+  let u=rows.filter(x=>regHo(x)===ho); if(!u.length) return null;
+  const dongs=[...new Set(u.map(regDong))];
+  const one=d=>{ const g=u.filter(x=>regDong(x)===d), num=x=>+x.area||0; let e=0,s=0,c=0,mix=false;
+    for(const x of g){ const a=num(x), own=String(x.exposPubuseGbCd)==="1"||x.exposPubuseGbCdNm==="전유", w=String(x.etcPurps||"")+" "+String(x.mainPurpsCdNm||""); c+=a;
+      if(own){ e+=a; continue; }
+      const core=/계단|복도|엘리|엘레|ELEV|E\/V|EV|승강|홀|벽체|현관|통로|로비/i.test(w), out=/주차|기계|전기|발전|펌프|물탱크|저수/.test(w);
+      if(core&&out) mix=true; else if(core) s+=a; }
+    return e? { e:+e.toFixed(2), s:mix?0:+(e+s).toFixed(2), c:+c.toFixed(2) } : null; };
+  if(dong && dongs.includes(dong)) return one(dong);
+  const all=dongs.map(one).filter(Boolean); if(!all.length) return null;
+  return all.every(x=>x.e===all[0].e&&x.s===all[0].s)? all[0] : { many:1 }; // 동마다 다르면 짐작하지 않는다
+}
+async function unitFetch(l){
+  const ho=unitHo(l.name), dong=dongOf(l.name), ps=await getPnus(l); if(!ho||!ps.length) return null;
+  const p=ps[0].pnu, op="getBrExposPubuseAreaInfo"; let r=null;
+  if(ho[0]!=="B") r=unitCalc(await bldCall(op,p,{ hoNm:ho }), dong, ho);
+  if(!r){ let all=lotMem.get(p);
+    if(!all){ // 호수 적는 방식이 다른 대장: 지번 전체를 받아서 찾는다 (아주 큰 단지는 앞의 1,000줄까지)
+      const first=await bldCall(op,p); all=[...first];
+      for(let i=2;i<=Math.min(10,Math.ceil(first.total/100));i++) all.push(...await bldCall(op,p,{ pageNo:String(i) }));
+      if(lotMem.size>60) lotMem.clear(); lotMem.set(p,all); }
+    r=unitCalc(all, dong, ho); }
+  return r&&(r.e||r.many)? { ...r, t:Date.now() } : { none:1, t:Date.now() };
+}
+async function loadUnits(){
+  let from=0, got=false, last=unitSince;
+  while(true){
+    let q=sb.from("unit_info").select("k,data,at").order("at").order("k").range(from,from+999); if(unitSince) q=q.gt("at",unitSince);
+    const { data, error }=await q; if(error || !data?.length) break;
+    data.forEach(x=>{ unitMap.set(x.k,x.data); last=x.at; }); got=true; if(data.length<1000) break; from+=1000;
+  }
+  unitSince=last; return got;
+}
+async function unitSave(list){ if(list.length) await sb.from("unit_info").upsert(list,{ onConflict:"k" }); }
+async function unitOne(l){
+  const k=unitKey(l); if(!k || unitFresh(unitMap.get(k)) || bldMap.get(bldAddr(l))?.none) return;
+  try{ if(!await bldReady()) return; const d=await unitFetch(l); if(d){ unitMap.set(k,d); await unitSave([{ k, addr:bldAddr(l), data:d }]); } }catch(e){}
+}
+async function unitFill(){
+  let fails=0;
+  while(fails<6){
+    const todo=new Map();
+    for(const r of [...rows.values()].sort((a,b)=>(a.l.sold?1:0)-(b.l.sold?1:0))){ const k=unitKey(r.l), b=bldMap.get(bldAddr(r.l)); if(k && b && !b.none && !todo.has(k) && !unitTried.has(k) && !unitFresh(unitMap.get(k))) todo.set(k,r.l); if(todo.size>=200) break; }
+    const pick=[...todo].sort(()=>Math.random()-.5).slice(0,10); if(!pick.length) break;
+    const out=[]; let halt=false;
+    for(const [k,l] of pick){ if(halt) break;
+      try{ const d=await unitFetch(l); unitTried.add(k); if(d){ unitMap.set(k,d); out.push({ k, addr:bldAddr(l), data:d }); } }
+      catch(e){ if(e.halt) halt=true; else { unitTried.add(k); fails++; } } }
+    await unitSave(out); if(out.length) refresh(); if(halt) break;
+    await loadUnits();
+  }
+}
 // 아직 조회 안 한 주소를 조금씩 채운다. 새로 등록한 매물도 여기서 자동으로 채워진다
 async function bldTick(){
   if(bldBusy || !me) return; bldBusy=true;
   try{
-    if(await loadBld()) refresh();
+    const g1=await loadBld(), g2=await loadUnits(); if(g1||g2) refresh();
     if(!await bldReady()) return;
     let fails=0;
     while(fails<6){
@@ -2073,6 +2148,7 @@ async function bldTick(){
       await bldSave(out); if(out.length) refresh(); if(halt) break;
       await loadBld();
     }
+    await unitFill();
   }catch(e){} finally{ bldBusy=false; }
 }
 
