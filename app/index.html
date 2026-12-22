@@ -414,6 +414,8 @@
   .or{display:flex;align-items:center;gap:10px;padding:14px 4px;border-bottom:1px solid #F3F4F6;cursor:pointer} .or:hover{background:#F8FAFF} .or b{font-size:16px} .or small,.mr small{display:block;color:var(--sub);font-size:12.5px;margin-top:3px} .or i{color:#9CA3AF;font-style:normal;font-size:20px}
   .mr{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #F3F4F6;font-size:14px} .mr>span{flex:1;min-width:0} .mr>span:first-child{flex:1.4} .mr .ma{display:flex;gap:6px;justify-content:flex-end;flex:1.2} .mh{color:var(--sub);font-size:12.5px;font-weight:700;padding:6px 4px} .mh>span:last-child{flex:1.2} .st4{grid-template-columns:repeat(4,1fr)!important} @media(max-width:560px){ .st4{grid-template-columns:repeat(2,1fr)!important} }
   @media(max-width:760px){ .mh{display:none} .mr{flex-wrap:wrap;gap:4px 12px} .mr>span{flex:0 0 auto} .mr>span:first-child{flex:1 0 60%} .mr .ma{flex:1 0 100%;justify-content:flex-start;margin-top:4px} }
+  .rolepick{display:grid;grid-template-columns:1fr 1fr;gap:8px} .rolepick button{border:2px solid #E5E7EB;background:#fff;border-radius:14px;padding:13px 8px;cursor:pointer;font-family:inherit;color:inherit;text-align:center} .rolepick b{display:block;font-size:16px} .rolepick small{color:var(--sub);font-size:12.5px} .rolepick button.on{border-color:var(--primary);background:#EAF2FF} .rolepick button.on b{color:var(--primary)}
+  .bizpick{display:block;border:2px dashed #CBD5E1;border-radius:14px;padding:15px;text-align:center;cursor:pointer;font-weight:700;overflow-wrap:anywhere} .bizpick:hover{border-color:var(--primary)} .bizview{width:100%;max-height:62vh;object-fit:contain;border:1px solid #E5E7EB;border-radius:12px;background:#F8FAFC} iframe.bizview{height:62vh}
   .admin-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #F3F4F6}
   .admin-row .t{font-weight:800}
   .admin-row .s{font-size:12.5px;color:var(--sub)}
@@ -485,7 +487,7 @@
   <section class="lp-sec alt" id="lpH"><div class="lp-in">
     <p class="lp-eyebrow">사용 방법</p><h2>3단계면 시작합니다</h2>
     <div class="lp-steps">
-      <div><span>1</span><h3>사무소로 가입</h3><p>아이디와 사무소 이름만 입력하면 됩니다. 새 사무소는 운영자가, 동료는 같은 사무소 직원이 승인해요.</p></div>
+      <div><span>1</span><h3>사무소로 가입</h3><p>아이디와 사무소 이름만 입력하면 됩니다. 대표자는 운영자가, 담당자는 대표자가 승인해요.</p></div>
       <div><span>2</span><h3>매물 올리기</h3><p>매물장을 찍거나 직접 입력하세요. 사진은 웹에서는 끌어다 놓기만 하면 됩니다.</p></div>
       <div><span>3</span><h3>지도에서 보고 브리핑</h3><p>손님 조건에 맞는 매물을 지도에서 고르고, 대출 계산까지 그 자리에서 보여주세요.</p></div>
     </div>
@@ -505,7 +507,7 @@
     <details><summary>앱과 웹의 매물이 같은가요?</summary><p>같은 계정, 같은 매물입니다. 한쪽에서 고치면 다른 쪽에도 몇 초 안에 반영됩니다.</p></details>
     <details><summary>다른 사무소가 우리 매물을 볼 수 있나요?</summary><p>아니요. 가입 승인을 받은 우리 사무소 직원만 볼 수 있습니다.</p></details>
     <details><summary>매물장 사진 인식은 어떤 걸 읽나요?</summary><p>엑셀·한글 표를 찍은 사진, 손글씨 매물장 모두 읽습니다. 못 읽은 줄은 따로 표시돼서 직접 고칠 수 있어요.</p></details>
-    <details><summary>가입하면 바로 쓸 수 있나요?</summary><p>새 사무소는 운영자가, 이미 이용 중인 사무소의 직원은 같은 사무소 동료가 승인하면 바로 쓸 수 있습니다.</p></details>
+    <details><summary>가입하면 바로 쓸 수 있나요?</summary><p>대표자는 사업자등록증을 내고 운영자의 승인을, 담당자는 사무소 대표자의 승인을 받으면 바로 쓸 수 있습니다.</p></details>
   </div></section>
 
   <section class="lp-final"><div class="lp-in">
@@ -527,6 +529,10 @@
     <button class="auth-x" id="authX" aria-label="닫기">✕</button>
     <div class="auth-head"><span class="lp-logo lg"><img src="logo.png" alt=""></span><h2 id="authTitle">로그인</h2><p class="sub" id="authSub">담당자 로그인</p></div>
     <div class="seg" id="authSeg"><button data-m="login" class="on">로그인</button><button data-m="signup">회원가입</button></div>
+    <div id="aRoleBox" class="hidden">
+      <label class="f">가입 유형</label>
+      <div class="rolepick" id="aRole"><button type="button" data-r="boss"><b>대표자</b><small>사무소를 새로 등록해요</small></button><button type="button" data-r="staff"><b>담당자</b><small>등록된 사무소의 직원이에요</small></button></div>
+    </div>
     <label class="f">아이디</label>
     <input class="inp" id="aId" placeholder="영문·숫자 4~20자" autocomplete="username" autocapitalize="off">
     <label class="f">비밀번호</label>
@@ -534,13 +540,16 @@
     <div id="signupFields" class="hidden">
       <label class="f">비밀번호 확인</label>
       <input class="inp" id="aPw2" type="password" autocomplete="new-password">
-      <label class="f">담당자 이름</label>
+      <label class="f" id="aNameL">이름</label>
       <input class="inp" id="aName" placeholder="예: 윤도현">
       <label class="f">연락처</label>
       <input class="inp" id="aPhone" placeholder="010-0000-0000" inputmode="tel">
       <label class="f">사무소 이름</label>
       <input class="inp" id="aOffice" placeholder="예: OO공인중개사">
-      <div class="sub" style="margin-top:6px">이미 쓰고 있는 사무소라면 동료와 똑같은 이름을 넣어 주세요. 같은 사무소 직원이 승인합니다.</div>
+      <div class="sub" style="margin-top:6px" id="aOffHint"></div>
+      <div id="aBizBox" class="hidden"><label class="f">사업자등록증</label>
+        <label class="bizpick"><input type="file" id="aBiz" accept="image/*,application/pdf" hidden><span id="aBizN">📎 사진 또는 PDF 고르기</span></label>
+        <div class="sub" style="margin-top:6px">가입 확인용으로 운영자만 볼 수 있습니다. 글자가 잘 보이게 찍어 주세요. (10MB 이하)</div></div>
       <label class="agree"><input type="checkbox" id="aAgree"> <span><a href="#" data-doc="terms">이용약관</a>과 <a href="#" data-doc="privacy">개인정보처리방침</a>에 동의합니다</span></label>
     </div>
     <label class="agree" id="aSaveBox"><input type="checkbox" id="aSave" checked> <span>아이디·비밀번호 저장</span></label>
@@ -559,6 +568,7 @@
   <div style="font-size:42px">⏳</div>
   <h2 style="margin:8px 0" id="pendT">승인 대기 중</h2>
   <p class="sub" id="pendMsg">가입 신청이 접수됐습니다. 관리자가 승인하면 매물을 볼 수 있습니다.</p>
+  <div id="pendBiz" style="margin-top:16px"></div>
   <button class="btn primary block" id="pendRe" style="margin-top:16px">승인됐는지 다시 확인</button>
   <button class="btn ghost block" id="pendOut" style="margin-top:8px">로그아웃</button>
 </div></div></section>
@@ -625,7 +635,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "33";
+const APP_VER = "34";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -715,9 +725,9 @@ const byTouched = (a,b) => touchedAt(b)-touchedAt(a);
 let signup = false;
 function setAuthMode(s){
   signup = s;
-  $("#signupFields").classList.toggle("hidden", !s);
+  $("#signupFields").classList.toggle("hidden", !s); $("#aRoleBox").classList.toggle("hidden", !s);
   $("#authTitle").textContent = s? "회원가입" : "로그인";
-  $("#authSub").textContent = s? "담당자 회원가입" : "담당자 로그인";
+  $("#authSub").textContent = s? "대표자는 사무소 등록, 담당자는 사무소 참여" : "매물링 계정으로 로그인";
   $("#aGo").textContent = s? "가입하고 시작하기" : "로그인";
   $("#aSwitch").textContent = s? "이미 계정이 있나요?  로그인" : "처음이신가요?  회원가입";
   $("#aErr").textContent = "";
@@ -725,6 +735,27 @@ function setAuthMode(s){
   $("#aPw").setAttribute("autocomplete", s? "new-password":"current-password");
 }
 $("#aSwitch").onclick = () => setAuthMode(!signup);
+let aRole="";
+function setRole(x){ aRole=x; document.querySelectorAll("#aRole button").forEach(b=>b.classList.toggle("on",b.dataset.r===x)); $("#aBizBox").classList.toggle("hidden",x!=="boss");
+  $("#aNameL").textContent=x==="boss"?"대표자 이름":x==="staff"?"담당자 이름":"이름";
+  $("#aOffHint").textContent=x==="boss"?"사업자등록증에 적힌 상호를 넣어 주세요. 운영자가 확인하고 승인합니다.":x==="staff"?"대표자가 등록한 사무소 이름을 똑같이 넣어 주세요. 대표자가 승인합니다.":""; }
+document.querySelectorAll("#aRole button").forEach(b=>b.onclick=()=>setRole(b.dataset.r));
+$("#aBiz").onchange=e=>{ $("#aBizN").textContent=e.target.files[0]? "✅ "+e.target.files[0].name : "📎 사진 또는 PDF 고르기"; };
+/* 사업자등록증: 비공개 저장소. 제출한 사람과 총관리자만 볼 수 있다 */
+async function bizFile(f){ // 저장할 수 있는 형식으로 (JPG·PNG·WEBP·PDF, 10MB 이하)
+  if(!f) return null; const ok=["image/jpeg","image/png","image/webp","application/pdf"].includes(f.type);
+  if(ok && f.size<=10*1048576) return f;
+  if(f.type==="application/pdf") throw {message:"__PDF는 10MB 이하만 올릴 수 있습니다"};
+  try{ const b=await createImageBitmap(f,{imageOrientation:"from-image"}), k=Math.min(1,2600/Math.max(b.width,b.height)), c=document.createElement("canvas"); c.width=Math.round(b.width*k); c.height=Math.round(b.height*k); c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+    return await new Promise((y,n)=>c.toBlob(x=>x?y(x):n(),"image/jpeg",.9)); }catch(e){ throw {message:"__이 파일은 읽을 수 없습니다. JPG나 PDF로 올려 주세요"}; }
+}
+async function sendBiz(uid, blob){
+  const ext={ "image/png":"png","image/webp":"webp","application/pdf":"pdf" }[blob.type]||"jpg", path=`${uid}/${crypto.randomUUID()}.${ext}`;
+  const { error }=await sb.storage.from("biz").upload(path, blob, { contentType:blob.type }); if(error) throw error;
+  const q=await sb.rpc("submit_biz",{ p_path:path }); if(q.error) throw q.error;
+}
+function bizPickHtml(id){ return `<label class="bizpick"><input type="file" id="${id}" accept="image/*,application/pdf" hidden><span>📎 사업자등록증 고르기 (사진 또는 PDF)</span></label>`; }
+function bizPickBind(id, uid, done){ const x=$("#"+id); if(!x) return; x.onchange=async()=>{ const f=x.files[0]; if(!f) return; const sp=x.nextElementSibling; sp.textContent="올리는 중…"; try{ await sendBiz(uid, await bizFile(f)); toast("사업자등록증을 제출했습니다"); done(); }catch(e){ sp.textContent="📎 다시 고르기"; toast(e?.message?.startsWith("__")?e.message.slice(2):"올리지 못했습니다. 다시 시도해 주세요"); } x.value=""; }; }
 document.querySelectorAll("#authSeg button").forEach(b=> b.onclick = () => setAuthMode(b.dataset.m==="signup"));
 function openAuth(s){ setAuthMode(s); $("#authOv").classList.remove("hidden"); document.body.style.overflow="hidden"; if(!s) fillLogin(); setTimeout(()=>($("#aId").value? $("#aPw"):$("#aId")).focus(),250); }
 function closeOv(id){ $(id).classList.add("hidden"); if($("#authOv").classList.contains("hidden") && $("#docOv").classList.contains("hidden")) document.body.style.overflow=""; }
@@ -736,15 +767,15 @@ document.addEventListener("keydown", e => { if(e.key==="Escape"){ if(!$("#docOv"
 document.querySelectorAll("[data-eye]").forEach(b=> b.onclick = () => { const i=$("#"+b.dataset.eye); const show=i.type==="password"; i.type=show?"text":"password"; b.textContent=show?"숨기기":"보기"; });
 const DOCS = {
   terms:["이용약관",`<h4>제1조 (목적)</h4>이 약관은 ‘매물링’(이하 서비스)이 공인중개사무소에 제공하는 매물 관리 서비스의 이용 조건을 정합니다.
-<h4>제2조 (가입과 승인)</h4>회원은 아이디·이름·연락처·사무소 이름을 입력해 가입을 신청합니다. 새 사무소는 운영자의 승인을, 이미 이용 중인 사무소의 직원은 같은 사무소 직원의 승인을 받은 뒤 서비스를 이용합니다.
+<h4>제2조 (가입과 승인)</h4>회원은 아이디·이름·연락처·사무소 이름을 입력해 가입을 신청합니다. 대표자는 사업자등록증을 제출해 운영자의 승인을, 담당자는 사무소 대표자의 승인을 받은 뒤 서비스를 이용합니다. 담당자 계정은 대표자가 관리합니다.
 <h4>제3조 (회원의 의무)</h4>회원은 사실에 맞는 매물 정보를 등록해야 하며, 소유자 연락처·현관 비밀번호 등 민감한 정보는 업무 목적으로만 사용합니다.
 <h4>제4조 (요금)</h4>현재는 무료 체험 기간입니다. 유료 전환 시 요금과 결제 방법을 미리 알리고, 회원의 동의를 받은 경우에만 결제합니다.
 <h4>제5조 (서비스 중단)</h4>점검·장애 등으로 서비스가 잠시 중단될 수 있으며, 가능한 한 미리 알립니다.
 <h4>제6조 (탈퇴)</h4>회원은 언제든 탈퇴를 요청할 수 있고, 요청 시 개인정보는 관련 법령이 정한 기간이 지나면 지체 없이 삭제합니다.`],
-  privacy:["개인정보처리방침",`<h4>1. 수집 항목</h4>아이디, 비밀번호(암호화 저장), 담당자 이름, 연락처, 사무소 이름. 회원이 등록한 매물 정보와 사진.
-<h4>2. 이용 목적</h4>회원 확인, 가입 승인, 사무소 내 매물 공유와 담당자 표시.
+  privacy:["개인정보처리방침",`<h4>1. 수집 항목</h4>아이디, 비밀번호(암호화 저장), 이름, 연락처, 사무소 이름. 대표자는 사업자등록증. 회원이 등록한 매물 정보와 사진.
+<h4>2. 이용 목적</h4>회원 확인, 가입 승인(사업자등록증은 사무소 확인용), 사무소 내 매물 공유와 담당자 표시.
 <h4>3. 보관 기간</h4>탈퇴 시까지. 법령이 보관을 요구하는 경우 그 기간 동안.
-<h4>4. 제3자 제공</h4>회원의 동의 없이 외부에 제공하지 않습니다. 서비스 운영자는 고객 지원과 사무소 관리를 위해 사무소의 회원·매물 정보를 볼 수 있습니다.
+<h4>4. 제3자 제공</h4>회원의 동의 없이 외부에 제공하지 않습니다. 서비스 운영자는 고객 지원과 사무소 관리를 위해 사무소의 회원·매물 정보를 볼 수 있습니다. 사업자등록증은 제출한 본인과 운영자만 볼 수 있습니다.
 <h4>5. 처리 위탁</h4>데이터 저장(Supabase), 지도 표시(카카오), 공시가격 조회(국토교통부 브이월드).
 <h4>6. 문의</h4>사무소 관리자 또는 서비스 운영자에게 문의할 수 있습니다.`]
 };
@@ -776,15 +807,22 @@ $("#aGo").onclick = async () => {
     if(signup){
       const name=$("#aName").value.trim(), phone=$("#aPhone").value.trim(), office=$("#aOffice").value.trim();
       if(pw!==$("#aPw2").value) throw {message:"__비밀번호 확인이 다릅니다"};
-      if(!name) throw {message:"__담당자 이름을 입력해 주세요"};
+      if(!aRole) throw {message:"__대표자인지 담당자인지 골라 주세요"};
+      if(!name) throw {message:"__이름을 입력해 주세요"};
       if(phone.replace(/\D/g,"").length<9) throw {message:"__연락처를 정확히 입력해 주세요"};
-      if(!office && id!=="admin") throw {message:"__사무소 이름을 입력해 주세요"};
+      if(!office) throw {message:"__사무소 이름을 입력해 주세요"};
       if(!$("#aAgree").checked) throw {message:"__이용약관과 개인정보처리방침에 동의해 주세요"};
+      const biz = aRole==="boss"? await bizFile($("#aBiz").files[0]) : null;
+      if(aRole==="boss" && !biz) throw {message:"__사업자등록증을 첨부해 주세요"};
+      const ck = await sb.rpc("signup_check",{ p_role:aRole, p_office:office }); if(ck.error) throw ck.error;
+      if(ck.data==="taken") throw {message:"__이미 등록된 사무소 이름입니다. 직원이면 담당자로 가입하고, 다른 사무소면 지역을 붙여 주세요 (예: 행운부동산 부평점)"};
+      if(ck.data==="none") throw {message:"__등록되지 않은 사무소입니다. 대표자가 먼저 가입했는지, 이름이 똑같은지 확인해 주세요"};
       const { data, error } = await sb.auth.signUp({ email, password: pw });
       if(error) throw error;
       if(!data.session) throw {message:"__서버 설정 대기 중입니다"};
-      const { error: pe } = await sb.from("profiles").insert({ id: data.user.id, login_id: id, name, phone, office });
+      const { error: pe } = await sb.from("profiles").insert({ id: data.user.id, login_id: id, name, phone, office, role:aRole });
       if(pe) throw pe;
+      if(biz) try{ await sendBiz(data.user.id, biz); }catch(e){ toast("사업자등록증을 올리지 못했습니다. 다음 화면에서 다시 제출해 주세요"); }
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password: pw });
       if(error) throw error;
@@ -1149,6 +1187,7 @@ function renderMePage(){
         <label class="f">새 비밀번호 확인</label><input class="inp" id="w2" type="password" autocomplete="new-password">
         <button class="btn ghost block" id="wSave" style="margin-top:14px">변경하기</button>
       </div>
+      ${me.needBiz?`<div class="card" style="margin-top:14px"><h3>사업자등록증 제출</h3><div class="sub" style="margin:0 0 10px">${esc(me.bizNote||"아직 제출하지 않았습니다. 운영자만 볼 수 있습니다.")}</div>${bizPickHtml("mBiz")}</div>`:""}
       ${me.officeId?'<div class="card" style="margin-top:14px" id="teamBox">'+teamHtml()+'</div>':''}
       <button class="btn danger block" id="mOut" style="margin-top:14px">로그아웃</button>
     </div>
@@ -1172,6 +1211,7 @@ function renderMePage(){
   </div>`;
   const P=$("#mePage");
   $("#mOut").onclick=logout;
+  bizPickBind("mBiz", me.uid, ()=>{ me.needBiz=false; me.bizNote=""; renderMePage(); });
   bindTeam(); if(Date.now()-teamAt>5000) loadTeam();
   $("#mNew").onclick=()=>openForm(null);
   P.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{ mineTab=b.dataset.mt; renderMePage(); });
@@ -1227,7 +1267,7 @@ function teamHtml(){
   const pend=team.filter(x=>!x.approved&&!x.blocked), ok=team.filter(x=>x.approved), off=team.filter(x=>x.blocked);
   const row=(x,btn)=>`<div class="admin-row"><div style="flex:1;min-width:0"><div class="t">${esc(x.name||"-")}${x.is_boss?' <span class="badge" style="background:#EAF2FF;color:var(--primary)">대표</span>':""}${x.id===me.uid?' <span class="sub">(나)</span>':""}</div><div class="s">아이디 ${esc(x.login_id)} · ${esc(x.phone||"-")}</div></div>${btn}</div>`;
   return `<h3>우리 사무소 직원 <span style="color:var(--primary)">${ok.length}</span></h3>
-    ${pend.length?`<div class="sub" style="margin:0">승인을 기다리는 직원입니다. 아는 분인지 확인하고 승인해 주세요.</div>`+pend.map(x=>row(x,`<button class="mini" data-tno="${x.id}">거절</button><button class="mini p" data-tok="${x.id}">승인</button>`)).join(""):""}
+    ${pend.length?`<div class="sub" style="margin:0">승인을 기다리는 담당자입니다. 우리 직원이 맞는지 확인하고 승인해 주세요.</div>`+pend.map(x=>row(x,`<button class="mini" data-tno="${x.id}">거절</button><button class="mini p" data-tok="${x.id}">승인</button>`)).join(""):""}
     ${ok.map(x=>row(x, me.isBoss&&!x.is_boss&&x.id!==me.uid? `<button class="mini" data-toff="${x.id}">이용 중지</button>`:"")).join("")}
     ${off.length?`<div class="sub" style="margin-top:12px">이용 중지된 직원</div>`+off.map(x=>row(x,me.isBoss?`<button class="mini p" data-ton="${x.id}">다시 허용</button>`:"")).join(""):""}`;
 }
@@ -1245,11 +1285,12 @@ function bindTeam(){
 const won0=n=>(+n||0).toLocaleString();
 const OST={ pending:["승인 대기","#F97316"], active:["이용 중","#10B981"], stopped:["이용 정지","#EF4444"] };
 let OV=null, admTab="offices", admOffice=null, admQ="", admMade=0;
-const MERR={ "has listings":"등록한 매물이 있는 계정은 삭제할 수 없습니다","no office":"부동산을 먼저 정해 주세요","exists":"같은 이름의 부동산이 이미 있습니다","not empty":"회원이나 매물이 남아 있어 삭제할 수 없습니다","short":"비밀번호는 6자 이상입니다","empty":"이름을 입력해 주세요","signup":"admin 아이디가 없습니다. 먼저 admin 아이디로 회원가입해 주세요" };
+const MERR={ "has listings":"등록한 매물이 있는 계정은 삭제할 수 없습니다","no office":"부동산을 먼저 정해 주세요","exists":"같은 이름의 부동산이 이미 있습니다","not empty":"회원이나 매물이 남아 있어 삭제할 수 없습니다","boss approves":"담당자는 그 부동산의 대표자가 승인합니다","short":"비밀번호는 6자 이상입니다","empty":"이름을 입력해 주세요","signup":"admin 아이디가 없습니다. 먼저 admin 아이디로 회원가입해 주세요" };
 async function admCall(fn,args,msg){ const { data, error }=await sb.rpc(fn,args); if(error){ toast(MERR[error.message]||"처리하지 못했습니다: "+error.message); return null; } if(msg) toast(msg); return data??true; }
 const tagH=(t,c)=>`<span class="badge" style="background:${c}1a;color:${c}">${t}</span>`;
 const agoDay=t=>{ if(!t) return "기록 없음"; const d=Math.floor((Date.now()-Date.parse(t))/864e5); return d<1?"오늘":d<2?"어제":`${d}일 전`; };
-const mState=m=>m.is_admin?tagH("총관리자","#0059DB"):m.blocked?tagH("이용 중지","#EF4444"):!m.approved?tagH("승인 대기","#F97316"):tagH("이용 중","#10B981");
+const mState=m=>m.is_admin?tagH("총관리자","#0059DB"):m.blocked?tagH("이용 중지","#EF4444"):!m.approved?tagH(m.role==="boss"?"승인 대기":"대표자 승인 대기","#F97316"):tagH("이용 중","#10B981");
+const bossWait=m=>m.role==="boss"&&!m.approved&&!m.blocked;
 function closeAdm(){ $("#admPop")?.remove(); }
 function admPop(title, html){ closeAdm(); const d=document.createElement("div"); d.id="admPop"; d.className="auth-ov"; d.innerHTML=`<div class="auth-sheet" style="max-width:460px"><button class="auth-x" aria-label="닫기">✕</button><h2 style="margin:0 0 10px;font-size:20px">${title}</h2>${html}</div>`; document.body.appendChild(d); d.querySelector(".auth-x").onclick=closeAdm; d.onclick=e=>{ if(e.target===d) closeAdm(); }; return d; }
 function pwFields(){ return `<label class="f">새 비밀번호</label><input class="inp" id="nw1" type="password" autocomplete="new-password" placeholder="6자 이상"><label class="f">새 비밀번호 확인</label><input class="inp" id="nw2" type="password" autocomplete="new-password">`; }
@@ -1259,8 +1300,8 @@ async function renderAdmin(){ if(!OV) $("#adminPage").innerHTML='<div class="pag
 function mTable(list, withOffice){
   if(!list.length) return `<div class="empty" style="padding:26px 0">회원이 없습니다.</div>`;
   return `<div class="mt"><div class="mr mh"><span>이름</span><span>연락처</span>${withOffice?"<span>부동산</span>":""}<span>상태</span><span>매물</span><span>최근 접속</span><span></span></div>
-  ${list.map(m=>`<div class="mr" data-m="${m.id}"><span><b>${esc(m.name||"-")}</b>${m.is_boss?" "+tagH("대표","#0059DB"):""}<small>${esc(m.login_id)}</small></span><span>${esc(m.phone||"-")}</span>${withOffice?`<span>${esc(OV.offices.find(o=>o.id===m.office_id)?.name||"없음")}</span>`:""}<span>${mState(m)}</span><span>${won0(m.listings)}건</span><span>${agoDay(m.last)}</span>
-    <span class="ma">${!m.approved&&!m.blocked&&m.office_id?`<button class="mini p" data-ok="${m.id}">승인</button>`:""}<button class="mini" data-ed="${m.id}">관리</button></span></div>`).join("")}</div>`;
+  ${list.map(m=>`<div class="mr" data-m="${m.id}"><span><b>${esc(m.name||"-")}</b>${m.is_admin?"":" "+(m.role==="boss"?tagH("대표자","#0059DB"):tagH("담당자","#6B7280"))}<small>${esc(m.login_id)}</small></span><span>${esc(m.phone||"-")}</span>${withOffice?`<span>${esc(OV.offices.find(o=>o.id===m.office_id)?.name||"없음")}</span>`:""}<span>${mState(m)}</span><span>${won0(m.listings)}건</span><span>${agoDay(m.last)}</span>
+    <span class="ma">${m.role==="boss"?`<button class="mini ${bossWait(m)?"p":""}" data-bz="${m.id}">${bossWait(m)?"확인·승인":"사업자등록증"}</button>`:""}<button class="mini" data-ed="${m.id}">관리</button></span></div>`).join("")}</div>`;
 }
 function admDraw(){
   const P=$("#adminPage"), today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
@@ -1273,13 +1314,13 @@ function admDraw(){
     const [sn,sc]=OST[o.status], q=admQ.trim(), ms=o.members.filter(m=>!q||(m.name+m.login_id+(m.phone||"")).includes(q));
     P.innerHTML=`<div class="page-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="mini" id="admBack">‹ 목록</button><span>${esc(o.name)}</span>${tagH(sn,sc)}${late(o)?tagH("이용 기간 지남","#EF4444"):""}</div>
     <div class="card" style="margin-bottom:14px"><div style="display:flex;gap:8px;flex-wrap:wrap">
-      ${o.status==="pending"?`<button class="btn primary" data-os="active">부동산 승인</button><button class="btn ghost" data-os="stopped">거절</button>`:""}
+      ${o.members.filter(bossWait).map(m=>`<button class="btn primary" data-bz="${m.id}">${esc(m.name)} 대표자 확인·승인</button>`).join("")}
       ${o.status==="active"&&OV.me_master?`<button class="btn primary" id="oEnter">${OV.viewing===o.id?"이 부동산 매물 보기 (보는 중)":"이 부동산 매물 보기"}</button>`:""}
       <button class="btn ghost" id="oName">이름 바꾸기</button>
       ${o.status==="active"?`<button class="btn ghost" data-os="stopped">이용 정지</button>`:o.status==="stopped"?`<button class="btn primary" data-os="active">다시 이용</button>`:""}
       ${!o.members.length&&!o.listings?`<button class="btn danger" id="oDel">부동산 삭제</button>`:""}</div>
       ${o.status==="active"&&!OV.me_master?'<div class="sub">부동산별 매물 보기는 admin 계정으로 로그인하면 쓸 수 있습니다.</div>':""}
-      <div class="stat" style="margin-top:14px"><div><b>${o.members.filter(m=>m.approved).length}</b><span>이용 중 회원</span></div><div><b>${o.members.filter(m=>!m.approved&&!m.blocked).length}</b><span>승인 대기</span></div><div><b>${won0(o.listings)}</b><span>매물</span></div></div></div>
+      <div class="stat" style="margin-top:14px"><div><b>${o.members.filter(m=>m.approved).length}</b><span>이용 중 회원</span></div><div><b>${o.members.filter(m=>!m.approved&&!m.blocked).length}</b><span>승인 대기 (담당자는 대표자가 승인)</span></div><div><b>${won0(o.listings)}</b><span>매물</span></div></div></div>
     <div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0;flex:1">회원 ${o.members.length}명</h3><input class="inp" id="admQ" style="max-width:220px" placeholder="이름·아이디·연락처" value="${esc(admQ)}"></div>${mTable(ms)}</div>
     <div class="card"><h3>요금</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"><div><label class="f">월 요금 (원)</label><input class="inp" id="oFee" inputmode="numeric" value="${o.fee?won0(o.fee):""}" placeholder="0"></div><div><label class="f">이용 기간 (언제까지)</label><input class="inp" id="oUntil" type="date" value="${o.paid_until||""}"></div><div><label class="f">메모</label><input class="inp" id="oMemo" value="${esc(o.memo)}" placeholder="예: 12월분 입금 확인"></div></div>
       <button class="btn primary" id="oSave" style="margin-top:14px">저장</button></div>`;
@@ -1293,22 +1334,21 @@ function admDraw(){
   } else {
     const q=admQ.trim(), hit=t=>!q||t.toLowerCase().includes(q.toLowerCase());
     const os=OV.offices.filter(x=>hit(x.name)||x.members.some(m=>hit(m.name+m.login_id)));
-    const wait=all.filter(m=>!m.approved&&!m.blocked).length;
+    const wait=all.filter(m=>bossWait(m)&&m.office_id).length;
     const body=admTab==="offices"? `<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><input class="inp" id="admQ" style="flex:1;min-width:170px" placeholder="부동산·회원 이름으로 찾기" value="${esc(admQ)}"><button class="btn primary" id="oNew">＋ 부동산 추가</button></div>
-        ${os.map(x=>{ const [sn,sc]=OST[x.status], w=x.members.filter(m=>!m.approved&&!m.blocked).length; return `<div class="or" data-o="${x.id}"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b> ${tagH(sn,sc)} ${late(x)?tagH("기간 지남","#EF4444"):""} ${w&&x.status==="active"?tagH(`승인 대기 ${w}`,"#F97316"):""} ${OV.viewing===x.id&&OV.me_master?tagH("보는 중","#0059DB"):""}<small>회원 ${x.members.filter(m=>m.approved).length}명 · 매물 ${won0(x.listings)}건 · ${x.fee?`월 ${won0(x.fee)}원`:"요금 미정"}${x.paid_until?` · ${x.paid_until}까지`:""}</small></div>${x.status==="pending"?`<button class="mini p" data-oa="${x.id}">승인</button>`:""}<i>›</i></div>`; }).join("")||'<div class="empty" style="padding:26px 0">찾는 부동산이 없습니다.</div>'}</div>`
+        ${os.map(x=>{ const [sn,sc]=OST[x.status], w=x.members.filter(bossWait).length; return `<div class="or" data-o="${x.id}"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b> ${tagH(sn,sc)} ${late(x)?tagH("기간 지남","#EF4444"):""} ${w&&x.status==="active"?tagH(`승인 대기 ${w}`,"#F97316"):""} ${OV.viewing===x.id&&OV.me_master?tagH("보는 중","#0059DB"):""}<small>회원 ${x.members.filter(m=>m.approved).length}명 · 매물 ${won0(x.listings)}건 · ${x.fee?`월 ${won0(x.fee)}원`:"요금 미정"}${x.paid_until?` · ${x.paid_until}까지`:""}</small></div>${x.members.some(bossWait)?`<button class="mini p" data-bz="${x.members.find(bossWait).id}">확인·승인</button>`:""}<i>›</i></div>`; }).join("")||'<div class="empty" style="padding:26px 0">찾는 부동산이 없습니다.</div>'}</div>`
       : admTab==="members"? `<div class="card"><div style="display:flex;gap:10px;margin-bottom:8px"><input class="inp" id="admQ" placeholder="이름·아이디·연락처·부동산으로 찾기" value="${esc(admQ)}"></div>${mTable(all.filter(m=>hit(m.name+m.login_id+(m.phone||"")+(OV.offices.find(x=>x.id===m.office_id)?.name||""))),true)}</div>`
       : `<div id="admKeys"><div class="card">불러오는 중…</div></div>`;
     P.innerHTML=`<div class="page-title">부동산 관리</div>${master}
-    <div class="card" style="margin-bottom:14px"><div class="stat st4"><div><b>${act.length}</b><span>이용 중 부동산</span></div><div><b>${all.length}</b><span>전체 회원</span></div><div><b style="${wait?"color:#F97316":""}">${wait}</b><span>승인 대기</span></div><div><b>${won0(act.reduce((n,x)=>n+x.fee,0))}</b><span>월 요금 합계(원)</span></div></div></div>
+    <div class="card" style="margin-bottom:14px"><div class="stat st4"><div><b>${act.length}</b><span>이용 중 부동산</span></div><div><b>${all.length}</b><span>전체 회원</span></div><div><b style="${wait?"color:#F97316":""}">${wait}</b><span>대표자 승인 대기</span></div><div><b>${won0(act.reduce((n,x)=>n+x.fee,0))}</b><span>월 요금 합계(원)</span></div></div></div>
     <div class="tabs" style="margin-bottom:14px">${[["offices","부동산"],["members","전체 회원"],["keys","API 키"]].map(([k,t])=>`<button class="seg ${admTab===k?"on":""}" data-at="${k}">${t}</button>`).join("")}</div>${body}`;
     if($("#mkMaster")) $("#mkMaster").onclick=mkMaster;
     P.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{ admTab=b.dataset.at; admQ=""; admDraw(); });
     P.querySelectorAll("[data-o]").forEach(x=>x.onclick=()=>{ admOffice=x.dataset.o; admQ=""; admDraw(); scrollTo(0,0); });
-    P.querySelectorAll("[data-oa]").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const x=OV.offices.find(y=>y.id===b.dataset.oa); await admCall("admin_office_set",{ p_id:x.id, p_status:"active", p_fee:x.fee, p_paid_until:x.paid_until, p_memo:x.memo },"부동산을 승인했습니다"); admLoad(); });
-    if($("#oNew")) $("#oNew").onclick=()=>{ const n=prompt("추가할 부동산 이름"); if(n&&n.trim()) admCall("admin_office_create",{ p_name:n.trim() },"추가했습니다. 직원이 같은 이름으로 가입하면 승인해 주세요").then(admLoad); };
+    if($("#oNew")) $("#oNew").onclick=()=>{ const n=prompt("추가할 부동산 이름"); if(n&&n.trim()) admCall("admin_office_create",{ p_name:n.trim() },"추가했습니다. 대표자가 같은 이름으로 가입하면 승인해 주세요").then(admLoad); };
     if(admTab==="keys") admKeys();
   }
-  P.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{ await admCall("admin_set_approved",{ p_id:b.dataset.ok, p_ok:true },"승인했습니다"); admLoad(); });
+  P.querySelectorAll("[data-bz]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); bizPop([...OV.offices.flatMap(x=>x.members),...OV.none].find(m=>m.id===b.dataset.bz)); });
   P.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>memberPop([...OV.offices.flatMap(x=>x.members),...OV.none].find(m=>m.id===b.dataset.ed)));
   const qi=$("#admQ"); if(qi){ qi.oninput=e=>{ if(e.isComposing) return; admQ=qi.value; admDraw(); }; qi.addEventListener("compositionend",()=>{ admQ=qi.value; admDraw(); }); if(keep){ qi.focus(); qi.setSelectionRange(qi.value.length,qi.value.length); } }
 }
@@ -1322,9 +1362,9 @@ function memberPop(m){
   const d=admPop(`${esc(m.name)} <span style="font-size:13px;color:var(--sub);font-weight:600">${esc(m.login_id)}</span>`,`<div style="margin-bottom:4px">${mState(m)} <span class="sub">가입 ${esc(fmtDate(Date.parse(m.at)))} · 최근 접속 ${agoDay(m.last)} · 매물 ${won0(m.listings)}건</span></div>
     <label class="f">이름</label><input class="inp" id="uN" value="${esc(m.name)}"><label class="f">연락처</label><input class="inp" id="uP" value="${esc(m.phone||"")}" inputmode="tel">
     <label class="f">부동산</label><select class="inp" id="uO"><option value="">없음</option>${OV.offices.map(o=>`<option value="${o.id}" ${o.id===m.office_id?"selected":""}>${esc(o.name)}</option>`).join("")}</select>
-    <label class="agree"><input type="checkbox" id="uB" ${m.is_boss?"checked":""}> <span>부동산 대표 (직원 이용 중지·다시 허용 가능)</span></label>
+    <label class="agree"><input type="checkbox" id="uB" ${m.is_boss?"checked":""}> <span>대표자 (담당자 승인·이용 중지 가능)</span></label>
     <button class="btn primary block" id="uSave" style="margin-top:12px">저장</button>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${self||m.is_admin?"":m.approved?`<button class="btn ghost" id="uOff">이용 중지</button>`:`<button class="btn ghost" id="uOn">${m.blocked?"다시 허용":"승인"}</button>`}${m.is_admin&&!self?"":`<button class="btn ghost" id="uPw">비밀번호 바꾸기</button>`}${!m.approved&&!m.blocked?`<button class="btn ghost" id="uNo">거절</button>`:""}${m.blocked?`<button class="btn danger" id="uDel">계정 삭제</button>`:""}</div>`);
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${self||m.is_admin?"":m.approved?`<button class="btn ghost" id="uOff">이용 중지</button>`:m.blocked||m.role==="boss"||!of?.members.some(x=>x.is_boss&&x.approved)?`<button class="btn ghost" id="uOn">${m.blocked?"다시 허용":"승인"}</button>`:""}${m.is_admin&&!self?"":`<button class="btn ghost" id="uPw">비밀번호 바꾸기</button>`}${!m.approved&&!m.blocked?`<button class="btn ghost" id="uNo">거절</button>`:""}${m.blocked?`<button class="btn danger" id="uDel">계정 삭제</button>`:""}</div>`);
   const done=x=>{ if(x!==null){ closeAdm(); loadStaff(); } admLoad(); }, on=(id,f)=>{ const b=d.querySelector(id); if(b) b.onclick=f; };
   on("#uSave",async()=>{ const o=d.querySelector("#uO").value, n=d.querySelector("#uN").value.trim(); if(!n) return toast("이름을 입력해 주세요"); if(!o && m.office_id) return toast("부동산을 골라 주세요");
     if(o && o!==m.office_id){ if(m.listings && !confirm(`${m.name}님이 올린 매물 ${won0(m.listings)}건은 ${of?.name||"원래 부동산"}에 그대로 남습니다. 옮길까요?`)) return; if(await admCall("admin_user_move",{ p_id:m.id, p_office:o })===null) return admLoad(); }
@@ -1332,8 +1372,33 @@ function memberPop(m){
   on("#uOff",async()=>{ if(confirm(`${m.name}님이 매물을 볼 수 없게 됩니다. 계속할까요?`)) done(await admCall("admin_set_approved",{ p_id:m.id, p_ok:false },"이용을 중지했습니다")); });
   on("#uNo",async()=>{ if(confirm(`${m.name}님의 신청을 거절할까요?`)) done(await admCall("admin_set_approved",{ p_id:m.id, p_ok:false },"거절했습니다")); });
   on("#uOn",async()=>done(await admCall("admin_set_approved",{ p_id:m.id, p_ok:true },"이용할 수 있게 했습니다")));
-  on("#uDel",async()=>{ if(confirm(`${m.name} (${m.login_id}) 계정을 완전히 삭제할까요?\n되돌릴 수 없습니다.`)) done(await admCall("admin_delete_user",{ p_id:m.id },"계정을 삭제했습니다")); });
+  on("#uDel",async()=>{ if(confirm(`${m.name} (${m.login_id}) 계정을 완전히 삭제할까요?${m.biz_path?"\n제출한 사업자등록증도 함께 삭제됩니다.":""}\n되돌릴 수 없습니다.`)) done(await bizWipe(m)===false? null : await admCall("admin_delete_user",{ p_id:m.id },"계정을 삭제했습니다")); });
   on("#uPw",()=>{ const p2=admPop(`${esc(m.name)}님 비밀번호 바꾸기`,`<div class="sub">바꾸면 ${self?"다음 로그인부터":"지금 로그인된 기기에서 로그아웃되고"} 새 비밀번호로 로그인해야 합니다.</div>${pwFields()}<button class="btn primary block" id="pwGo" style="margin-top:16px">바꾸기</button>`); p2.querySelector("#pwGo").onclick=async()=>{ const pw=pwRead(p2); if(pw) done(await admCall("admin_password",{ p_id:m.id, p_pw:pw },"비밀번호를 바꿨습니다")); }; });
+}
+async function bizWipe(m){ // 계정을 지우기 전에 제출한 서류부터 지운다
+  if(m.role!=="boss"&&!m.biz_path) return true; if(m.listings) return true;
+  const st=sb.storage.from("biz"), { data, error }=await st.list(m.id,{ limit:100 }); if(error){ toast("사업자등록증을 지우지 못했습니다. 다시 시도해 주세요"); return false; }
+  if(data.length){ const q=await st.remove(data.map(f=>m.id+"/"+f.name)); if(q.error){ toast("사업자등록증을 지우지 못했습니다. 다시 시도해 주세요"); return false; } } return true;
+}
+async function bizPop(m){ // 사업자등록증 열람 · 저장 · 승인
+  if(!m) return; const w=bossWait(m), on=OV.offices.find(o=>o.id===m.office_id)?.name||m.office||"";
+  const d=admPop(`${esc(on||"부동산 없음")}`,`<div style="margin-bottom:10px">${mState(m)} <b>${esc(m.name)}</b> <span class="sub">${esc(m.login_id)} · ${esc(m.phone||"-")} · 신청 ${esc(fmtDate(Date.parse(m.at)))}</span></div>
+    ${m.biz_note?`<div class="sub" style="color:#F97316">다시 제출 요청함: ${esc(m.biz_note)}</div>`:""}
+    <div id="bzV">${m.biz_path?'<div class="empty" style="padding:30px 0">불러오는 중…</div>':'<div class="empty" style="padding:30px 0">사업자등록증을 아직 제출하지 않았습니다.</div>'}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">${m.biz_path?`<button class="btn ghost" id="bzOpen" disabled>크게 보기</button><button class="btn ghost" id="bzSave" disabled>저장</button>`:""}
+    <button class="btn ghost" id="bzAgain">다시 제출 요청</button>${w?`<button class="btn ghost" id="bzNo">거절</button>`:""}</div>
+    ${w?`<button class="btn primary block" id="bzOk" style="margin-top:8px">대표자 승인</button>`:""}`);
+  d.querySelector(".auth-sheet").style.maxWidth="620px";
+  const q=x=>d.querySelector(x);
+  q("#bzAgain").onclick=async()=>{ const t=prompt("대표자에게 보일 안내","사업자등록증이 잘 안 보입니다. 다시 제출해 주세요."); if(t===null) return; if(await admCall("admin_biz_again",{ p_id:m.id, p_note:t },"다시 제출하도록 요청했습니다")!==null) closeAdm(); admLoad(); };
+  if(w){ q("#bzOk").onclick=async()=>{ if(!m.biz_path && !confirm("사업자등록증이 없습니다. 그래도 승인할까요?")) return; if(await admCall("admin_set_approved",{ p_id:m.id, p_ok:true },`${on} 대표자를 승인했습니다`)!==null) closeAdm(); admLoad(); };
+    q("#bzNo").onclick=async()=>{ if(!confirm(`${m.name}님의 가입을 거절할까요?`)) return; if(await admCall("admin_set_approved",{ p_id:m.id, p_ok:false },"거절했습니다")!==null) closeAdm(); admLoad(); }; }
+  if(!m.biz_path) return;
+  const { data, error }=await sb.storage.from("biz").download(m.biz_path); if(!d.isConnected) return;
+  if(error||!data){ q("#bzV").innerHTML='<div class="empty" style="padding:30px 0">파일을 불러오지 못했습니다.</div>'; return; }
+  const ext=m.biz_path.split(".").pop().toLowerCase(), type={ pdf:"application/pdf",png:"image/png",webp:"image/webp" }[ext]||"image/jpeg", blob=new Blob([data],{ type }), url=URL.createObjectURL(blob);
+  q("#bzV").innerHTML= ext==="pdf"? `<iframe class="bizview" src="${url}" title="사업자등록증"></iframe>` : `<img class="bizview" src="${url}" alt="사업자등록증">`;
+  q("#bzOpen").disabled=q("#bzSave").disabled=false; q("#bzOpen").onclick=()=>window.open(url,"_blank"); q("#bzSave").onclick=()=>saveBlob(blob,`${on}_${m.name}_사업자등록증.${ext}`.replace(/[\\/:*?"<>|]/g,"_"));
 }
 async function admKeys(){
   const [st,bs]=await Promise.all([ sb.rpc("admin_settings_status").then(r=>r.data||{}), sb.rpc("admin_bld_status").then(r=>r.data||{}) ]);
@@ -1383,14 +1448,17 @@ async function start(){
   const uid = session.user.id;
   const { data: p } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
   me = { uid, id: p?.login_id || session.user.email.split("@")[0], name: p?.name || session.user.email.split("@")[0], phone: p?.phone||"", office: p?.office||"", officeId: p?.office_id||null, isAdmin: !!p?.is_admin };
-  const ms=(await sb.rpc("my_state")).data || { approved: !!p?.approved }; me.pending=ms.pending||0; me.isBoss=!!ms.is_boss; if(ms.office!==undefined){ me.office=ms.office; me.officeId=ms.office_id||null; }
+  const ms=(await sb.rpc("my_state")).data || { approved: !!p?.approved }; me.pending=ms.pending||0; me.isBoss=!!ms.is_boss; me.needBiz=!!ms.is_boss && (!ms.has_biz || !!ms.biz_note); me.bizNote=ms.biz_note||""; if(ms.office!==undefined){ me.office=ms.office; me.officeId=ms.office_id||null; }
   if(!p || !ms.approved){
     $("#auth").classList.add("hidden"); $("#main").classList.add("hidden"); $("#pending").classList.remove("hidden");
     const [t,m] = ms.blocked? ["이용할 수 없는 계정","이 계정은 이용이 중지됐습니다. 사무소나 운영자에게 문의해 주세요."]
       : ms.office_status==="stopped"? ["사무소 이용 정지",`${me.office} 사무소의 이용이 정지됐습니다. 운영자에게 문의해 주세요.`]
-      : ms.office_status==="active"? ["승인 대기 중",`${me.name}님, 가입 신청이 접수됐습니다. ${me.office} 직원이 승인하면 바로 매물을 볼 수 있습니다.`]
-      : ["승인 대기 중",`${me.name}님, 가입 신청이 접수됐습니다. 운영자가 승인하면 바로 쓸 수 있습니다.`];
+      : ms.office_status==="active"? ["승인 대기 중",`${me.name}님, 가입 신청이 접수됐습니다. ${me.office} 대표자가 승인하면 바로 매물을 볼 수 있습니다.`]
+      : ["승인 대기 중",`${me.name}님, 가입 신청이 접수됐습니다. ${ms.role==="boss"?"운영자가 사업자등록증을 확인하고 승인하면 바로 쓸 수 있습니다.":"사무소 대표자가 먼저 승인을 받아야 합니다. 대표자에게 문의해 주세요."}`];
     $("#pendT").textContent=t; $("#pendMsg").textContent=m;
+    const need=ms.role==="boss" && !ms.blocked && !ms.member_ok && (!ms.has_biz || ms.biz_note);
+    $("#pendBiz").innerHTML= need? `<div style="font-weight:800;color:#EF4444;margin-bottom:8px">${esc(ms.biz_note||"사업자등록증이 아직 제출되지 않았습니다")}</div>${bizPickHtml("pBiz")}` : ms.role==="boss"&&!ms.blocked&&ms.has_biz? '<div class="sub">✅ 사업자등록증 제출 완료</div>' : "";
+    if(need) bizPickBind("pBiz", me.uid, ()=>location.reload());
     return;
   }
   $("#pending").classList.add("hidden");
@@ -2067,27 +2135,24 @@ const regHo=x=>{ const t=String(x.hoNm||"").replace(/\s/g,"").replace(/^제/,"")
 const regDong=x=>String(x.dongNm||"").trim().replace(/동$/,"").replace(/^[제\s]*0*/,"").toUpperCase();
 const unitKey=l=>{ const a=bldAddr(l), h=unitHo(l.name); return a&&h? a+"|"+dongOf(l.name)+"|"+h : ""; };
 const unitFresh=d=>!!d && !(d.none && Date.now()-(d.t||0)>30*86400000);
-const unitOf=l=>{ const d=unitMap.get(unitKey(l)); return d&&d.e? d : null; };
+const unitOf=l=>{ const d=unitMap.get(unitKey(l)); return d&&d.e? { e:d.e, s:d.c>d.e? d.c : 0 } : null; }; // 공급면적 = 전유부분 + 공용부분 전부
 const py=m=>(m/3.3058).toFixed(1);
 const areaTxt=m=>`${+(+m).toFixed(2)}㎡ (${py(m)}평)`;
 const pyOf=l=>l.pyeong||(unitOf(l)? +py(unitOf(l).e) : 0); // 평수 칸이 비었으면 전용 평수
 function areaShort(l){ const u=unitOf(l); return u? `전용 ${py(u.e)}평${u.s?` · 공급 ${py(u.s)}평`:""}` : `${l.pyeong||0}평`; }
 function areaKv(l){
-  const u=unitOf(l); if(u) return kv("전용면적", areaTxt(u.e))+kv("공급면적", u.s? areaTxt(u.s) : "대장에서 구분 안 됨");
+  const u=unitOf(l); if(u) return kv("전용면적", areaTxt(u.e))+kv("공급면적", u.s? areaTxt(u.s) : "대장에 공용면적 없음");
   return kv("전용 · 공급면적", !unitHo(l.name)? "호수를 적으면 나옵니다" : unitMap.get(unitKey(l))?.many? "몇 동인지 적으면 나옵니다" : unitMap.get(unitKey(l))?.none||bldMap.get(bldAddr(l))?.none? "대장에 호수별 면적 없음" : "미확인");
 }
-function unitCalc(rows, dong, ho){ // 한 호의 전유·공용 줄 → {e 전용, s 공급, c 전체}
+function unitCalc(rows, dong, ho){ // 한 호의 전유·공용 줄 → {e 전용, s·c 공급(전유+공용 전부)}
   let u=rows.filter(x=>regHo(x)===ho); if(!u.length) return null;
   const dongs=[...new Set(u.map(regDong))];
-  const one=d=>{ const g=u.filter(x=>regDong(x)===d), num=x=>+x.area||0; let e=0,s=0,c=0,mix=false;
-    for(const x of g){ const a=num(x), own=String(x.exposPubuseGbCd)==="1"||x.exposPubuseGbCdNm==="전유", w=String(x.etcPurps||"")+" "+String(x.mainPurpsCdNm||""); c+=a;
-      if(own){ e+=a; continue; }
-      const core=/계단|복도|엘리|엘레|ELEV|E\/V|EV|승강|홀|벽체|현관|통로|로비/i.test(w), out=/주차|기계|전기|발전|펌프|물탱크|저수/.test(w);
-      if(core&&out) mix=true; else if(core) s+=a; }
-    return e? { e:+e.toFixed(2), s:mix?0:+(e+s).toFixed(2), c:+c.toFixed(2) } : null; };
+  const one=d=>{ const g=u.filter(x=>regDong(x)===d), num=x=>+x.area||0; let e=0,c=0;
+    for(const x of g){ const a=num(x), own=String(x.exposPubuseGbCd)==="1"||x.exposPubuseGbCdNm==="전유"; c+=a; if(own) e+=a; }
+    return e? { e:+e.toFixed(2), s:+c.toFixed(2), c:+c.toFixed(2) } : null; };
   if(dong && dongs.includes(dong)) return one(dong);
   const all=dongs.map(one).filter(Boolean); if(!all.length) return null;
-  return all.every(x=>x.e===all[0].e&&x.s===all[0].s)? all[0] : { many:1 }; // 동마다 다르면 짐작하지 않는다
+  return all.every(x=>x.e===all[0].e&&x.c===all[0].c)? all[0] : { many:1 }; // 동마다 다르면 짐작하지 않는다
 }
 async function unitFetch(l){
   const ho=unitHo(l.name), dong=dongOf(l.name), ps=await getPnus(l); if(!ho||!ps.length) return null;
