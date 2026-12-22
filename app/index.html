@@ -273,8 +273,6 @@
   .cust .nm{flex:1;min-width:0} .cust .nm b{display:block;font-size:16px} .cust .nm a{font-size:13px;color:var(--primary);text-decoration:none}
   .cust .cd{font-size:13.5px;color:var(--text);background:#F5F9FF;border-radius:12px;padding:10px 12px;line-height:1.55} .cust .mm{font-size:13px;color:var(--sub);white-space:pre-wrap}
   .custgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:14px} @media(max-width:560px){ .custgrid{grid-template-columns:1fr} }
-  .docwrap{background:#E5E7EB;border-radius:12px;padding:12px;text-align:center} .docwrap canvas{width:100%;max-width:560px;height:auto;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.15)}
-  .docbtn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
   .pickbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:12px;background:#F5F9FF;font-size:13.5px;font-weight:700}
   .pickbar label{display:flex;align-items:center;gap:7px;cursor:pointer} .pickbar input,.pk{width:18px;height:18px;accent-color:var(--primary);flex:none}
   .pickbar .mini:disabled{opacity:.45} .pk:disabled{opacity:.3}
@@ -622,7 +620,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "26";
+const APP_VER = "27";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1642,7 +1640,7 @@ function openDetail(id){
       ${kv("엘리베이터", elevLabel(l))}
       ${kv("출처", l.source||"-")}
     </div>
-    <div class="sect"><h4 style="display:flex;align-items:center;gap:8px"><span style="flex:1">공시가격 · 공시지가</span><button class="mini p" id="dDoc">🖨 인쇄 · 이미지 · 팩스</button></h4><div class="gs" id="gsBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
+    <div class="sect"><h4>공시가격 · 공시지가</h4><div class="gs" id="gsBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
     <div class="sect"><h4>토지 정보</h4><div class="gs" id="ldBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
     <div class="sect"><h4>건축물 정보</h4><div class="gs" id="bdBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
     <div class="sect"><h4>진행 상태</h4><div style="display:flex;justify-content:flex-start">${statusPanel(l).replace('width:112px','')}</div></div>
@@ -1664,7 +1662,7 @@ function openDetail(id){
   const fab=document.createElement("button"); fab.className="calcfab"; fab.textContent="🧮 대출 계산기"; fab.onclick=()=>openLoanCalc(sh, l); sh.appendChild(fab);
   if(!ed) fab.style.bottom="22px";
   if($("#phSave")) $("#phSave").onclick=()=>savePhotos([r]);
-  loadGongsi(l, $("#gsBox")); loadBuilding(l, $("#bdBox")); loadLand(l, $("#ldBox")); $("#dDoc").onclick=()=>openDoc(r);
+  loadGongsi(l, $("#gsBox")); loadBuilding(l, $("#bdBox")); loadLand(l, $("#ldBox"));
   $("#modal").querySelectorAll(".photos img").forEach(im=>im.onclick=()=>{ const lb=document.createElement("div"); lb.className="lightbox"; lb.innerHTML=`<img src="${im.src}">`; lb.onclick=()=>lb.remove(); document.body.appendChild(lb); });
   if(ed){
     $("#dEdit").onclick=()=>openForm(r);
@@ -1891,69 +1889,6 @@ async function loadLand(l, box){
   const put=h=>{ if(box.isConnected) box.innerHTML=h; };
   try{ const r=await landInfo(l); put(r.length? r.map(([a,b])=>kv(a,b)).join("") : '<div class="kv"><span class="k">토지 자료 없음</span><span class="v"></span></div>'); }
   catch(e){ put(`<div class="kv"><span class="k">조회 못 함</span><span class="v" style="font-size:12.5px">${esc(e.message||"")}</span></div>`); }
-}
-
-/* ================= 공시·토지·건축물 정보 한 장으로: 인쇄 · 이미지 · 팩스용 ================= */
-async function docSections(l){
-  // 상세 화면과 같은 조회를 그대로 써서 줄로 바꾼다
-  const run=async fn=>{ const b=document.createElement("div"); b.style.display="none"; document.body.appendChild(b); try{ await fn(l,b); return [...b.querySelectorAll(".kv")].map(x=>[x.querySelector(".k")?.textContent.trim()||"", x.querySelector(".v")?.textContent.trim().replace(/\s+/g," ")||""]).filter(x=>x[0]||x[1]); } finally{ b.remove(); } };
-  const [g,t,b]=await Promise.all([run(loadGongsi), run(loadLand), run(loadBuilding)]);
-  // 공시지가 최근 연도별
-  const pn=await getPnus(l), y=new Date().getFullYear(), hist=[];
-  if(gongsiCfg?.key) await Promise.all([y,y-1,y-2,y-3].map(async yr=>{ for(const p of pn){ const j=await vworld("getIndvdLandPriceAttr",{ pnu:p.pnu, stdrYear:String(yr) }); const f=j? sameDong(fieldsOf(j).filter(x=>x.pblntfPclnd), p.dong):[]; if(f.length){ hist.push([yr, +f[0].pblntfPclnd]); return; } } }));
-  hist.sort((a,b)=>b[0]-a[0]);
-  return [["공시가격 · 공시지가", g], ["개별공시지가 연도별 (원/㎡)", hist.map(([a,v])=>[`${a}년`, `${v.toLocaleString()}원  (평당 ${Math.round(v*3.3058/10000).toLocaleString()}만원)`])], ["토지 정보", t], ["건축물 정보", b]].filter(x=>x[1].length);
-}
-function drawDocCanvas(l, secs, fax){
-  const W=1240, H=1754, M=84, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
-  const F=(w,s)=>{ g.font=`${w} ${s}px Pretendard, "Malgun Gothic", sans-serif`; };
-  const rows=secs.reduce((s,x)=>s+x[1].length,0), avail=H-470-secs.length*66, rh=Math.max(30, Math.min(fax?50:46, Math.floor(avail/Math.max(rows,1)))), fs=Math.min(fax?27:24, rh-12);
-  g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.textBaseline="middle";
-  const ink="#000", sub=fax?"#000":"#555", line=fax?"#000":"#BBB";
-  g.fillStyle=ink; F(900,46); g.textAlign="center"; g.fillText("부동산 공시 · 토지 정보", W/2, 110); g.textAlign="left";
-  g.fillRect(M,160,W-2*M,4);
-  let y=205; const d=new Date();
-  const top=[["소재지", l.address||"-"], ["도로명", l.road||""], ["건물·호수", l.name||""]].filter(x=>x[1]);
-  top.forEach(([a,b])=>{ g.fillStyle=sub; F(700,25); g.fillText(a,M+10,y); g.fillStyle=ink; F(800,28); fit(b, M+190, y, W-2*M-200, 28, 800); y+=46; });
-  y+=14;
-  function fit(t,x,yy,mw,size,w){ let s=size; F(w,s); while(g.measureText(t).width>mw && s>15){ s--; F(w,s); } g.fillText(t,x,yy); }
-  secs.forEach(([h,rs])=>{
-    g.fillStyle=fax?"#000":"#0A2463"; F(900,28); g.fillText("■ "+h, M, y+18); y+=42;
-    g.strokeStyle=line; g.lineWidth=fax?2:1.5; const y0=y;
-    rs.forEach(([a,b])=>{ if(!fax){ g.fillStyle="#F3F5F9"; g.fillRect(M,y,330,rh); }
-      g.fillStyle=ink; fit(a, M+16, y+rh/2+1, 300, fs, 700); fit(b||"-", M+350, y+rh/2+1, W-2*M-366, fs, 600);
-      g.beginPath(); g.moveTo(M,y); g.lineTo(W-M,y); g.stroke(); y+=rh; });
-    g.strokeRect(M,y0,W-2*M,y-y0); g.beginPath(); g.moveTo(M+330,y0); g.lineTo(M+330,y); g.stroke(); y+=24;
-  });
-  const by=H-138; g.fillStyle=ink; g.fillRect(M,by-16,W-2*M,2);
-  F(800,24); g.fillText([me.office,me.name,me.phone].filter(Boolean).join("  ·  "), M, by+14);
-  F(500,20); g.fillStyle=sub; g.textAlign="right"; g.fillText(`조회일 ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`, W-M, by+14); g.textAlign="left";
-  g.fillText("자료: 국토교통부 브이월드 공개자료. 참고용 조회 자료이며, 토지대장·건축물대장 등 공적 장부가 아닙니다.", M, by+50);
-  if(fax){ const im=g.getImageData(0,0,W,H), p=im.data; for(let i=0;i<p.length;i+=4){ const v=p[i]*.3+p[i+1]*.59+p[i+2]*.11<150?0:255; p[i]=p[i+1]=p[i+2]=v; } g.putImageData(im,0,0); } // 팩스에서 번지지 않게 흑백만
-  return c;
-}
-async function openDoc(r){
-  const l=r.l, back=()=>openDetail(l.id);
-  modal(`<div class="sh-head"><button class="x" id="ox">‹</button><h2>공시 · 토지 정보 출력</h2><span style="width:60px"></span></div>
-    <div class="sh-body"><div id="docArea" class="empty" style="padding:60px 0">자료를 모으는 중…</div>
-    <div class="note" style="margin-top:12px">참고용 자료입니다. 제출용 토지대장은 정부24에서 발급받으세요. <a href="https://www.gov.kr" target="_blank" rel="noopener" style="color:var(--primary);font-weight:800">정부24 열기</a></div></div>
-    <div class="sh-foot"><div class="docbtn"><button class="btn primary" id="oPrint" disabled>🖨 인쇄</button><button class="btn ghost" id="oImg" disabled>🖼 이미지 저장</button><button class="btn ghost" id="oFax" disabled>📠 팩스용 저장</button></div></div>`);
-  $("#ox").onclick=back;
-  let secs; try{ secs=await docSections(l); }catch(e){ if($("#docArea")) $("#docArea").textContent="자료를 가져오지 못했습니다: "+(e.message||""); return; }
-  const area=$("#docArea"); if(!area) return;
-  try{ await document.fonts?.ready; }catch(e){}
-  const c=drawDocCanvas(l, secs, false);
-  area.className="docwrap"; area.style.padding=""; area.innerHTML=""; area.appendChild(c);
-  const base=(`${l.area||""} ${l.name||"매물"}`).replace(/[\\/:*?"<>|]/g," ").trim()+"_공시토지정보";
-  const png=cv=>new Promise(ok=>cv.toBlob(ok,"image/png"));
-  $("#oImg").onclick=async()=>{ saveBlob(await png(c), base+".png"); toast("이미지를 저장했습니다"); };
-  $("#oFax").onclick=async()=>{ saveBlob(await png(drawDocCanvas(l, secs, true)), base+"_팩스용.png"); toast("팩스용 흑백 이미지를 저장했습니다"); };
-  $("#oPrint").onclick=()=>{
-    const f=document.createElement("iframe"); f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(f);
-    const w=f.contentWindow; w.document.write(`<!DOCTYPE html><title>${esc(base)}</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0}img{display:block;width:210mm;height:296mm}</style><img src="${c.toDataURL("image/png")}">`); w.document.close();
-    const im=w.document.querySelector("img"); const go=()=>{ w.focus(); w.print(); setTimeout(()=>f.remove(), 60000); }; im.complete? setTimeout(go,100) : im.onload=go;
-  };
-  ["#oPrint","#oImg","#oFax"].forEach(x=>$(x).disabled=false);
 }
 
 /* ================= 등록 · 수정 ================= */
