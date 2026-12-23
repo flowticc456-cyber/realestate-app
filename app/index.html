@@ -640,7 +640,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "36";
+const APP_VER = "37";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1594,6 +1594,9 @@ function bindRate(l){ const b=$("#rateBox"); if(!b) return; b.innerHTML=rateBoxH
     if(error) return toast("별점을 저장하지 못했습니다. 다시 시도해 주세요");
     rateMap[l.id]=data; toast(n?`별점 ${n}개를 줬습니다`:"별점을 취소했습니다"); if(openId===l.id) bindRate(l); refresh(); });
 }
+/* 거실/주방 구조와 향 */
+const LK=["거실·주방 분리","거실 겸 주방","거실 없음"], DIRS=["남향","남동향","남서향","동향","서향","북동향","북서향","북향"];
+const dirText=l=>[l.dirL?"거실 "+l.dirL:"", l.dirK?"주방 "+l.dirK:""].filter(Boolean).join(" / ");
 function itemHtml(r){
   const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
   return `<div class="item" data-id="${esc(l.id)}">
@@ -1603,7 +1606,7 @@ function itemHtml(r){
         <div class="t">${esc(title(l))}</div>
         <div class="a">${esc(addrLine(l))}</div>
         <div class="p">${esc(dealLabel(l))}</div>
-        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${areaShort(l)} · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${parkShort(l)}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
+        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${areaShort(l)} · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${parkShort(l)}${l.dirL?` · ${esc(l.dirL)}`:""}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
         ${rateH(l)}
       </div>${statusPanel(l)}</div>`;
 }
@@ -1862,6 +1865,8 @@ function openDetail(id){
       <div id="areaKv">${areaKv(l)}</div>
       ${l.pyeong?kv("평수 (등록값)", `${l.pyeong}평`):""}
       ${kv("방 / 화장실", `${l.half?"1.5룸":(l.rooms||0)+"개"} / ${l.bath||1}개`)}
+      ${kv("거실 / 주방", l.lk||"-")}
+      ${kv("향", dirText(l)||"-")}
       ${kv("관리비", l.mgmt? `월 ${l.mgmt}만원` : "-")}
       ${kv("건물 유형", l.btype||"-")}
       <div id="bldKv">${kv("엘리베이터", elevDetail(l))}${kv("주차", parkDetail(l))}</div>
@@ -2310,6 +2315,8 @@ function openForm(r){
         <div><label class="f">방 개수</label><input class="inp" id="fRooms" inputmode="numeric" value="${l.rooms||""}"><label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13.5px;font-weight:700"><input type="checkbox" id="fHalf" ${l.half?"checked":""}> 1.5룸</label></div>
         <div><label class="f">화장실</label><input class="inp" id="fBath" inputmode="numeric" value="${l.bath||""}"></div>
       </div>
+      ${[["lk","거실 / 주방",LK],["dirL","거실 향",DIRS],["dirK","주방 향",DIRS]].map(([k,t,vs])=>`<label class="f">${t}</label><div class="chips">${vs.map(v=>`<button class="chipb ${l[k]===v?"on":""}" data-pk="${k}" data-v="${v}">${v}</button>`).join("")}</div>`).join("")}
+      <div class="sub">모르면 비워 두세요. 고른 것을 다시 누르면 지워집니다.</div>
       <label class="f">거래 (여러 개 선택 가능)</label>
       <div class="chips">${Object.entries(DEALS).map(([k,v])=>`<button class="chipb ${(l.deals||[]).includes(k)?'on':''}" data-dl="${k}">${v}</button>`).join("")}</div>
       <div class="row2">
@@ -2354,6 +2361,8 @@ function openForm(r){
     M.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{ keep(); l.source=b.dataset.src; draw(); });
     M.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{ keep(); const k=b.dataset.dl; l.deals=(l.deals||[]).includes(k)? l.deals.filter(x=>x!==k) : [...(l.deals||[]),k]; draw(); });
     M.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{ keep(); l.btype=b.dataset.bt; const ev=BTYPES.find(x=>x[0]===l.btype)[1]; l.elev= ev===true?1: ev===false?0 : l.elev; draw(); });
+    M.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{ const k=b.dataset.pk; if(l[k]===b.dataset.v) delete l[k]; else l[k]=b.dataset.v; // 이 줄만 다시 칠한다
+      M.querySelectorAll(`[data-pk=${k}]`).forEach(x=>x.classList.toggle("on", x.dataset.v===l[k])); });
     M.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{ keep(); l.elev=+b.dataset.ev; draw(); });
     const drawPh=()=>{ // 사진 칸만 다시 그린다 (입력하던 칸은 건드리지 않음)
       const box=$("#modal").querySelector(".ph-list"); if(!box) return;
