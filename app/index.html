@@ -658,7 +658,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "39";
+const APP_VER = "40";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1307,7 +1307,7 @@ function bindTeam(){
 const won0=n=>(+n||0).toLocaleString();
 const OST={ pending:["승인 대기","#F97316"], active:["이용 중","#10B981"], stopped:["이용 정지","#EF4444"] };
 let OV=null, admTab="offices", admOffice=null, admQ="", admMade=0;
-const MERR={ "has listings":"등록한 매물이 있는 계정은 삭제할 수 없습니다","no office":"부동산을 먼저 정해 주세요","exists":"같은 이름의 부동산이 이미 있습니다","not empty":"회원이나 매물이 남아 있어 삭제할 수 없습니다","bad text":"제목은 60자, 내용은 500자까지 쓸 수 있습니다","no one":"받을 사람이 없습니다","boss approves":"담당자는 그 부동산의 대표자가 승인합니다","short":"비밀번호는 6자 이상입니다","empty":"이름을 입력해 주세요","signup":"admin 아이디가 없습니다. 먼저 admin 아이디로 회원가입해 주세요" };
+const MERR={ "has listings":"등록한 매물이 있는 계정은 삭제할 수 없습니다","no office":"부동산을 먼저 정해 주세요","exists":"같은 이름의 부동산이 이미 있습니다","not empty":"회원이나 매물이 남아 있어 삭제할 수 없습니다","bad sa":"서버용 비밀 키 파일이 아닙니다","bad app":"매물링 앱의 google-services.json 파일이 아닙니다","other project":"두 파일이 서로 다른 Firebase 프로젝트의 것입니다","bad text":"제목은 60자, 내용은 500자까지 쓸 수 있습니다","no one":"받을 사람이 없습니다","boss approves":"담당자는 그 부동산의 대표자가 승인합니다","short":"비밀번호는 6자 이상입니다","empty":"이름을 입력해 주세요","signup":"admin 아이디가 없습니다. 먼저 admin 아이디로 회원가입해 주세요" };
 async function admCall(fn,args,msg){ const { data, error }=await sb.rpc(fn,args); if(error){ toast(MERR[error.message]||"처리하지 못했습니다: "+error.message); return null; } if(msg) toast(msg); return data??true; }
 const tagH=(t,c)=>`<span class="badge" style="background:${c}1a;color:${c}">${t}</span>`;
 const agoDay=t=>{ if(!t) return "기록 없음"; const d=Math.floor((Date.now()-Date.parse(t))/864e5); return d<1?"오늘":d<2?"어제":`${d}일 전`; };
@@ -1451,7 +1451,15 @@ async function bizPop(m){ // 사업자등록증 열람 · 저장 · 승인
 async function admKeys(){
   const [st,bs]=await Promise.all([ sb.rpc("admin_settings_status").then(r=>r.data||{}), sb.rpc("admin_bld_status").then(r=>r.data||{}) ]);
   const K=$("#admKeys"); if(!K) return;
-  K.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>엘리베이터 · 주차 API 키 (공공데이터포털)</h3>
+  const fs=(await sb.rpc("admin_push_state")).data||{}; if(!K.isConnected) return;
+  const yes=b=>b?'<b style="color:#10B981">저장됨</b>':'<b style="color:#EF4444">없음</b>';
+  K.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>즉시 푸시 알림 (Firebase)</h3>
+      <div class="sub">앱 설정 파일: ${yes(fs.app)} · 서버용 비밀 키: ${yes(fs.sa)}${fs.app&&fs.sa?` · 연결된 폰 ${fs.tokens}대`:""}</div>
+      ${fs.last_at?`<div class="sub">마지막 발송 ${esc(agoMin(fs.last_at))} · ${fs.last_ok}대 성공${fs.last_err?` · <span style="color:#EF4444">오류: ${esc(fs.last_err)}</span>`:""}</div>`:""}
+      <label class="bizpick" style="margin-top:12px"><input type="file" id="fcmF" accept=".json,application/json" multiple hidden><span>📎 Firebase에서 받은 .json 파일 두 개 고르기</span></label>
+      <div class="sub" style="margin-top:10px">비밀 키는 서버에만 저장되고 화면이나 앱에는 다시 나오지 않습니다. 저장한 뒤 내려받은 비밀 키 파일은 컴퓨터에서 지워 주세요.</div>
+    </div>
+    <div class="card" style="margin-bottom:14px"><h3>엘리베이터 · 주차 API 키 (공공데이터포털)</h3>
       <div class="sub">지금 상태: ${bs.hasKey? `<b style="color:#10B981">저장됨</b> (끝자리 ${esc(bs.tail)})` : '<b style="color:#EF4444">없음</b>'}${bs.hasKey?` · 조회한 주소 ${bldMap.size.toLocaleString()}곳`:""}</div>
       ${bldStop?`<div class="sub" style="color:#EF4444;margin-top:6px">${esc(bldStop)}</div>`:""}
       <label class="f">인증키</label><input class="inp" id="bKey" type="password" autocomplete="off" placeholder="${bs.hasKey?"바꿀 때만 입력":"공공데이터포털에서 받은 인증키"}">
@@ -1465,6 +1473,9 @@ async function admKeys(){
       <button class="btn primary block" id="gSave" style="margin-top:14px">저장</button>
       <div class="sub" style="margin-top:10px">키는 승인된 직원의 앱·웹에서만 쓰이고, 승인 전 계정이나 외부에는 나가지 않습니다.</div>
     </div>`;
+  $("#fcmF").onchange=async e=>{
+    let app=null, sa=null; for(const f of e.target.files){ let j=null; try{ j=JSON.parse(await f.text()); }catch(x){} if(j?.type==="service_account") sa=j; else if(j?.project_info) app=j; else { e.target.value=""; return toast(`${f.name}은(는) 맞는 파일이 아닙니다`); } }
+    e.target.value=""; if(!app&&!sa) return; if(await admCall("admin_push_keys",{ p_app:app, p_sa:sa },"저장했습니다")!==null) admKeys(); };
   $("#bSave").onclick=async()=>{
     let k=$("#bKey").value.trim(); if(!k) return toast("인증키를 넣어 주세요"); if(/%[0-9A-F]{2}/i.test(k)) try{ k=decodeURIComponent(k); }catch(e){}
     const { error } = await sb.rpc("admin_set_bld_key",{ p_value:k }); if(error) return toast("저장 실패: "+error.message);
