@@ -273,6 +273,9 @@
   .two{display:grid;grid-template-columns:1fr;gap:14px}
   @media(min-width:900px){.two{grid-template-columns:380px 1fr}}
   .card h3{margin:0 0 4px;font-size:17px;font-weight:800}
+  .bell{position:relative;border:0;background:rgba(255,255,255,.16);border-radius:50%;width:40px;height:40px;font-size:18px;flex:none;padding:0} .bell .bn{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#EF4444;color:#fff;font-size:11.5px;font-weight:800;line-height:19px}
+  .nt{padding:13px 2px;border-bottom:1px solid var(--line)} .nt b{display:block;font-size:15px} .nt p{margin:4px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere} .nt small{color:var(--sub)} .nt.new b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#EF4444;margin-right:7px;vertical-align:2px}
+  .ppl{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px} .ppl label{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px} .ppl label:last-child{border:0} .ppl small{color:var(--sub);display:block}
   .mebtn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:24px;padding:6px 12px 6px 6px;font-size:14px}
   .av{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--primary);font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
   .menu{position:fixed;top:62px;right:max(18px,calc((100vw - 1200px)/2 + 18px));z-index:60;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.18);width:240px;overflow:hidden}
@@ -599,6 +602,7 @@
       <a href="#/" class="home" id="homeLink" title="메인으로"><span class="logo"><img src="logo.png" width="30" height="30" alt=""></span><span class="brand">매물링</span></a>
       <nav class="nav"><a href="#/" id="navHome">홈</a><a href="#/list" id="navList">매물</a><a href="#/list" id="navMap">지도로 보기</a><a href="#/customers" id="navCust">손님</a><a href="#/admin" id="navAdmin" class="hidden">부동산 관리</a></nav>
       <div class="who"><span class="live" id="liveDot"></span><span id="meOffice"></span></div>
+      <button class="bell" id="bellBtn" title="알림" aria-label="알림">🔔<span class="bn hidden" id="bellN"></span></button>
       <button class="mebtn" id="meBtn"><span class="av" id="meAv"></span><b id="meName"></b><span style="opacity:.8">▾</span></button>
     </div>
   </header>
@@ -654,7 +658,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "38";
+const APP_VER = "39";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -791,7 +795,7 @@ const DOCS = {
 <h4>제4조 (요금)</h4>현재는 무료 체험 기간입니다. 유료 전환 시 요금과 결제 방법을 미리 알리고, 회원의 동의를 받은 경우에만 결제합니다.
 <h4>제5조 (서비스 중단)</h4>점검·장애 등으로 서비스가 잠시 중단될 수 있으며, 가능한 한 미리 알립니다.
 <h4>제6조 (탈퇴)</h4>회원은 언제든 탈퇴를 요청할 수 있고, 요청 시 개인정보는 관련 법령이 정한 기간이 지나면 지체 없이 삭제합니다.`],
-  privacy:["개인정보처리방침",`<h4>1. 수집 항목</h4>아이디, 비밀번호(암호화 저장), 이름, 연락처, 사무소 이름. 대표자는 사업자등록증. 회원이 등록한 매물 정보와 사진.
+  privacy:["개인정보처리방침",`<h4>1. 수집 항목</h4>아이디, 비밀번호(암호화 저장), 이름, 연락처, 사무소 이름, 알림을 보내기 위한 기기 등록값. 대표자는 사업자등록증. 회원이 등록한 매물 정보와 사진.
 <h4>2. 이용 목적</h4>회원 확인, 가입 승인(사업자등록증은 사무소 확인용), 사무소 내 매물 공유와 담당자 표시.
 <h4>3. 보관 기간</h4>탈퇴 시까지. 법령이 보관을 요구하는 경우 그 기간 동안.
 <h4>4. 제3자 제공</h4>회원의 동의 없이 외부에 제공하지 않습니다. 서비스 운영자는 고객 지원과 사무소 관리를 위해 사무소의 회원·매물 정보를 볼 수 있습니다. 사업자등록증은 제출한 본인과 운영자만 볼 수 있습니다.
@@ -874,7 +878,6 @@ const idleOver = () => { const t=idleGet(); return t>0 && Date.now()-t>=IDLE_MS;
 let idleBusy = false;
 async function idleOut(){
   if(idleBusy) return; idleBusy=true;
-  try{ sessionStorage.setItem("idleOut","1"); }catch(e){}
   await sb.auth.signOut({ scope:"local" }); // 이 브라우저만 로그아웃 (앱 로그인은 그대로)
   try{ localStorage.removeItem("lastActive"); }catch(e){}
   location.reload();
@@ -887,7 +890,7 @@ function idleTouch(){
 ["pointerdown","keydown","wheel","touchstart"].forEach(ev=>addEventListener(ev, idleTouch, { passive:true, capture:true }));
 setInterval(()=>{ if(me && idleOver()) idleOut(); }, 30000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && me && idleOver()) idleOut(); });
-async function logout(){ await sb.auth.signOut(); location.reload(); }
+async function logout(){ await pushOff(); await sb.auth.signOut(); location.reload(); }
 $("#pendRe").onclick=()=>location.reload();
 $("#pendOut").onclick=logout;
 
@@ -1304,7 +1307,7 @@ function bindTeam(){
 const won0=n=>(+n||0).toLocaleString();
 const OST={ pending:["승인 대기","#F97316"], active:["이용 중","#10B981"], stopped:["이용 정지","#EF4444"] };
 let OV=null, admTab="offices", admOffice=null, admQ="", admMade=0;
-const MERR={ "has listings":"등록한 매물이 있는 계정은 삭제할 수 없습니다","no office":"부동산을 먼저 정해 주세요","exists":"같은 이름의 부동산이 이미 있습니다","not empty":"회원이나 매물이 남아 있어 삭제할 수 없습니다","boss approves":"담당자는 그 부동산의 대표자가 승인합니다","short":"비밀번호는 6자 이상입니다","empty":"이름을 입력해 주세요","signup":"admin 아이디가 없습니다. 먼저 admin 아이디로 회원가입해 주세요" };
+const MERR={ "has listings":"등록한 매물이 있는 계정은 삭제할 수 없습니다","no office":"부동산을 먼저 정해 주세요","exists":"같은 이름의 부동산이 이미 있습니다","not empty":"회원이나 매물이 남아 있어 삭제할 수 없습니다","bad text":"제목은 60자, 내용은 500자까지 쓸 수 있습니다","no one":"받을 사람이 없습니다","boss approves":"담당자는 그 부동산의 대표자가 승인합니다","short":"비밀번호는 6자 이상입니다","empty":"이름을 입력해 주세요","signup":"admin 아이디가 없습니다. 먼저 admin 아이디로 회원가입해 주세요" };
 async function admCall(fn,args,msg){ const { data, error }=await sb.rpc(fn,args); if(error){ toast(MERR[error.message]||"처리하지 못했습니다: "+error.message); return null; } if(msg) toast(msg); return data??true; }
 const tagH=(t,c)=>`<span class="badge" style="background:${c}1a;color:${c}">${t}</span>`;
 const agoDay=t=>{ if(!t) return "기록 없음"; const d=Math.floor((Date.now()-Date.parse(t))/864e5); return d<1?"오늘":d<2?"어제":`${d}일 전`; };
@@ -1357,15 +1360,17 @@ function admDraw(){
     const body=admTab==="offices"? `<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><input class="inp" id="admQ" style="flex:1;min-width:170px" placeholder="부동산·회원 이름으로 찾기" value="${esc(admQ)}"><button class="btn primary" id="oNew">＋ 부동산 추가</button></div>
         ${os.map(x=>{ const [sn,sc]=OST[x.status], w=x.members.filter(bossWait).length; return `<div class="or" data-o="${x.id}"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b> ${tagH(sn,sc)} ${late(x)?tagH("기간 지남","#EF4444"):""} ${w&&x.status==="active"?tagH(`승인 대기 ${w}`,"#F97316"):""} ${OV.viewing===x.id&&OV.me_master?tagH("보는 중","#0059DB"):""}<small>회원 ${x.members.filter(m=>m.approved).length}명 · 매물 ${won0(x.listings)}건 · ${x.fee?`월 ${won0(x.fee)}원`:"요금 미정"}${x.paid_until?` · ${x.paid_until}까지`:""}</small></div>${x.members.some(bossWait)?`<button class="mini p" data-bz="${x.members.find(bossWait).id}">확인·승인</button>`:""}<i>›</i></div>`; }).join("")||'<div class="empty" style="padding:26px 0">찾는 부동산이 없습니다.</div>'}</div>`
       : admTab==="members"? `<div class="card"><div style="display:flex;gap:10px;margin-bottom:8px"><input class="inp" id="admQ" placeholder="이름·아이디·연락처·부동산으로 찾기" value="${esc(admQ)}"></div>${mTable(all.filter(m=>hit(m.name+m.login_id+(m.phone||"")+(OV.offices.find(x=>x.id===m.office_id)?.name||""))),true)}</div>`
+      : admTab==="push"? `<div id="admPush"><div class="card">불러오는 중…</div></div>`
       : `<div id="admKeys"><div class="card">불러오는 중…</div></div>`;
     P.innerHTML=`<div class="page-title">부동산 관리</div>${master}
     <div class="card" style="margin-bottom:14px"><div class="stat st4"><div><b>${act.length}</b><span>이용 중 부동산</span></div><div><b>${all.length}</b><span>전체 회원</span></div><div><b style="${wait?"color:#F97316":""}">${wait}</b><span>대표자 승인 대기</span></div><div><b>${won0(act.reduce((n,x)=>n+x.fee,0))}</b><span>월 요금 합계(원)</span></div></div></div>
-    <div class="tabs" style="margin-bottom:14px">${[["offices","부동산"],["members","전체 회원"],["keys","API 키"]].map(([k,t])=>`<button class="seg ${admTab===k?"on":""}" data-at="${k}">${t}</button>`).join("")}</div>${body}`;
+    <div class="tabs" style="margin-bottom:14px">${[["offices","부동산"],["members","전체 회원"],["push","푸시 알림"],["keys","API 키"]].map(([k,t])=>`<button class="seg ${admTab===k?"on":""}" data-at="${k}">${t}</button>`).join("")}</div>${body}`;
     if($("#mkMaster")) $("#mkMaster").onclick=mkMaster;
     P.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{ admTab=b.dataset.at; admQ=""; admDraw(); });
     P.querySelectorAll("[data-o]").forEach(x=>x.onclick=()=>{ admOffice=x.dataset.o; admQ=""; admDraw(); scrollTo(0,0); });
     if($("#oNew")) $("#oNew").onclick=()=>{ const n=prompt("추가할 부동산 이름"); if(n&&n.trim()) admCall("admin_office_create",{ p_name:n.trim() },"추가했습니다. 대표자가 같은 이름으로 가입하면 승인해 주세요").then(admLoad); };
     if(admTab==="keys") admKeys();
+    if(admTab==="push") admPush();
   }
   P.querySelectorAll("[data-bz]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); bizPop([...OV.offices.flatMap(x=>x.members),...OV.none].find(m=>m.id===b.dataset.bz)); });
   P.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>memberPop([...OV.offices.flatMap(x=>x.members),...OV.none].find(m=>m.id===b.dataset.ed)));
@@ -1383,16 +1388,40 @@ function memberPop(m){
     <label class="f">부동산</label><select class="inp" id="uO"><option value="">없음</option>${OV.offices.map(o=>`<option value="${o.id}" ${o.id===m.office_id?"selected":""}>${esc(o.name)}</option>`).join("")}</select>
     <label class="agree"><input type="checkbox" id="uB" ${m.is_boss?"checked":""}> <span>대표자 (담당자 승인·이용 중지 가능)</span></label>
     <button class="btn primary block" id="uSave" style="margin-top:12px">저장</button>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${self||m.is_admin?"":m.approved?`<button class="btn ghost" id="uOff">이용 중지</button>`:m.blocked||m.role==="boss"||!of?.members.some(x=>x.is_boss&&x.approved)?`<button class="btn ghost" id="uOn">${m.blocked?"다시 허용":"승인"}</button>`:""}${m.is_admin&&!self?"":`<button class="btn ghost" id="uPw">비밀번호 바꾸기</button>`}${!m.approved&&!m.blocked?`<button class="btn ghost" id="uNo">거절</button>`:""}${m.blocked?`<button class="btn danger" id="uDel">계정 삭제</button>`:""}</div>`);
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${self||m.is_admin?"":m.approved?`<button class="btn ghost" id="uOff">이용 중지</button>`:m.blocked||m.role==="boss"||!of?.members.some(x=>x.is_boss&&x.approved)?`<button class="btn ghost" id="uOn">${m.blocked?"다시 허용":"승인"}</button>`:""}${m.is_admin&&!self?"":`<button class="btn ghost" id="uPw">비밀번호 바꾸기</button>`}${!m.approved&&!m.blocked?`<button class="btn ghost" id="uNo">거절</button>`:""}${m.blocked?`<button class="btn danger" id="uDel">계정 삭제</button>`:""}<button class="btn ghost" id="uPush">🔔 알림 보내기</button></div>`);
   const done=x=>{ if(x!==null){ closeAdm(); loadStaff(); } admLoad(); }, on=(id,f)=>{ const b=d.querySelector(id); if(b) b.onclick=f; };
   on("#uSave",async()=>{ const o=d.querySelector("#uO").value, n=d.querySelector("#uN").value.trim(); if(!n) return toast("이름을 입력해 주세요"); if(!o && m.office_id) return toast("부동산을 골라 주세요");
     if(o && o!==m.office_id){ if(m.listings && !confirm(`${m.name}님이 올린 매물 ${won0(m.listings)}건은 ${of?.name||"원래 부동산"}에 그대로 남습니다. 옮길까요?`)) return; if(await admCall("admin_user_move",{ p_id:m.id, p_office:o })===null) return admLoad(); }
     done(await admCall("admin_user_set",{ p_id:m.id, p_name:n, p_phone:d.querySelector("#uP").value.trim(), p_boss:d.querySelector("#uB").checked },"저장했습니다")); });
   on("#uOff",async()=>{ if(confirm(`${m.name}님이 매물을 볼 수 없게 됩니다. 계속할까요?`)) done(await admCall("admin_set_approved",{ p_id:m.id, p_ok:false },"이용을 중지했습니다")); });
+  on("#uPush",()=>{ closeAdm(); PU.sel=new Set([m.id]); PU.q=""; admOffice=null; admTab="push"; admDraw(); scrollTo(0,0); });
   on("#uNo",async()=>{ if(confirm(`${m.name}님의 신청을 거절할까요?`)) done(await admCall("admin_set_approved",{ p_id:m.id, p_ok:false },"거절했습니다")); });
   on("#uOn",async()=>done(await admCall("admin_set_approved",{ p_id:m.id, p_ok:true },"이용할 수 있게 했습니다")));
   on("#uDel",async()=>{ if(confirm(`${m.name} (${m.login_id}) 계정을 완전히 삭제할까요?${m.biz_path?"\n제출한 사업자등록증도 함께 삭제됩니다.":""}\n되돌릴 수 없습니다.`)) done(await bizWipe(m)===false? null : await admCall("admin_delete_user",{ p_id:m.id },"계정을 삭제했습니다")); });
   on("#uPw",()=>{ const p2=admPop(`${esc(m.name)}님 비밀번호 바꾸기`,`<div class="sub">바꾸면 ${self?"다음 로그인부터":"지금 로그인된 기기에서 로그아웃되고"} 새 비밀번호로 로그인해야 합니다.</div>${pwFields()}<button class="btn primary block" id="pwGo" style="margin-top:16px">바꾸기</button>`); p2.querySelector("#pwGo").onclick=async()=>{ const pw=pwRead(p2); if(pw) done(await admCall("admin_password",{ p_id:m.id, p_pw:pw },"비밀번호를 바꿨습니다")); }; });
+}
+const PU={ sel:new Set(), title:"", body:"", q:"", info:null };
+async function admPush(){ // 고른 사람에게 푸시 알림 보내기
+  const { data, error }=await sb.rpc("admin_push_info"); const B=$("#admPush"); if(!B) return; if(error){ B.innerHTML=`<div class="card">불러오지 못했습니다: ${esc(error.message)}</div>`; return; } PU.info=data;
+  const on=m=>OV.offices.find(o=>o.id===m.office_id)?.name||"부동산 없음", all=[...OV.offices.flatMap(o=>o.members),...OV.none];
+  const dev=m=>{ const k=data.dev[m.id]||[]; return k.length? tagH(k.map(x=>x==="app"?"앱":"웹").sort().join("·")+" 등록","#10B981") : tagH("등록된 기기 없음","#9CA3AF"); };
+  B.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>푸시 알림 보내기</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="inp" id="puQ" style="flex:1;min-width:170px" placeholder="이름·아이디·부동산으로 찾기" value="${esc(PU.q)}"><button class="mini" data-pg="all">전체 선택</button><button class="mini" data-pg="boss">대표자만</button><button class="mini" data-pg="none">선택 해제</button></div>
+    <div class="ppl">${all.map(m=>`<label data-t="${esc((m.name+m.login_id+on(m)).toLowerCase())}"><input type="checkbox" value="${m.id}" ${PU.sel.has(m.id)?"checked":""}><span style="flex:1;min-width:0"><b>${esc(m.name)}</b> ${m.is_admin?tagH("총관리자","#0059DB"):m.role==="boss"?tagH("대표자","#0059DB"):""} ${dev(m)}<small>${esc(m.login_id)} · ${esc(on(m))}</small></span></label>`).join("")||'<div class="empty">회원이 없습니다.</div>'}</div>
+    <label class="f">제목</label><input class="inp" id="puT" maxlength="60" value="${esc(PU.title)}" placeholder="예: 내일 점검 안내">
+    <label class="f">내용</label><textarea class="inp" id="puB" rows="3" maxlength="500" placeholder="보낼 내용을 적어 주세요">${esc(PU.body)}</textarea>
+    <button class="btn primary block" id="puGo" style="margin-top:14px"></button><div class="sub">등록된 기기가 없는 사람은 다음에 로그인하면 알림함(🔔)에서 볼 수 있습니다.</div></div>
+  <div class="card"><h3>보낸 알림</h3>${data.log.length?data.log.map(x=>`<div class="nt"><b>${esc(x.title)}</b>${x.body?`<p>${esc(x.body)}</p>`:""}<small>${esc(agoMin(x.at))} · ${esc((x.names||[]).join(", "))}${x.n>3?` 외 ${x.n-3}명`:""} · 읽음 ${x.r}/${x.n}</small></div>`).join(""):'<div class="empty" style="padding:20px 0">아직 보낸 알림이 없습니다.</div>'}</div>`;
+  const q=x=>B.querySelector(x), boxes=[...B.querySelectorAll(".ppl input")], shown=c=>c.closest("label").style.display!=="none";
+  const upd=()=>{ q("#puGo").textContent=PU.sel.size?`${PU.sel.size}명에게 보내기`:"받을 사람을 골라 주세요"; q("#puGo").disabled=!PU.sel.size; };
+  const filt=()=>{ PU.q=q("#puQ").value; const t=PU.q.trim().toLowerCase(); boxes.forEach(c=>{ const l=c.closest("label"); l.style.display=!t||l.dataset.t.includes(t)?"":"none"; }); };
+  boxes.forEach(c=>c.onchange=()=>{ c.checked?PU.sel.add(c.value):PU.sel.delete(c.value); upd(); });
+  q("#puQ").oninput=filt; q("#puT").oninput=e=>PU.title=e.target.value; q("#puB").oninput=e=>PU.body=e.target.value;
+  B.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{ const g=b.dataset.pg; if(g!=="all") PU.sel.clear(); boxes.forEach(c=>{ const m=all.find(x=>x.id===c.value); if(g==="all"&&shown(c)||g==="boss"&&m.role==="boss"&&m.approved) PU.sel.add(c.value); c.checked=PU.sel.has(c.value); }); upd(); });
+  q("#puGo").onclick=async()=>{ if(!PU.title.trim()) return toast("제목을 적어 주세요"); const ids=[...PU.sel], nm=all.filter(m=>PU.sel.has(m.id)).map(m=>m.name);
+    if(!confirm(`${nm.slice(0,5).join(", ")}${nm.length>5?` 외 ${nm.length-5}명`:""}에게 보낼까요?\n\n${PU.title.trim()}\n${PU.body.trim()}`)) return;
+    q("#puGo").disabled=true; const n=await admCall("admin_push",{ p_to:ids, p_title:PU.title.trim(), p_body:PU.body.trim() }); if(n===null) return upd(); toast(`${n}명에게 보냈습니다`); PU.sel.clear(); PU.title=PU.body=""; admPush(); };
+  filt(); upd();
 }
 async function bizWipe(m){ // 계정을 지우기 전에 제출한 서류부터 지운다
   if(m.role!=="boss"&&!m.biz_path) return true; if(m.listings) return true;
@@ -1456,12 +1485,32 @@ function setMe(){
 }
 
 /* ================= 시작 · 동기화 ================= */
+/* ---------- 푸시 알림: 이 브라우저를 등록해 두고 새 알림을 받아 온다 ---------- */
+const pushKey=()=>{ try{ return localStorage.getItem("pushKey")||""; }catch(e){ return ""; } };
+async function pushOn(){ let k=pushKey(); if(!k){ k=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join(""); try{ localStorage.setItem("pushKey",k); }catch(e){} } await sb.rpc("device_on",{ p_key:k, p_kind:"web" }); }
+async function pushOff(){ const k=pushKey(); if(k){ try{ await sb.rpc("device_off",{ p_key:k }); localStorage.removeItem("pushKey"); }catch(e){} } }
+const pushOk=()=>("Notification" in window) && Notification.permission==="granted";
+let pushT=0, unread=0;
+async function pushTick(){
+  const k=pushKey(); if(!k) return; const { data }=await sb.rpc("device_pull",{ p_key:k }); if(!data||!data.length) return;
+  data.forEach(n=>{ if(pushOk()) try{ const x=new Notification(n.title,{ body:n.body, icon:"logo.png", tag:"n"+n.id }); x.onclick=()=>{ window.focus(); if(me) openNotices(); x.close(); }; }catch(e){} });
+  if(me){ toast("🔔 "+data[data.length-1].title); loadUnread(); }
+}
+async function pushLoop(login){ clearInterval(pushT); if(login) await pushOn(); pushTick(); pushT=setInterval(pushTick, 20000); }
+async function loadUnread(){ const { data }=await sb.rpc("my_notices"); if(!data) return []; unread=data.filter(n=>!n.read).length; const b=$("#bellN"); b.textContent=unread>99?"99+":unread; b.classList.toggle("hidden",!unread); return data; }
+const agoMin=t=>{ const m=Math.floor((Date.now()-Date.parse(t))/6e4); return m<1?"방금":m<60?`${m}분 전`:m<1440?`${Math.floor(m/60)}시간 전`:fmtDate(Date.parse(t)); };
+async function openNotices(){
+  const list=await loadUnread(), can="Notification" in window, pm=can?Notification.permission:"";
+  const d=admPop("알림",`${can&&pm!=="granted"?(pm==="denied"?'<div class="sub" style="margin:0 0 10px">이 브라우저에서 알림이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 알림을 "허용"으로 바꿔 주세요.</div>':'<button class="btn primary block" id="ntOn" style="margin-bottom:10px">이 브라우저에서 알림 켜기</button>'):""}
+    <div style="max-height:60vh;overflow:auto">${list.length?list.map(n=>`<div class="nt ${n.read?"":"new"}"><b>${esc(n.title)}</b>${n.body?`<p>${esc(n.body)}</p>`:""}<small>${esc(agoMin(n.at))}</small></div>`).join(""):'<div class="empty" style="padding:30px 0">받은 알림이 없습니다.</div>'}</div>`);
+  const b=d.querySelector("#ntOn"); if(b) b.onclick=async()=>{ const p=await Notification.requestPermission(); toast(p==="granted"?"알림을 켰습니다":"알림이 허용되지 않았습니다"); openNotices(); };
+  if(unread){ await sb.rpc("notices_read"); unread=0; $("#bellN").classList.add("hidden"); }
+}
+$("#bellBtn").onclick=openNotices;
 async function start(){
   const { data:{ session } } = await sb.auth.getSession();
   if(!session){ $("#auth").classList.remove("hidden"); $("#main").classList.add("hidden"); setAuthMode(false);
-    let idle=false; try{ idle=sessionStorage.getItem("idleOut")==="1"; sessionStorage.removeItem("idleOut"); }catch(e){}
-    if(idle){ openAuth(false); $("#aErr").textContent="1시간 동안 사용이 없어 로그아웃됐습니다. 다시 로그인해 주세요."; }
-    return; }
+    pushLoop(false); return; }
   if(idleOver()) return idleOut();
   idleTouch();
   const uid = session.user.id;
@@ -1478,12 +1527,12 @@ async function start(){
     const need=ms.role==="boss" && !ms.blocked && !ms.member_ok && (!ms.has_biz || ms.biz_note);
     $("#pendBiz").innerHTML= need? `<div style="font-weight:800;color:#EF4444;margin-bottom:8px">${esc(ms.biz_note||"사업자등록증이 아직 제출되지 않았습니다")}</div>${bizPickHtml("pBiz")}` : ms.role==="boss"&&!ms.blocked&&ms.has_biz? '<div class="sub">✅ 사업자등록증 제출 완료</div>' : "";
     if(need) bizPickBind("pBiz", me.uid, ()=>location.reload());
-    return;
+    pushLoop(true); return;
   }
   $("#pending").classList.add("hidden");
   $("#navAdmin").classList.toggle("hidden", !me.isAdmin);
   setInterval(async()=>{ const { data }=await sb.rpc("my_state"); if(!data) return; if(!data.approved) return location.reload(); if((data.office_id||null)!==me.officeId) return location.reload(); if(data.pending!==me.pending){ me.pending=data.pending; refresh(); } }, 60000);
-  setMe();
+  setMe(); pushLoop(true); loadUnread();
   $("#auth").classList.add("hidden"); $("#main").classList.remove("hidden");
   loadStaff(); customers=[]; loadCustomers();
   rows.clear(); lastSync = "";
