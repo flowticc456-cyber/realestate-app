@@ -387,6 +387,7 @@
   .detail{padding:18px 20px}
   .detail .t{font-size:21px;font-weight:800;margin:8px 0 6px;word-break:keep-all}
   .addr{font-size:13.5px;color:var(--text)}
+  .cpbtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--primary);cursor:pointer;margin-left:8px;white-space:nowrap} .cpbtn:hover{background:#EAF2FF}
   .addr.j{color:var(--sub);margin-top:2px}
   .price{display:flex;align-items:center;gap:10px;border-radius:12px;padding:12px 14px;margin-top:8px}
   .price .l{font-weight:800;width:44px}
@@ -639,7 +640,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "35";
+const APP_VER = "36";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1839,6 +1840,10 @@ $("#pDeal").onclick=()=>openFilter("deal");
 $("#pRooms").onclick=()=>openFilter("rooms");
 
 /* ================= 매물 상세 ================= */
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
+  const x=document.createElement("textarea"); x.value=t; x.style.cssText="position:fixed;opacity:0"; document.body.appendChild(x); x.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} x.remove(); return ok;
+}
 function openDetail(id){
   const r=rows.get(id); if(!r) return; openId=id; const l=r.l, ed=canEdit(r), own=isOwner(r);
   const photos=(l.photos||[]).filter(p=>p.startsWith("http"));
@@ -1847,8 +1852,8 @@ function openDetail(id){
     ${photos.length?`<div class="photos">${photos.map(p=>`<img src="${esc(p)}" alt="">`).join("")}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mini p" id="phJpg">🖼 JPG로 저장 (${photos.length}장)</button><button class="mini" id="phSave">📦 압축파일로 저장</button></div>`:""}
     <div class="tags" style="margin-top:8px">${dealList(l).map(d=>`<span class="tag ${d}">${DEALS[d]}</span>`).join("")}${l.sold?'<span class="tag sold">거래완료</span>':''}</div>
     <div class="t">${esc(title(l))}</div>
-    ${l.road?`<div class="addr">도로명 &nbsp;${esc(l.road)}</div>`:""}
-    <div class="addr j">지번 &nbsp;${esc(jibunShort(l))}</div>
+    ${l.road?`<div class="addr">도로명 &nbsp;${esc(l.road)}<button class="cpbtn" data-cp="road">복사</button></div>`:""}
+    <div class="addr j" style="margin-top:6px">지번 &nbsp;${esc(jibunShort(l))}${l.address?`<button class="cpbtn" data-cp="jibun">복사</button>`:""}${l.road&&l.address?`<button class="cpbtn" data-cp="both">둘 다 복사</button>`:""}</div>
     ${dealList(l).map(d=>`<div class="price" style="background:${d==='SALE'?'rgba(0,89,219,.07)':d==='JEONSE'?'rgba(13,148,136,.07)':'rgba(249,115,22,.07)'}"><span class="l" style="color:var(--${d==='SALE'?'sale':d==='JEONSE'?'jeonse':'monthly'})">${DEALS[d]}</span><span class="v">${esc(priceText(l,d))}</span></div>`).join("")}
     <div class="rbox" id="rateBox"></div>
     <div class="sect"><h4>매물 정보</h4>
@@ -1886,6 +1891,9 @@ function openDetail(id){
   if($("#phJpg")) $("#phJpg").onclick=()=>savePhotos([r], true);
   if($("#phSave")) $("#phSave").onclick=()=>savePhotos([r]);
   bindRate(l);
+  $("#modal").querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.cp;
+    const ok=await copyText(k==="road"? l.road : k==="jibun"? l.address : `도로명: ${l.road}\n지번: ${l.address}`);
+    toast(ok? (k==="road"?"도로명 주소를 복사했습니다":k==="jibun"?"지번 주소를 복사했습니다":"도로명·지번 주소를 모두 복사했습니다") : "복사하지 못했습니다"); });
   unitOne(l).then(()=>{ const x=$("#areaKv"); if(x && openId===l.id) x.innerHTML=areaKv(l); });
   bldOne(l).then(()=>{ const x=$("#bldKv"); if(x && openId===l.id) x.innerHTML=kv("엘리베이터", elevDetail(l))+kv("주차", parkDetail(l)); });
   loadGongsi(l, $("#gsBox")); loadBuilding(l, $("#bdBox")); loadLand(l, $("#ldBox"));
