@@ -298,6 +298,12 @@
   .mine-row .info{flex:1;min-width:0;cursor:pointer}
   .mine-row .info .t{font-weight:800;font-size:15px}
   .mine-row .info .s{font-size:12.5px;color:var(--sub);margin-top:2px}
+  .fxbar{margin-top:14px} .fxbar>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .fxbar a{text-decoration:none;color:var(--text)}
+  .fxwarn{display:block;margin-top:10px;padding:11px 14px;border-radius:12px;background:#FFF7ED;color:#C2410C;font-weight:800;font-size:14px;text-decoration:none}
+  .fxp{color:var(--sub);font-size:14px;line-height:1.55;margin:0 0 14px} .fxc{margin-bottom:12px;padding:16px} .fxh{display:flex;gap:10px;align-items:flex-start} .fxh>div{flex:1;min-width:0} .fxh b{font-size:15.5px} .fxh span,.fxd span,.fxd small{display:block;color:var(--sub);font-size:13px;margin-top:3px} .fxh em{color:#C2410C;font-style:normal;font-weight:800}
+  .fxa{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FEF2F2;color:#B91C1C;font-size:13.5px} .fxs{color:var(--sub);font-size:13.5px;margin-top:10px} .fxl{font-weight:800;color:var(--text);margin-bottom:2px}
+  .fxhit{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-top:7px} .fxhit b{display:block;font-size:14.5px;color:var(--text)} .fxhit span{display:block;font-size:12.5px;color:var(--sub);margin-top:2px} .fxhit:hover,.fxhit.hot{border-color:var(--primary,#0059DB);background:#F5F9FF}
+  .fxf{display:flex;gap:8px;margin-top:10px} .fxf .inp{flex:1;min-width:0} .fxd{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:12px} .fxd>div{flex:1;min-width:0;cursor:pointer} .fxd span{color:var(--text);font-weight:700}
   .mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px}
   .mthumb{position:relative;width:56px;height:56px;border-radius:12px;flex:none;background:#F1F2F8;color:var(--chipText);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer}
   .mthumb img{width:100%;height:100%;object-fit:cover}
@@ -640,6 +646,7 @@
    <div id="mePage" class="hidden"></div>
    <div id="custPage" class="hidden"></div>
    <div id="adminPage" class="hidden"></div>
+   <div id="fixPage" class="hidden"></div>
   </main>
   <button class="fab" id="addBtn">＋ 매물 등록</button>
   <nav class="btab" id="btab">
@@ -658,7 +665,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "40";
+const APP_VER = "41";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -914,7 +921,9 @@ function route(){
   const isMe = location.hash.startsWith("#/me");
   const isList = location.hash.startsWith("#/list");
   const isCust = location.hash.startsWith("#/customers");
-  const isHome = !isMe && !isAdmin && !isList && !isCust;
+  const isFix = location.hash.startsWith("#/fix");
+  const isHome = !isMe && !isAdmin && !isList && !isCust && !isFix;
+  $("#fixPage").classList.toggle("hidden", !isFix);
   $("#custPage").classList.toggle("hidden", !isCust);
   $("#navCust").classList.toggle("on", isCust);
   $("#homePage").classList.toggle("hidden", !isHome);
@@ -927,7 +936,7 @@ function route(){
   markNav();
   $("#navAdmin").classList.toggle("on", isAdmin);
   closeModal();
-  if(isMe) renderMePage(); else if(isAdmin) renderAdmin(); else if(isCust){ renderCustomers(); loadCustomers(); } else if(isHome) renderHome(); else { render(backY>0); if(view==="map" && map) setTimeout(()=>{ map.relayout(); drawMap(); },50); }
+  if(isMe) renderMePage(); else if(isFix) renderFix(); else if(isAdmin) renderAdmin(); else if(isCust){ renderCustomers(); loadCustomers(); } else if(isHome) renderHome(); else { render(backY>0); if(view==="map" && map) setTimeout(()=>{ map.relayout(); drawMap(); },50); }
   window.scrollTo(0,backY);
 }
 window.addEventListener("hashchange", route);
@@ -985,6 +994,7 @@ function renderHome(){
   </section>
   ${me.id==="admin"? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">${me.officeId?`🏢 ${esc(me.office)} 사무소를 보고 있습니다`:"🏢 볼 부동산을 골라 주세요"}</div><a class="mini p" href="#/admin" style="text-decoration:none">${me.officeId?"다른 부동산 보기":"부동산 고르기"}</a></div>`:""}
   ${me.pending? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">🙋 가입 승인을 기다리는 신청이 ${me.pending}건 있습니다</div><a class="mini p" href="${me.isAdmin?"#/admin":"#/me"}" style="text-decoration:none">확인하기</a></div>`:""}
+  ${(c=>c.a||c.d? `<div class="card fxbar"><b>🧹 매물 정리가 필요해요</b><div>${c.a?`<a class="mini" href="#/fix/addr">📍 주소 확인 ${c.a}건 ›</a>`:""}${c.d?`<a class="mini" href="#/fix/dup">👯 중복 매물 ${c.d}묶음 ›</a>`:""}</div></div>`:"")(fixCount())}
   <div class="h-stats">
     <div class="h-stat" data-go="all"><div class="k"><i style="background:#EAF2FF">🏠</i>진행 중 매물</div><div class="v">${act.length.toLocaleString()}<small>건</small></div><div class="d">사무소 전체</div></div>
     <div class="h-stat" data-go="all"><div class="k"><i style="background:#FFF1F2">✨</i>이번 주 신규</div><div class="v" style="color:var(--coral)">${newW.length}<small>건</small></div><div class="d">최근 7일 등록</div></div>
@@ -1599,7 +1609,7 @@ async function pull(){
 let refreshT=null;
 let listDirty=false; // 창이 열려 있는 동안 바뀐 것은 닫을 때 한 번만 그린다
 function refresh(){ clearTimeout(refreshT); refreshT=setTimeout(refreshNow, 300); }
-function refreshNow(){ const h=location.hash; if(h.startsWith("#/admin")) return; if(h.startsWith("#/me")) { if(!$("#modal").innerHTML) renderMePage(); } else if(h.startsWith("#/customers")){ if(!$("#modal").innerHTML) renderCustomers(); } else if(h.startsWith("#/list")){ if($("#modal").innerHTML) listDirty=true; else render(true); } else if(!$("#modal").innerHTML) renderHome(); }
+function refreshNow(){ const h=location.hash; if(h.startsWith("#/admin")) return; if(h.startsWith("#/fix")){ const P=$("#fixPage"); if(!$("#modal").innerHTML && !P.contains(document.activeElement) && !P.querySelector("[data-res]:not(:empty)")) renderFix(); return; } if(h.startsWith("#/me")) { if(!$("#modal").innerHTML) renderMePage(); } else if(h.startsWith("#/customers")){ if(!$("#modal").innerHTML) renderCustomers(); } else if(h.startsWith("#/list")){ if($("#modal").innerHTML) listDirty=true; else render(true); } else if(!$("#modal").innerHTML) renderHome(); }
 function applyRow(r){
   if(r.deleted){ rows.delete(r.id); return; }
   const l = r.data || {}; l.id = r.id;
@@ -1931,6 +1941,7 @@ function openDetail(id){
     <div class="t">${esc(title(l))}</div>
     ${l.road?`<div class="addr">도로명 &nbsp;${esc(l.road)}<button class="cpbtn" data-cp="road">복사</button></div>`:""}
     <div class="addr j" style="margin-top:6px">지번 &nbsp;${esc(jibunShort(l))}${l.address?`<button class="cpbtn" data-cp="jibun">복사</button>`:""}${l.road&&l.address?`<button class="cpbtn" data-cp="both">둘 다 복사</button>`:""}</div>
+    ${badAddr(l)?`<a class="fxwarn" href="#/fix/addr">📍 주소를 찾지 못한 매물이에요. 주소 고치기 ›</a>`:""}
     ${dealList(l).map(d=>`<div class="price" style="background:${d==='SALE'?'rgba(0,89,219,.07)':d==='JEONSE'?'rgba(13,148,136,.07)':'rgba(249,115,22,.07)'}"><span class="l" style="color:var(--${d==='SALE'?'sale':d==='JEONSE'?'jeonse':'monthly'})">${DEALS[d]}</span><span class="v">${esc(priceText(l,d))}</span></div>`).join("")}
     <div class="rbox" id="rateBox"></div>
     <div class="sect"><h4>매물 정보</h4>
@@ -2471,10 +2482,136 @@ function openForm(r){
       l.photo = (l.photos||[]).length>0;
       if(!e || l.address!==addrOrig){ l.needsGeo=true; l.road=""; }
       l.updatedAt=Date.now();
-      await save(l, r);
+      await save(l, r, true);
     };
   };
   draw();
+}
+
+/* ================= 매물 정리: 주소 확인 · 중복 매물 (#/fix) ================= */
+// 같은 집 찾기 (서버의 unit_ho·unit_dg·same_unit, 앱과 같은 규칙)
+function dupHo(name){
+  const n=String(name||""), m=n.match(/(?:(B|b)|(?:^|[\s\d동)\/])(비|지하|지층|지))?\s*(\d{1,4})\s*호/)||n.match(/(?:(B|b)|(?:^|[\s\d동)\/])(비|지하|지층|지))?\s*(\d{2,4})\D{0,2}$/);
+  if(!m) return ""; const d=m[3].replace(/^0+/,""); return d? (m[1]||m[2]?"B":"")+d : "";
+}
+function dupDg(name){
+  const m=String(name||"").replace(/(\d\s*호).*$/,"$1").match(/(\d{1,4}|[A-Za-z]|[가나다라마바사아자차카타파하])\s*(?:동|\/)\s*(?:B|b|지하|지층|비|지)?\s*\d{1,4}\s*(?:호|\D{0,2}$)/);
+  return m? m[1].replace(/^0+/,"").toUpperCase() : "";
+}
+const dupMem=new Map();
+function dupBase(l){
+  const k=`${l.area||""}|${l.address||""}|${l.name||""}`; let v=dupMem.get(k);
+  if(v===undefined){ const a=(l.address||"").trim().split(/\s+/).pop().replace("번지",""), h=dupHo(l.name); v= /\d/.test(a)&&h&&(l.area||"").trim()? { b:l.area.trim()+"|"+a+"|"+h, d:dupDg(l.name) } : null; dupMem.set(k,v); }
+  return v;
+}
+const dupAmt=l=>[l.salePrice,l.jeonsePrice,l.deposit,l.rent].map(x=>+x||0).join("/");
+function sameUnit(a,b){ const x=dupBase(a), y=dupBase(b); return !!x&&!!y&&x.b===y.b&&(x.d===y.d||((!x.d||!y.d)&&dupAmt(a)===dupAmt(b))); }
+function findDup(l){ for(const r of rows.values()) if(r.l.id!==l.id && !r.l.sold && sameUnit(r.l,l)) return r; return null; }
+function dupGroups(){
+  const by=new Map();
+  for(const r of rows.values()){ if(r.l.sold) continue; const k=dupBase(r.l); if(k){ const a=by.get(k.b); a? a.push(r) : by.set(k.b,[r]); } }
+  const out=[];
+  by.forEach(list=>{ if(list.length<2) return; const left=[...list];
+    while(left.length){ const g=[left.shift()]; for(let i=0;i<left.length;){ if(sameUnit(g[0].l,left[i].l)) g.push(left.splice(i,1)[0]); else i++; } if(g.length>1) out.push(g); } });
+  const ph=r=>(r.l.photos||[]).length, st=r=>r.l.status==="업로드완료"?1:0;
+  out.forEach(g=>g.sort((a,b)=>ph(b)-ph(a)||st(b)-st(a)||(b.l.createdAt||0)-(a.l.createdAt||0)));
+  return out;
+}
+const samePrice=g=>g.every(r=>dupAmt(r.l)===dupAmt(g[0].l));
+// 주소로 위치를 못 찾았거나 번지가 없는 매물
+function badAddr(l){ return !l.sold && (!!l.needsGeo || !/(동|리|가|로|길)\d*\s*(산\s*)?\d/.test(l.address||"")); }
+const badRows=()=>[...rows.values()].filter(r=>badAddr(r.l)).sort((a,b)=>(b.l.createdAt||0)-(a.l.createdAt||0));
+
+/* 잘못 읽힌 글자와 비슷한 실제 동 찾기: 자모 단위로 비교 */
+function jamo(s){ const o=[]; for(const c of s){ const n=c.charCodeAt(0)-0xAC00; if(n>=0&&n<11172){ o.push("a"+Math.floor(n/588),"b"+Math.floor(n%588/28)); if(n%28) o.push("c"+n%28); } else o.push(c); } return o; }
+function lev(a,b){ let p=b.map((_,i)=>i+1); p.unshift(0); for(let i=1;i<=a.length;i++){ const q=[i]; for(let j=1;j<=b.length;j++) q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=q; } return p[b.length]; }
+function nearDongs(text){
+  const out=[];
+  for(const [sido,gus] of Object.entries(REGIONS)) for(const [gu,ds] of Object.entries(gus)) for(const d of ds.split(" ")){
+    let s= text.endsWith(d)? 0 : 1; const J=jamo(d);
+    if(s) for(const n of [d.length-1,d.length,d.length+1]) if(n>1) s=Math.min(s, lev(jamo(text.slice(-n)),J)/J.length+(text.length<n?.1:0));
+    if(s<=.42) out.push({ s, q:`${sido} ${gu} ${d}`, d });
+  }
+  return out.sort((a,b)=>a.s-b.s).slice(0,8);
+}
+async function addrFind(q){
+  await loadKakao(); const gc=new kakao.maps.services.Geocoder();
+  return new Promise(ok=>gc.addressSearch(q,(d,st)=>ok(st===kakao.maps.services.Status.OK? d : [])));
+}
+async function placeFind(q){
+  await loadKakao(); if(!kakao.maps.services.Places) return []; const ps=new kakao.maps.services.Places();
+  const d=await new Promise(ok=>ps.keywordSearch(q,(d,st)=>ok(st===kakao.maps.services.Status.OK? d : [])));
+  const out=[]; for(const p of d.slice(0,4)){ const a=(await addrFind(p.address_name))[0]; if(a&&a.address) out.push({ ...a, _nm:p.place_name }); } return out;
+}
+const hitBld=d=>d._nm||d.road_address?.building_name||"";
+const bldNorm=s=>jamo(String(s||"").replace(/\s|\d.*$/g,""));
+const sugMem=new Map();
+async function addrSuggest(l){
+  const k=l.address+"|"+l.name; if(sugMem.has(k)) return sugMem.get(k);
+  const t=(l.address||"").replace(/\s/g,""), m=t.match(/^(.*?)(\d{1,5}(?:-\d{1,5})?)\D*$/), out={ hits:[], dong:"" };
+  if(m){
+    const near=nearDongs(m[1]), exact=near.find(x=>x.s===0), qs=near.map(x=>`${x.q} ${m[2]}`);
+    if(/(로|길)$/.test(m[1])) qs.unshift(m[1]+" "+m[2]);
+    const seen=new Set(), nm=bldNorm(l.name);
+    const res=await Promise.all(qs.map(q=>addrFind(q).catch(()=>[])));
+    res.forEach((ds,i)=>ds.slice(0,2).forEach(d=>{ const a=d.address; if(!a||!a.main_address_no||seen.has(a.address_name)) return; seen.add(a.address_name);
+      const b=bldNorm(hitBld(d)), same= b.length>3&&nm.length>3? lev(nm,b)/Math.max(nm.length,b.length) : 1; out.hits.push({ d, w:i*.1+(same<.45?-2:0), same:same<.45 }); }));
+    out.hits=out.hits.sort((a,b)=>a.w-b.w).slice(0,4);
+    if(exact && !out.hits.length) out.dong=exact.d;
+  }
+  sugMem.set(k,out); return out;
+}
+let fixTab="addr";
+function fixCount(){ return { a:badRows().length, d:dupGroups().length }; }
+function hitBtn(d,i,hot){ const b=hitBld(d); return `<button class="fxhit${hot?' hot':''}" data-hit="${i}"><b>${esc(d.address?.address_name||d.address_name)}</b><span>${esc([d.road_address?.address_name,b].filter(Boolean).join(" · ")||"도로명 없음")}${hot?" · 건물 이름이 비슷해요":""}</span></button>`; }
+function renderFix(){
+  const P=$("#fixPage"), bad=badRows(), dup=dupGroups(), easy=dup.filter(samePrice);
+  if(location.hash==="#/fix/dup") fixTab="dup"; else if(location.hash==="#/fix/addr") fixTab="addr";
+  const head=`<h2 style="margin:6px 0 14px">매물 정리</h2><div class="chips" style="margin-bottom:14px"><button class="chipb ${fixTab==='addr'?'on':''}" data-ft="addr">📍 주소 확인 ${bad.length}</button><button class="chipb ${fixTab==='dup'?'on':''}" data-ft="dup">👯 중복 매물 ${dup.length}</button></div>`;
+  P.innerHTML=head+(fixTab==="addr"
+    ? `<p class="fxp">주소를 찾지 못한 매물입니다. 맞는 주소를 누르면 바로 고쳐지고 지도에도 나옵니다.</p>`+(bad.length? bad.map(r=>{ const l=r.l, d0=dealList(l)[0]; return `<div class="card fxc" data-fid="${esc(l.id)}">
+        <div class="fxh"><div><b>${esc(title(l)||"이름 없음")}</b><span>${esc([d0?DEALS[d0]+" "+priceText(l,d0):"", l.area, l.btype].filter(Boolean).join(" · "))}</span></div><button class="mini" data-fopen>매물 보기</button></div>
+        <div class="fxa">지금 주소 <b>${esc(l.address||"없음")}</b></div>
+        ${canEdit(r)? `<div class="fxs" data-sug>비슷한 주소 찾는 중…</div><form class="fxf"><input class="inp" value="${esc(l.address||"")}" placeholder="예: 갈산동 168-1 또는 건물 이름" aria-label="주소"><button class="mini p">찾기</button></form><div data-res></div>` : `<div class="fxs">등록한 담당자(${esc(l.manager||"-")})만 고칠 수 있습니다.</div>`}</div>`; }).join("") : `<div class="empty">주소를 고칠 매물이 없습니다 👍</div>`)
+    : `<p class="fxp">동·호수까지 같은 매물입니다. 남길 매물을 고르면 나머지는 목록에서 빠집니다. 남길 매물에 사진이 없으면 빠지는 매물의 사진을 옮겨 둡니다.</p>`+(easy.length?`<button class="btn primary block" id="fxAll" style="margin-bottom:14px">가격까지 같은 ${easy.length}묶음 한 번에 정리</button>`:"")+(dup.length? dup.map((g,gi)=>`<div class="card fxc" data-g="${gi}"><div class="fxh"><div><b>${esc(dupBase(g[0].l).b.split("|").slice(0,2).join(" "))} · ${esc([dupBase(g[0].l).d&&dupBase(g[0].l).d+"동", dupBase(g[0].l).b.split("|")[2]+"호"].filter(Boolean).join(" "))}</b><span>${g.length}건 · ${samePrice(g)?"가격 같음":'<em>가격 다름</em>'}</span></div></div>
+        ${g.map(r=>{ const l=r.l, n=(l.photos||[]).length; return `<div class="fxd"><div data-op="${esc(l.id)}"><b>${esc(title(l))}</b><span>${esc(dealList(l).map(d=>DEALS[d]+" "+priceText(l,d)).join(" / ")||"가격 미입력")}</span><small>${esc([n?`사진 ${n}장`:"사진 없음", l.status||"상태 미정", fmtDate(l.createdAt)+" 등록"].join(" · "))}</small></div><button class="mini p" data-keep="${esc(l.id)}">이것만 남기기</button></div>`; }).join("")}</div>`).join("") : `<div class="empty">중복된 매물이 없습니다 👍</div>`));
+  P.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{ fixTab=b.dataset.ft; history.replaceState(history.state,"","#/fix/"+fixTab); renderFix(); });
+  P.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>openDetail(b.dataset.op));
+  P.querySelectorAll("[data-fid]").forEach(c=>{ const id=c.dataset.fid;
+    c.querySelector("[data-fopen]").onclick=()=>openDetail(id);
+    const f=c.querySelector("form"); if(!f) return; const res=c.querySelector("[data-res]");
+    const bind=(box,ds)=>box.querySelectorAll("[data-hit]").forEach(b=>b.onclick=()=>fixAddr(id, ds[+b.dataset.hit], c));
+    f.onsubmit=async e=>{ e.preventDefault(); const q=f.querySelector("input").value.trim(); if(!q) return; res.innerHTML=`<div class="fxs">찾는 중…</div>`;
+      try{ let ds=(await addrFind(q)).filter(d=>d.address); if(!ds.length) ds=await placeFind(q); ds=ds.slice(0,6);
+        res.innerHTML= ds.length? ds.map((d,i)=>hitBtn(d,i)).join("") : `<div class="fxs">찾은 주소가 없습니다. 동 이름과 번지를 확인해 주세요.</div>`; bind(res,ds);
+      }catch(x){ res.innerHTML=`<div class="fxs">지금은 찾을 수 없습니다. 인터넷 연결을 확인해 주세요.</div>`; } };
+  });
+  if(fixTab==="addr") (async()=>{ for(const c of [...P.querySelectorAll("[data-fid]")]){ const box=c.querySelector("[data-sug]"), r=rows.get(c.dataset.fid); if(!box||!r) continue; if(!c.isConnected) return;
+    let s; try{ s=await addrSuggest(r.l); }catch(e){ box.textContent="추천 주소를 불러오지 못했습니다."; continue; }
+    box.innerHTML= s.hits.length? `<div class="fxl">혹시 이 주소인가요?</div>`+s.hits.map((h,i)=>hitBtn(h.d,i,h.same)).join("") : s.dong? `${esc(s.dong)}은 있지만 이 번지는 없습니다. 번지를 확인해 주세요.` : "비슷한 주소를 찾지 못했습니다. 아래에 직접 적어 주세요.";
+    box.querySelectorAll("[data-hit]").forEach(b=>b.onclick=()=>fixAddr(r.l.id, s.hits[+b.dataset.hit].d, c)); } })();
+  P.querySelectorAll("[data-keep]").forEach(b=>b.onclick=async()=>{ const g=dup[+b.closest("[data-g]").dataset.g], k=g.find(r=>r.l.id===b.dataset.keep);
+    if(!confirm(`'${title(k.l)}'만 남기고 같은 집 ${g.length-1}건을 목록에서 뺄까요?\n모든 담당자 화면에서 빠집니다.`)) return;
+    b.disabled=true; if(await keepOne(k,g)) toast(`${g.length-1}건을 정리했습니다`); renderFix(); });
+  if($("#fxAll")) $("#fxAll").onclick=async()=>{ const n=easy.reduce((a,g)=>a+g.length-1,0);
+    if(!confirm(`가격까지 같은 ${easy.length}묶음에서 한 건씩만 남기고 ${n}건을 목록에서 뺄까요?\n사진이 많은 매물, 업로드완료한 매물, 나중에 올린 매물 순서로 남깁니다.\n모든 담당자 화면에서 빠집니다.`)) return;
+    const B=$("#fxAll"); B.disabled=true; let done=0, fail=0;
+    for(let i=0;i<easy.length;i++){ B.textContent=`정리하는 중… ${i+1}/${easy.length}`; (await keepOne(easy[i][0],easy[i],true))? done++ : fail++; }
+    toast(fail? `${done}묶음 정리 · ${fail}묶음은 하지 못했습니다` : `${done}묶음을 정리했습니다`); renderFix(); };
+}
+async function keepOne(k,g,quiet){
+  const drop=g.filter(r=>r!==k).map(r=>r.l.id);
+  const { error }=await sb.rpc("listings_keep",{ p_keep:k.l.id, p_drop:drop });
+  if(error){ if(!quiet) toast(/not allowed/.test(error.message)? "직접 등록한 매물은 올린 사람이나 대표자만 뺄 수 있습니다" : "정리하지 못했습니다. 잠시 뒤 다시 해 주세요"); return false; }
+  if(!(k.l.photos||[]).length){ const p=g.find(r=>(r.l.photos||[]).length && r!==k); if(p) k.l={ ...k.l, photos:p.l.photos, photo:true, status:p.l.status||"" }; }
+  drop.forEach(id=>rows.delete(id)); return true;
+}
+async function fixAddr(id, d, card){
+  const r=rows.get(id); if(!r||!d) return; const l={ ...r.l, road:"" }; geoApply(l,d); l.updatedAt=Date.now();
+  card.style.opacity=.5; const { error }=await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", id); card.style.opacity="";
+  if(error) return toast("저장 실패: "+error.message);
+  rows.set(id,{ ...r, l }); card.remove(); toast(findDup(l)? "주소를 고쳤습니다. 같은 집이 이미 있어 '중복 매물'에 넣었습니다" : "주소를 고쳤습니다");
+  const c=fixCount(), P=$("#fixPage"); P.querySelector('[data-ft="addr"]').textContent=`📍 주소 확인 ${c.a}`; P.querySelector('[data-ft="dup"]').textContent=`👯 중복 매물 ${c.d}`; if(!c.a) renderFix();
 }
 
 async function geocode(l){
@@ -2482,7 +2619,10 @@ async function geocode(l){
     await loadKakao();
     const gc = new kakao.maps.services.Geocoder();
     const res = await new Promise(ok=>gc.addressSearch(l.address, (data, st)=>ok(st===kakao.maps.services.Status.OK? data : [])));
-    const d = res[0]; if(!d) return;
+    if(res[0]) geoApply(l, res[0]);
+  }catch(e){}
+}
+function geoApply(l, d){
     l.lat = +d.y; l.lng = +d.x;
     const a = d.address || {}, rd = d.road_address || null;
     if(rd) l.road = rd.address_name;
@@ -2491,7 +2631,6 @@ async function geocode(l){
     if(a.region_2depth_name) l.gu = a.region_2depth_name;
     if(a.region_1depth_name) l.sido = ({"인천":"인천광역시","서울":"서울특별시","경기":"경기도"})[a.region_1depth_name] || a.region_1depth_name;
     l.needsGeo = false;
-  }catch(e){}
 }
 /* 내 매물 중 지도 위치가 없는 것은 주소로 위치를 찾아 서버에 저장 */
 async function fixLocations(){
@@ -2506,9 +2645,12 @@ async function fixLocations(){
   fixLocations.busy=false;
   if(todo.length) refresh();
 }
-async function save(l, r){
+async function save(l, r, form){
   if(!l.year) delete l.year;
   if(l.needsGeo && l.address) await geocode(l);
+  if(form && !l.sold && !(r && sameUnit(r.l,l))){ // 새로 등록하거나 주소·호수를 바꿨을 때: 같은 집이 이미 있으면 막는다
+    const x=findDup(l); if(x){ if(confirm(`같은 집이 이미 등록돼 있어 저장하지 않았습니다.\n\n${title(x.l)}\n${dealList(x.l).map(d=>DEALS[d]+" "+priceText(x.l,d)).join(" / ")}\n\n기존 매물을 열까요?`)) openDetail(x.l.id); return; }
+  }
   if(r){
     const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", l.id);
     if(error) return toast("저장 실패: "+error.message);
