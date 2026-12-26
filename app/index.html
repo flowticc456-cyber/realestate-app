@@ -471,6 +471,10 @@
   #authSeg,#authSub,#authOv .auth-sheet>p.sub:last-child{display:none}
   .st-w{position:relative;height:120px;display:flex;align-items:center} .st-w i{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:stR .8s linear infinite} @keyframes stR{to{transform:rotate(360deg)}}
   @media(max-width:400px){ .st-l>*{padding:9px 7px;font-size:13px} } @media(prefers-reduced-motion:reduce){ .st-w i{animation-duration:2.4s} }
+  .rtl{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.45} .rtl b{white-space:nowrap;color:#047857;font-weight:800}
+  .rtt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px} .rtt label{margin-left:auto;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+  .rtm{display:flex;padding:9px 0;border-bottom:1px solid #F3F4F6;font-size:14px} .rtm span{flex:1;color:var(--sub)} .rtm b{font-weight:800} .rtm small{color:var(--sub);font-size:12.5px;margin-left:5px}
+  .rty{font-weight:800;font-size:14px;margin:16px 0 6px} .rtr{display:grid;grid-template-columns:52px 76px 44px 1fr;gap:4px;align-items:center;padding:10px 6px;border-bottom:1px solid #F3F4F6;font-size:13.5px} .rtr.h{background:#F8FAFC;color:var(--sub);font-size:12.5px;padding:7px 6px;border-radius:8px} .rtr>:last-child{text-align:right;font-weight:800;white-space:nowrap} @media(max-width:420px){ .rtr{grid-template-columns:42px 58px 34px 1fr;font-size:13px} } .rtr.same{background:#F3F8FF} .rtr i{font-style:normal;font-size:11px;font-weight:800;border-radius:5px;padding:2px 5px;margin-right:5px}
 </style>
 </head>
 <body>
@@ -493,7 +497,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
   <header class="st-hero" id="stHero"><canvas aria-hidden="true"></canvas>
     <div class="st-logo"><span><img src="logo.png" alt=""></span><h1 aria-label="매물링 - 우리 사무소의 모든 매물, 하나로 연결">매물링</h1><p>우리 사무소의 모든 매물, 하나로 연결</p></div>
     <div class="st-act"><button class="st-b w" data-auth="login">로그인</button><button class="st-b" data-auth="signup">회원가입</button>
-      <div class="st-l"><button data-demo>가입 없이 둘러보기</button><button data-tester-open>테스터 참여</button><a href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk">안드로이드 앱 받기</a></div></div>
+      <div class="st-l"><button data-tester-open>테스터 참여</button><a href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk">안드로이드 앱 받기</a></div></div>
   </header>
 
   <section class="lp-sec" id="lpF"><div class="lp-in">
@@ -640,7 +644,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "47";
+const APP_VER = "48";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1044,7 +1048,7 @@ function renderHome(){
       <div class="tg">${dl.map(x=>`<span style="background:${DC[x]}">${DEALS[x]}</span>`).join("")}</div>${(l.createdAt||0)>week?'<span class="hnew">NEW</span>':""}</div>
       <div class="bd"><div class="pr" style="color:${DC[d0]||"var(--text)"}">${d0? esc(DEALS[d0]+" "+priceText(l,d0)) : "가격 미입력"}</div>
       <div class="nm">${esc(l.name||"이름 없음")}</div>
-      <div class="mt">${esc([l.area, l.btype, l.half?"1.5룸":(l.rooms?`방${l.rooms}`:""), unitOf(l)||l.pyeong?areaShort(l):""].filter(Boolean).join(" · "))}</div>${rateH(l)}</div></div>`; };
+      <div class="mt">${esc([l.area, l.btype, l.half?"1.5룸":(l.rooms?`방${l.rooms}`:""), unitOf(l)||l.pyeong?areaShort(l):""].filter(Boolean).join(" · "))}</div>${rateH(l)}${rtLine(l)}</div></div>`; };
   $("#homePage").innerHTML = `
   <section class="h-hero">
     <div class="h-date">${d.getMonth()+1}월 ${d.getDate()}일 ${wd}요일${me.office?` · ${esc(me.office)}`:""}</div>
@@ -1662,6 +1666,7 @@ async function start(){
   subscribe();
   testerLoad(); setInterval(testerLoad, 120000);
   const rTick=async()=>{ if(await loadRates()) refresh(); }; rTick(); setInterval(rTick, 30000);
+  const dTick=async()=>{ if(await rtLoad()) refresh(); }; setTimeout(dTick,1500); setInterval(dTick, 900000);
   setTimeout(bldTick, 3000); setInterval(bldTick, 15000);
   setTimeout(fixLocations, 5000); setInterval(fixLocations, 120000);
   setInterval(async()=>{ if(await pull()) refresh(); }, 10000);
@@ -1771,6 +1776,39 @@ let rateMap={};
 const rateOf=l=>{ const x=rateMap[l.id]; return x&&x[1]? { avg:x[0]/x[1], n:x[1], mine:x[2] } : { avg:0, n:0, mine:0 }; };
 const rateH=l=>{ const x=rateOf(l); return `<div class="rt"><span class="rs">★★★★★<i style="width:${(x.avg*20).toFixed(1)}%">★★★★★</i></span>${x.n?`<b>${x.avg.toFixed(1)}</b>(${x.n}명)`:"평점 없음"}</div>`; };
 const rateBoxH=l=>{ const x=rateOf(l); return `${rateH(l)}<div class="rgive">내 별점&nbsp;${[1,2,3,4,5].map(i=>`<button data-rs="${i}" class="${i<=x.mine?"on":""}" aria-label="별 ${i}개">★</button>`).join("")}</div>`; };
+/* ---------- 실거래가 (국토교통부): 서버가 모아 둔 같은 지번의 최근 3년 거래 (앱과 같음) ---------- */
+let rtMap={}, rtLast=""; const rtMem=new Map(), RT={ s:"매매", j:"전세", m:"월세" }; let rtSt={};
+async function rtLoad(){ if(demoOn) return false; const { data, error }=await sb.rpc("rt_latest"); if(error||!data) return false; const t=JSON.stringify(data); if(t===rtLast) return false; rtLast=t; rtMap=data; return true; }
+const rtDay=d=>`${d.slice(2,4)}.${d.slice(4,6)}`, rtAr=a=>a? `${+(+a).toFixed(1)}㎡` : "-";
+const rtPrice=(p,r)=>r>0? `${won(p)||"0"} / ${r}만` : won(p);
+function rtLine(l){ const x=rtMap[l.address]; if(!x) return ""; const d=dealList(l)[0], k=d==="SALE"?"s":d==="JEONSE"?"j":d==="MONTHLY"?"m":"", v=x[k]; if(!v) return ""; return `<div class="rtl">실거래 <b>${RT[k]} ${esc(rtPrice(v[2],v[3]||0))}</b> · ${rtDay(v[0])} · ${rtAr(v[1])}</div>`; }
+async function rtOpen(l){
+  const d=dealList(l)[0]; rtSt={ id:l.id, t:d==="JEONSE"?"j":d==="MONTHLY"?"m":"s", same:true, more:false, data:rtMem.get(l.address)||null };
+  if(demoOn){ rtSt.msg="둘러보기에서는 실거래가를 보여 주지 않습니다."; return rtDraw(l); }
+  if(!l.address){ rtSt.msg="주소가 없어 찾지 못했습니다."; return rtDraw(l); }
+  if(rtSt.data) rtDraw(l);
+  const { data, error }=await sb.rpc("rt_get",{ p_addr:l.address }); if(rtSt.id!==l.id) return;
+  if(error||!data){ if(!rtSt.data){ rtSt.msg="불러오지 못했습니다. 잠시 뒤 다시 열어 주세요."; rtDraw(l); } return; }
+  rtMem.set(l.address,data); rtSt.data=data; rtDraw(l);
+}
+function rtDraw(l){
+  const B=$("#rtBox"); if(!B||openId!==l.id||rtSt.id!==l.id) return; if(rtSt.msg) return void(B.innerHTML=`<div class="sub">${esc(rtSt.msg)}</div>`); const D=rtSt.data; if(!D) return;
+  const all=D.rows.map(r=>({ t:r[0][1]==="s"?"s":r[5]>0?"m":"j", d:r[1], a:+r[2]||0, f:r[3], p:r[4], r:r[5], n:r[6], g:r[8] })), my=unitOf(l)?.e||0, near=x=>my>0&&Math.abs(x.a-my)<=Math.max(1,my*.03);
+  const has=t=>all.filter(x=>x.t===t).length; if(!rtSt.pick && !has(rtSt.t)) rtSt.t=["s","j","m"].find(has)||rtSt.t;
+  const T=all.filter(x=>x.t===rtSt.t), S=T.filter(near), useSame=rtSt.same&&my>0&&S.length>0, L=useSame?S:T;
+  const foot=`<div class="sub" style="margin-top:10px">국토교통부 실거래가 · 최근 3년 · 신고된 거래 기준${D.state==="loading"?`<br>⏳ 자료를 모으는 중입니다 (${D.pct||0}%). 빠진 거래가 있을 수 있습니다.`:""}</div>`;
+  if(!all.length) return void(B.innerHTML=`<div class="sub">${D.state==="none"?"이 지역은 아직 실거래가를 모으지 않습니다.":D.state==="loading"?"자료를 모으는 중입니다. 조금 뒤 다시 열어 주세요.":"최근 3년 동안 이 지번에서 신고된 거래가 없습니다.<br>단독·다가구 주택은 국토교통부가 지번을 공개하지 않아 나오지 않습니다."}</div>${D.state==="ok"?"":foot}`);
+  const v=x=>x.t==="m"? x.p+x.r*100 : x.p, hi=L.length>1? L.reduce((a,b)=>v(b)>v(a)?b:a) : null, lo=L.length>1? L.reduce((a,b)=>v(b)<v(a)?b:a) : null, diff=hi&&lo&&v(hi)!==v(lo);
+  let y=""; const show=rtSt.more?L:L.slice(0,8);
+  B.innerHTML=`<div class="rtt">${["s","j","m"].map(t=>`<button class="seg ${rtSt.t===t?"on":""}" data-rt="${t}">${RT[t]} ${has(t)}</button>`).join("")}${my&&S.length&&S.length<T.length?`<label><input type="checkbox" id="rtSame" ${useSame?"checked":""}> 같은 면적만 (${rtAr(my)})</label>`:""}</div>
+    ${diff?`<div class="rtm"><span>3년 내 최고</span><b>${esc(rtPrice(hi.p,hi.r))}</b><small>${rtDay(hi.d)}</small></div><div class="rtm"><span>3년 내 최저</span><b>${esc(rtPrice(lo.p,lo.r))}</b><small>${rtDay(lo.d)}</small></div>`:""}
+    ${L.length?"":`<div class="sub">신고된 ${RT[rtSt.t]} 거래가 없습니다.</div>`}
+    ${show.map(x=>{ const yy=x.d.slice(0,4), head=yy!==y?`<div class="rty">${yy}년 계약</div><div class="rtr h"><span>계약일</span><span>전용</span><span>층</span><span>${x.t==="m"?"보증금 / 월세":"가격"}</span></div>`:""; y=yy;
+      return head+`<div class="rtr ${!useSame&&near(x)?"same":""}"><span>${x.d.slice(4,6)}.${x.d.slice(6)}</span><span>${rtAr(x.a)}</span><span>${x.f?esc(x.f)+"층":"-"}</span><span>${diff&&x===hi?'<i style="background:#FEE2E2;color:#DC2626">최고</i>':""}${diff&&x===lo?'<i style="background:#DBEAFE;color:#1D4ED8">최저</i>':""}${x.g==="직거래"||x.g==="갱신"?`<i style="background:#F3F4F6;color:#4B5563">${x.g}</i>`:""}${esc(rtPrice(x.p,x.r))}</span></div>`; }).join("")}
+    ${L.length>show.length?`<button class="btn ghost block" id="rtMore" style="margin-top:10px">실거래가 더보기 (${L.length-show.length}건)</button>`:""}${foot}`;
+  B.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{ rtSt.t=b.dataset.rt; rtSt.pick=true; rtSt.more=false; rtDraw(l); });
+  if($("#rtSame")) $("#rtSame").onchange=e=>{ rtSt.same=e.target.checked; rtSt.more=false; rtDraw(l); }; if($("#rtMore")) $("#rtMore").onclick=()=>{ rtSt.more=true; rtDraw(l); };
+}
 async function loadRates(){ const { data, error }=await sb.rpc("ratings_get"); if(error||!data) return false; const c=JSON.stringify(data)!==JSON.stringify(rateMap); rateMap=data; return c; }
 function bindRate(l){ const b=$("#rateBox"); if(!b) return; b.innerHTML=rateBoxH(l);
   b.querySelectorAll("[data-rs]").forEach(e=>e.onclick=async()=>{ if(b.dataset.busy) return; b.dataset.busy=1; const v=+e.dataset.rs, n=v===rateOf(l).mine? 0 : v; // 같은 별을 다시 누르면 취소
@@ -1791,7 +1829,7 @@ function itemHtml(r){
         <div class="a">${esc(addrLine(l))}</div>
         <div class="p">${esc(dealLabel(l))}</div>
         <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${areaShort(l)} · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${parkShort(l)}${l.dirL?` · ${esc(l.dirL)}`:""}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
-        ${rateH(l)}
+        ${rateH(l)}${rtLine(l)}
       </div>${statusPanel(l)}</div>`;
 }
 let gridObs=null;
@@ -1856,7 +1894,7 @@ function sideItem(r){
         <div class="st">${esc(title(l))}</div>
         <div class="sm">${areaShort(l)} · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""}${l.year?` · ${l.year%100}년식`:""}</div>
         <div class="sm">${esc(addrLine(l))}</div>
-        ${rateH(l)}
+        ${rateH(l)}${rtLine(l)}
       </div></div>`;
 }
 let view = "list", lastList = [], map = null, layer = null, meMarker = null, fitted = false;
@@ -2057,6 +2095,7 @@ function openDetail(id){
       <div id="bldKv">${kv("엘리베이터", elevDetail(l))}${kv("주차", parkDetail(l))}</div>
       ${kv("출처", l.source||"-")}
     </div>
+    <div class="sect"><h4>실거래가</h4><div id="rtBox"><div class="sub">조회 중…</div></div></div>
     <div class="sect"><h4>공시가격 · 공시지가</h4><div class="gs" id="gsBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
     <div class="sect"><h4>토지 정보</h4><div class="gs" id="ldBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
     <div class="sect"><h4>건축물 정보</h4><div class="gs" id="bdBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
@@ -2084,9 +2123,9 @@ function openDetail(id){
   $("#modal").querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.cp;
     const ok=await copyText(k==="road"? l.road : k==="jibun"? l.address : `도로명: ${l.road}\n지번: ${l.address}`);
     toast(ok? (k==="road"?"도로명 주소를 복사했습니다":k==="jibun"?"지번 주소를 복사했습니다":"도로명·지번 주소를 모두 복사했습니다") : "복사하지 못했습니다"); });
-  unitOne(l).then(()=>{ const x=$("#areaKv"); if(x && openId===l.id) x.innerHTML=areaKv(l); });
+  unitOne(l).then(()=>{ const x=$("#areaKv"); if(x && openId===l.id){ x.innerHTML=areaKv(l); rtDraw(l); } });
   bldOne(l).then(()=>{ const x=$("#bldKv"); if(x && openId===l.id) x.innerHTML=kv("엘리베이터", elevDetail(l))+kv("주차", parkDetail(l)); });
-  loadGongsi(l, $("#gsBox")); loadBuilding(l, $("#bdBox")); loadLand(l, $("#ldBox"));
+  rtOpen(l); loadGongsi(l, $("#gsBox")); loadBuilding(l, $("#bdBox")); loadLand(l, $("#ldBox"));
   $("#modal").querySelectorAll(".photos img").forEach(im=>im.onclick=()=>{ const lb=document.createElement("div"); lb.className="lightbox"; lb.innerHTML=`<img src="${im.src}">`; lb.onclick=()=>lb.remove(); document.body.appendChild(lb); });
   if(ed){
     $("#dEdit").onclick=()=>openForm(r);
