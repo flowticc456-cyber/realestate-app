@@ -669,7 +669,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "44";
+const APP_VER = "45";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -922,6 +922,48 @@ async function leaveOpen(){
     try{ localStorage.clear(); }catch(e){} try{ await sb.auth.signOut({ scope:"local" }); }catch(e){} location.replace(location.pathname); };
 }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-leave]")) leaveOpen(); });
+/* ---------- 플레이스토어 테스터 모집 (앱과 같음): 다 모일 때까지 들어오면 바로 보인다 ---------- */
+let TS=null, tsShown=false;
+const tsProg=(n,g)=>`<div style="display:flex;justify-content:space-between;font-size:13px;margin:12px 0 6px"><b style="color:var(--primary)">지금까지 ${+n}명</b><span style="color:var(--sub)">목표 ${+g}명</span></div><div style="height:8px;border-radius:9px;background:#E5E7EB;overflow:hidden"><div style="height:100%;border-radius:9px;background:var(--primary);width:${Math.min(100,Math.round(100*n/(g||1)))}%"></div></div>`;
+const tsInstall=()=>!!(TS&&TS.email&&TS.link&&!TS.done);
+function testerBar(){
+  if(!TS||demoOn) return ""; const gather=me.isAdmin&&!TS.link, ins=tsInstall(); if(!TS.ask&&!ins&&!gather) return "";
+  return `<div class="card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">${gather?"🚀 플레이스토어 테스터 모으는 중":ins?"🚀 플레이스토어에서 설치해 주세요":"🚀 플레이스토어 출시, 도와주세요"}</div><button class="mini p" data-tester="${gather?"admin":"pop"}">${gather?"명단 보기":ins?"방법 보기":"참여하기"}</button></div>${ins?"":tsProg(TS.n,TS.goal)}</div>`;
+}
+async function testerLoad(){
+  if(demoOn||!me) return; const { data, error }=await sb.rpc("tester_me"); if(error||!data) return;
+  const k=JSON.stringify(data)!==JSON.stringify(TS); TS=data; if(k) refresh();
+  if(!tsShown && (TS.ask||tsInstall()) && !$("#admPop")){ tsShown=true; testerPop(); }
+}
+function testerPop(){
+  if(tsInstall()){
+    const d=admPop("플레이스토어에서 설치해 주세요",`<p style="line-height:1.6;margin:0 0 8px">구글 승인이 났습니다. <b>안드로이드폰에서</b> 아래 순서대로 해 주세요.</p><ol style="line-height:1.7;padding-left:20px;margin:0 0 12px"><li>폰에서 설치 링크를 열고 '테스터 되기'를 누릅니다.</li><li>그 화면은 그대로 두고, 지금 쓰는 매물링 앱을 지웁니다.</li><li>다시 그 화면으로 돌아가 플레이스토어 링크로 설치합니다.</li><li>쓰던 아이디로 로그인합니다. 매물은 그대로 있습니다.</li></ol><div class="sub">참여한 주소: ${esc(TS.email)}<br>폰에 이 계정이 로그인돼 있어야 합니다. 설치 후 14일 동안은 지우지 말아 주세요.</div><a class="btn primary block" style="display:block;box-sizing:border-box;margin-top:14px;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(TS.link)}">설치 링크 열기</a><button class="btn ghost block" id="tsDone" style="margin-top:8px">설치했어요</button>`);
+    d.querySelector("#tsDone").onclick=async()=>{ if(await admCall("tester_done",{},"감사합니다!")!==null){ closeAdm(); testerLoad(); } }; return;
+  }
+  if(TS.email){
+    const d=admPop("참여해 주셔서 감사합니다 🙏",`<p style="line-height:1.6"><b>${esc(TS.email)}</b><br><br>지금은 하실 일이 없습니다. 앱은 그대로 쓰시면 됩니다.<br>구글 승인이 나면 이 자리에 설치 링크가 뜹니다.</p><button class="btn primary block" id="tsOk">확인</button><button class="btn ghost block" id="tsOut" style="margin-top:8px">참여 취소</button>`);
+    d.querySelector("#tsOk").onclick=closeAdm; d.querySelector("#tsOut").onclick=async()=>{ if(await admCall("tester_leave",{},"취소했습니다")!==null){ closeAdm(); testerLoad(); } }; return;
+  }
+  if(!TS.ask) return;
+  const d=admPop("플레이스토어 출시, 도와주세요 🙏",`<p style="line-height:1.6;margin:0">플레이스토어에 정식 출시하려면 테스터 12명 이상이 14일 동안 참여해야 합니다. 안드로이드폰에서 쓰는 지메일 주소만 적어 주시면 됩니다.</p>${tsProg(TS.n,TS.goal)}
+    <label class="f">지메일 주소</label><input class="inp" id="tsM" type="email" autocomplete="email" inputmode="email" placeholder="예: hong@gmail.com"><button class="btn primary block" id="tsGo" style="margin-top:12px">참여하기</button><button class="btn ghost block" id="tsNo" style="margin-top:8px">나중에</button>
+    <div class="sub" style="margin-top:10px">주소는 폰의 플레이스토어 → 오른쪽 위 프로필에 나옵니다. 플레이스토어 출시 테스트에만 쓰고, 출시가 끝나면 지웁니다. 운영자가 구글 테스터 명단에 등록합니다.</div>`);
+  d.querySelector("#tsNo").onclick=closeAdm; const go=d.querySelector("#tsGo"), inp=d.querySelector("#tsM");
+  inp.onkeydown=e=>{ if(e.key==="Enter") go.click(); };
+  go.onclick=async()=>{ go.disabled=true; const r=await admCall("tester_join",{ p_email:inp.value.trim() }); go.disabled=false; if(r===null) return; await testerLoad(); testerPop(); };
+}
+async function testerAdmin(){ // 총관리자: 모인 명단
+  const { data, error }=await sb.rpc("admin_testers"), B=$("#admTest"); if(!B) return; if(error){ B.innerHTML=`<div class="card">불러오지 못했습니다: ${esc(error.message)}</div>`; return; }
+  const L=data.list; if(TS&&TS.n!==L.length) TS.n=L.length;
+  B.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>플레이스토어 테스터</h3>${tsProg(L.length,data.goal)}<div class="sub">다 모일 때까지 회원이 앱이나 웹을 켜면 참여 안내가 바로 뜹니다.</div>${L.length?`<button class="btn primary block" id="taCopy" style="margin:12px 0 6px">주소 모두 복사</button>`:""}
+    ${L.map(t=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F1F2F6"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(t.name)}</b>${t.office?` · ${esc(t.office)}`:""} ${t.done?tagH("설치함","#10B981"):""}<div class="sub" style="margin:2px 0 0">${esc(t.email)} · ${esc(agoMin(t.at))}</div></div><button class="mini" data-td="${+t.id}">빼기</button></div>`).join("")||'<div class="empty" style="padding:20px 0">아직 참여한 사람이 없습니다.</div>'}</div>
+  <div class="card"><h3>카톡으로 받은 주소 넣기</h3><label class="f">이름</label><input class="inp" id="taN" maxlength="40"><label class="f">지메일 주소</label><input class="inp" id="taM" type="email" autocomplete="off"><button class="btn primary block" id="taAdd" style="margin-top:12px">명단에 넣기</button></div>`;
+  const q=x=>B.querySelector(x);
+  if(q("#taCopy")) q("#taCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(L.map(t=>t.email).join(", ")); toast(`주소 ${L.length}개를 복사했습니다`); }catch(e){ toast("복사하지 못했습니다"); } };
+  B.querySelectorAll("[data-td]").forEach(b=>b.onclick=async()=>{ const t=L.find(x=>x.id==b.dataset.td); if(confirm(`${t.name} (${t.email})님을 명단에서 뺄까요?`) && await admCall("admin_tester_del",{ p_id:t.id },"뺐습니다")!==null) testerAdmin(); });
+  q("#taAdd").onclick=async()=>{ if(await admCall("admin_tester_add",{ p_name:q("#taN").value.trim(), p_email:q("#taM").value.trim() },"넣었습니다")!==null) testerAdmin(); };
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-tester]"); if(!b) return; if(b.dataset.tester==="admin"){ admOffice=null; admTab="testers"; location.hash="#/admin"; } else testerPop(); });
 // 총관리자가 들어오면 탈퇴한 회원의 사진·서류 파일을 마저 지운다
 async function wipeFiles(){
   const { data }=await sb.from("wipe_files").select("bucket,path").limit(500); if(!data||!data.length) return;
@@ -1025,6 +1067,7 @@ function renderHome(){
   ${me.id==="admin"? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">${me.officeId?`🏢 ${esc(me.office)} 사무소를 보고 있습니다`:"🏢 볼 부동산을 골라 주세요"}</div><a class="mini p" href="#/admin" style="text-decoration:none">${me.officeId?"다른 부동산 보기":"부동산 고르기"}</a></div>`:""}
   ${me.pending? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">🙋 가입 승인을 기다리는 신청이 ${me.pending}건 있습니다</div><a class="mini p" href="${me.isAdmin?"#/admin":"#/me"}" style="text-decoration:none">확인하기</a></div>`:""}
   ${demoOn?`<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:700;line-height:1.5">👀 둘러보기 중입니다. 모두 예시 매물이고, 바꾼 내용은 저장되지 않습니다.</div><button class="mini p" data-demo-end>마치기</button></div>`:""}
+  ${testerBar()}
   ${(c=>c.a||c.d? `<div class="card fxbar"><b>🧹 매물 정리가 필요해요</b><div>${c.a?`<a class="mini" href="#/fix/addr">📍 주소 확인 ${c.a}건 ›</a>`:""}${c.d?`<a class="mini" href="#/fix/dup">👯 중복 매물 ${c.d}묶음 ›</a>`:""}</div></div>`:"")(fixCount())}
   <div class="h-stats">
     <div class="h-stat" data-go="all"><div class="k"><i style="background:#EAF2FF">🏠</i>진행 중 매물</div><div class="v">${act.length.toLocaleString()}<small>건</small></div><div class="d">사무소 전체</div></div>
@@ -1349,7 +1392,7 @@ function bindTeam(){
 const won0=n=>(+n||0).toLocaleString();
 const OST={ pending:["승인 대기","#F97316"], active:["이용 중","#10B981"], stopped:["이용 정지","#EF4444"] };
 let OV=null, admTab="offices", admOffice=null, admQ="", admMade=0;
-const MERR={ "has listings":"등록한 매물이 있는 계정은 삭제할 수 없습니다","no office":"부동산을 먼저 정해 주세요","exists":"같은 이름의 부동산이 이미 있습니다","not empty":"회원이나 매물이 남아 있어 삭제할 수 없습니다","bad sa":"서버용 비밀 키 파일이 아닙니다","bad app":"매물링 앱의 google-services.json 파일이 아닙니다","other project":"두 파일이 서로 다른 Firebase 프로젝트의 것입니다","bad text":"제목은 60자, 내용은 500자까지 쓸 수 있습니다","no one":"받을 사람이 없습니다","boss approves":"담당자는 그 부동산의 대표자가 승인합니다","short":"비밀번호는 6자 이상입니다","empty":"이름을 입력해 주세요","signup":"admin 아이디가 없습니다. 먼저 admin 아이디로 회원가입해 주세요" };
+const MERR={ "bad email":"지메일 주소를 다시 확인해 주세요","used":"이미 등록된 주소입니다","not allowed":"승인된 회원만 참여할 수 있습니다", "has listings":"등록한 매물이 있는 계정은 삭제할 수 없습니다","no office":"부동산을 먼저 정해 주세요","exists":"같은 이름의 부동산이 이미 있습니다","not empty":"회원이나 매물이 남아 있어 삭제할 수 없습니다","bad sa":"서버용 비밀 키 파일이 아닙니다","bad app":"매물링 앱의 google-services.json 파일이 아닙니다","other project":"두 파일이 서로 다른 Firebase 프로젝트의 것입니다","bad text":"제목은 60자, 내용은 500자까지 쓸 수 있습니다","no one":"받을 사람이 없습니다","boss approves":"담당자는 그 부동산의 대표자가 승인합니다","short":"비밀번호는 6자 이상입니다","empty":"이름을 입력해 주세요","signup":"admin 아이디가 없습니다. 먼저 admin 아이디로 회원가입해 주세요" };
 async function admCall(fn,args,msg){ const { data, error }=await sb.rpc(fn,args); if(error){ toast(MERR[error.message]||"처리하지 못했습니다: "+error.message); return null; } if(msg) toast(msg); return data??true; }
 const tagH=(t,c)=>`<span class="badge" style="background:${c}1a;color:${c}">${t}</span>`;
 const agoDay=t=>{ if(!t) return "기록 없음"; const d=Math.floor((Date.now()-Date.parse(t))/864e5); return d<1?"오늘":d<2?"어제":`${d}일 전`; };
@@ -1403,16 +1446,17 @@ function admDraw(){
         ${os.map(x=>{ const [sn,sc]=OST[x.status], w=x.members.filter(bossWait).length; return `<div class="or" data-o="${x.id}"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b> ${tagH(sn,sc)} ${late(x)?tagH("기간 지남","#EF4444"):""} ${w&&x.status==="active"?tagH(`승인 대기 ${w}`,"#F97316"):""} ${OV.viewing===x.id&&OV.me_master?tagH("보는 중","#0059DB"):""}<small>회원 ${x.members.filter(m=>m.approved).length}명 · 매물 ${won0(x.listings)}건 · ${x.fee?`월 ${won0(x.fee)}원`:"요금 미정"}${x.paid_until?` · ${x.paid_until}까지`:""}</small></div>${x.members.some(bossWait)?`<button class="mini p" data-bz="${x.members.find(bossWait).id}">확인·승인</button>`:""}<i>›</i></div>`; }).join("")||'<div class="empty" style="padding:26px 0">찾는 부동산이 없습니다.</div>'}</div>`
       : admTab==="members"? `<div class="card"><div style="display:flex;gap:10px;margin-bottom:8px"><input class="inp" id="admQ" placeholder="이름·아이디·연락처·부동산으로 찾기" value="${esc(admQ)}"></div>${mTable(all.filter(m=>hit(m.name+m.login_id+(m.phone||"")+(OV.offices.find(x=>x.id===m.office_id)?.name||""))),true)}</div>`
       : admTab==="push"? `<div id="admPush"><div class="card">불러오는 중…</div></div>`
+      : admTab==="testers"? `<div id="admTest"><div class="card">불러오는 중…</div></div>`
       : `<div id="admKeys"><div class="card">불러오는 중…</div></div>`;
     P.innerHTML=`<div class="page-title">부동산 관리</div>${master}
     <div class="card" style="margin-bottom:14px"><div class="stat st4"><div><b>${act.length}</b><span>이용 중 부동산</span></div><div><b>${all.length}</b><span>전체 회원</span></div><div><b style="${wait?"color:#F97316":""}">${wait}</b><span>대표자 승인 대기</span></div><div><b>${won0(act.reduce((n,x)=>n+x.fee,0))}</b><span>월 요금 합계(원)</span></div></div></div>
-    <div class="tabs" style="margin-bottom:14px">${[["offices","부동산"],["members","전체 회원"],["push","푸시 알림"],["keys","API 키"]].map(([k,t])=>`<button class="seg ${admTab===k?"on":""}" data-at="${k}">${t}</button>`).join("")}</div>${body}`;
+    <div class="tabs" style="margin-bottom:14px">${[["offices","부동산"],["members","전체 회원"],["push","푸시 알림"],["keys","API 키"],["testers","테스터"]].map(([k,t])=>`<button class="seg ${admTab===k?"on":""}" data-at="${k}">${t}</button>`).join("")}</div>${body}`;
     if($("#mkMaster")) $("#mkMaster").onclick=mkMaster;
     P.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{ admTab=b.dataset.at; admQ=""; admDraw(); });
     P.querySelectorAll("[data-o]").forEach(x=>x.onclick=()=>{ admOffice=x.dataset.o; admQ=""; admDraw(); scrollTo(0,0); });
     if($("#oNew")) $("#oNew").onclick=()=>{ const n=prompt("추가할 부동산 이름"); if(n&&n.trim()) admCall("admin_office_create",{ p_name:n.trim() },"추가했습니다. 대표자가 같은 이름으로 가입하면 승인해 주세요").then(admLoad); };
     if(admTab==="keys") admKeys();
-    if(admTab==="push") admPush();
+    if(admTab==="push") admPush(); if(admTab==="testers") testerAdmin();
   }
   P.querySelectorAll("[data-bz]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); bizPop([...OV.offices.flatMap(x=>x.members),...OV.none].find(m=>m.id===b.dataset.bz)); });
   P.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>memberPop([...OV.offices.flatMap(x=>x.members),...OV.none].find(m=>m.id===b.dataset.ed)));
@@ -1625,6 +1669,7 @@ async function start(){
   if(me.id==="admin" && !me.officeId && !location.hash.startsWith("#/admin")) location.hash="#/admin";
   route();
   subscribe();
+  testerLoad(); setInterval(testerLoad, 120000);
   const rTick=async()=>{ if(await loadRates()) refresh(); }; rTick(); setInterval(rTick, 30000);
   setTimeout(bldTick, 3000); setInterval(bldTick, 15000);
   setTimeout(fixLocations, 5000); setInterval(fixLocations, 120000);
