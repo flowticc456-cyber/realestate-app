@@ -483,6 +483,7 @@
         <button class="lp-btn big ghost" data-auth="login">로그인</button>
       </div>
       <button class="lp-demo" data-demo>가입 없이 둘러보기 ›</button>
+      <button class="lp-demo" data-tester-open style="margin-left:14px">🚀 테스터 참여 ›</button>
       <div class="lp-dl">
         <a class="lp-store" href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk"><span class="ic">▶</span><span><small>안드로이드</small>앱 내려받기</span></a>
         <span class="lp-store off"><span class="ic"></span><span><small>아이폰</small>웹으로 바로 사용</span></span>
@@ -669,7 +670,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "45";
+const APP_VER = "46";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -924,6 +925,8 @@ async function leaveOpen(){
 document.addEventListener("click",e=>{ if(e.target.closest("[data-leave]")) leaveOpen(); });
 /* ---------- 플레이스토어 테스터 모집 (앱과 같음): 다 모일 때까지 들어오면 바로 보인다 ---------- */
 let TS=null, tsShown=false;
+const tsGuide=`<div style="font-weight:800;margin-top:16px">📱 내 지메일 주소 확인하는 방법</div><div class="sub" style="margin:4px 0 0">폰에서 플레이스토어 앱을 열어 주세요.</div><svg style="display:block;width:100%;max-width:440px;height:auto;margin:10px auto 0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-label="플레이스토어를 열고 오른쪽 위 동그라미를 누르면 지메일 주소가 나옵니다"><rect width="640" height="470" rx="22" fill="#F1F5FB"/><g><rect x="24" y="66" width="284" height="384" rx="26" fill="#fff" stroke="#CBD5E1" stroke-width="3"/><text x="24" y="42" font-size="22" font-weight="800" fill="#0059DB">① 동그라미 누르기</text><rect x="42" y="92" width="186" height="46" rx="23" fill="#EEF2F7"/><text x="62" y="122" font-size="18" fill="#6B7280">앱 및 게임 검색</text><circle cx="266" cy="115" r="19" fill="#0D9488"/><text x="266" y="122" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">홍</text><circle cx="266" cy="115" r="29" fill="none" stroke="#EF4444" stroke-width="5"/><path d="M232 206 L254 156" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/><path d="M240 160 L257 149 L261 169 Z" fill="#EF4444"/><text x="208" y="232" font-size="19" font-weight="800" fill="#EF4444" text-anchor="middle">여기를 누르세요</text><g fill="#E5EAF2"><rect x="46" y="262" width="66" height="66" rx="14"/><rect x="133" y="262" width="66" height="66" rx="14"/><rect x="220" y="262" width="66" height="66" rx="14"/><rect x="46" y="338" width="58" height="10" rx="5"/><rect x="133" y="338" width="58" height="10" rx="5"/><rect x="220" y="338" width="58" height="10" rx="5"/><rect x="46" y="370" width="240" height="56" rx="14"/></g></g><g><rect x="332" y="66" width="284" height="384" rx="26" fill="#94A3B8" stroke="#CBD5E1" stroke-width="3"/><text x="332" y="42" font-size="22" font-weight="800" fill="#0059DB">② 나온 주소 적기</text><rect x="346" y="104" width="256" height="300" rx="20" fill="#fff"/><circle cx="380" cy="158" r="20" fill="#0D9488"/><text x="380" y="165" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">홍</text><text x="410" y="150" font-size="18" font-weight="700" fill="#111827">홍길동</text><text x="410" y="176" font-size="17" fill="#374151">hong@gmail.com</text><rect x="402" y="156" width="162" height="30" rx="8" fill="none" stroke="#EF4444" stroke-width="4"/><text x="474" y="222" font-size="19" font-weight="800" fill="#EF4444" text-anchor="middle">이 주소입니다</text><g fill="#E5EAF2"><rect x="368" y="250" width="22" height="22" rx="6"/><rect x="404" y="255" width="150" height="12" rx="6"/><rect x="368" y="296" width="22" height="22" rx="6"/><rect x="404" y="301" width="120" height="12" rx="6"/><rect x="368" y="342" width="22" height="22" rx="6"/><rect x="404" y="347" width="140" height="12" rx="6"/></g></g></svg>`;
+const tsMail=v=>{ v=v.trim().replace(/\s/g,""); return v&&!v.includes("@")? v+"@gmail.com" : v; };
 const tsProg=(n,g)=>`<div style="display:flex;justify-content:space-between;font-size:13px;margin:12px 0 6px"><b style="color:var(--primary)">지금까지 ${+n}명</b><span style="color:var(--sub)">목표 ${+g}명</span></div><div style="height:8px;border-radius:9px;background:#E5E7EB;overflow:hidden"><div style="height:100%;border-radius:9px;background:var(--primary);width:${Math.min(100,Math.round(100*n/(g||1)))}%"></div></div>`;
 const tsInstall=()=>!!(TS&&TS.email&&TS.link&&!TS.done);
 function testerBar(){
@@ -933,7 +936,7 @@ function testerBar(){
 async function testerLoad(){
   if(demoOn||!me) return; const { data, error }=await sb.rpc("tester_me"); if(error||!data) return;
   const k=JSON.stringify(data)!==JSON.stringify(TS); TS=data; if(k) refresh();
-  if(!tsShown && (TS.ask||tsInstall()) && !$("#admPop")){ tsShown=true; testerPop(); }
+  if(!tsShown && location.hash!=="#tester" && (TS.ask||tsInstall()) && !$("#admPop")){ tsShown=true; testerPop(); }
 }
 function testerPop(){
   if(tsInstall()){
@@ -947,11 +950,29 @@ function testerPop(){
   if(!TS.ask) return;
   const d=admPop("플레이스토어 출시, 도와주세요 🙏",`<p style="line-height:1.6;margin:0">플레이스토어에 정식 출시하려면 테스터 12명 이상이 14일 동안 참여해야 합니다. 안드로이드폰에서 쓰는 지메일 주소만 적어 주시면 됩니다.</p>${tsProg(TS.n,TS.goal)}
     <label class="f">지메일 주소</label><input class="inp" id="tsM" type="email" autocomplete="email" inputmode="email" placeholder="예: hong@gmail.com"><button class="btn primary block" id="tsGo" style="margin-top:12px">참여하기</button><button class="btn ghost block" id="tsNo" style="margin-top:8px">나중에</button>
-    <div class="sub" style="margin-top:10px">주소는 폰의 플레이스토어 → 오른쪽 위 프로필에 나옵니다. 플레이스토어 출시 테스트에만 쓰고, 출시가 끝나면 지웁니다. 운영자가 구글 테스터 명단에 등록합니다.</div>`);
+    ${tsGuide}<div class="sub" style="margin-top:10px">플레이스토어 출시 테스트에만 쓰고, 출시가 끝나면 지웁니다. 운영자가 구글 테스터 명단에 등록합니다.</div>`);
   d.querySelector("#tsNo").onclick=closeAdm; const go=d.querySelector("#tsGo"), inp=d.querySelector("#tsM");
   inp.onkeydown=e=>{ if(e.key==="Enter") go.click(); };
-  go.onclick=async()=>{ go.disabled=true; const r=await admCall("tester_join",{ p_email:inp.value.trim() }); go.disabled=false; if(r===null) return; await testerLoad(); testerPop(); };
+  go.onclick=async()=>{ go.disabled=true; const r=await admCall("tester_join",{ p_email:tsMail(inp.value) }); go.disabled=false; if(r===null) return; await testerLoad(); testerPop(); };
 }
+// 로그인 없이 참여: 참여 번호를 알면 누구나 주소를 넣을 수 있다 (…/app/#tester)
+function testerOpen(){
+  if(demoOn) return; let code="";
+  const d=admPop("테스터 참여",`<p style="line-height:1.6;margin:0">로그인하지 않아도 됩니다. 안내받은 참여 번호를 적어 주세요.</p><label class="f">참여 번호</label><input class="inp" id="toC" inputmode="numeric" maxlength="12" autocomplete="off"><button class="btn primary block" id="toGo" style="margin-top:12px">확인</button>`);
+  const box=d.querySelector(".auth-sheet"), ask=async a=>{ const { data, error }=await sb.rpc("tester_open",a); if(error||!data){ toast("연결하지 못했습니다. 잠시 뒤 다시 해 주세요"); return null; }
+    const m={ code:"참여 번호가 다릅니다", wait:"번호를 여러 번 틀렸습니다. 10분 뒤 다시 해 주세요", bad:"지메일 주소를 다시 확인해 주세요", used:"이미 등록된 주소입니다", full:"테스터가 모두 모였습니다. 감사합니다!" }[data.r]; if(m) toast(m); return data; };
+  const c=d.querySelector("#toC"), g=d.querySelector("#toGo"); c.focus(); c.onkeydown=e=>{ if(e.key==="Enter") g.click(); };
+  g.onclick=async()=>{ if(!c.value.trim()) return; g.disabled=true; const r=await ask({ p_code:c.value.trim() }); g.disabled=false; if(!r||r.r!=="ok") return; code=c.value.trim(); form(r,""); };
+  const form=(r,done)=>{ const full=r.n>=r.goal; box.innerHTML=`<button class="auth-x" aria-label="닫기">✕</button><h2 style="margin:0 0 10px;font-size:20px">플레이스토어 출시, 도와주세요 🙏</h2>${done?`<div style="background:#ECFDF5;color:#047857;font-weight:800;border-radius:14px;padding:12px 14px;margin-bottom:10px;overflow-wrap:anywhere">✅ ${esc(done)} 등록했습니다. 감사합니다!</div>`:""}
+    <p style="line-height:1.6;margin:0">${full?"테스터가 모두 모였습니다. 감사합니다!":"플레이스토어에 정식 출시하려면 테스터 12명 이상이 14일 동안 참여해야 합니다. 안드로이드폰에서 쓰는 지메일 주소를 적어 주세요."}</p>${tsProg(r.n,r.goal)}
+    ${r.link?`<a class="btn primary block" style="display:block;box-sizing:border-box;margin-top:14px;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(r.link)}">설치 링크 열기</a>`:""}
+    ${full?"":`<label class="f">이름</label><input class="inp" id="toN" maxlength="40" autocomplete="name"><label class="f">지메일 주소</label><input class="inp" id="toM" type="text" inputmode="email" autocapitalize="off" autocomplete="email" placeholder="예: hong@gmail.com"><button class="btn primary block" id="toAdd" style="margin-top:12px">${done?"한 명 더 넣기":"테스터 넣기"}</button>${tsGuide}<div class="sub" style="margin-top:10px">플레이스토어 출시 테스트에만 쓰고, 출시가 끝나면 지웁니다. 운영자가 구글 테스터 명단에 등록합니다.</div>`}`;
+    box.scrollTop=0; box.querySelector(".auth-x").onclick=closeAdm; if(full) return;
+    const n=box.querySelector("#toN"), m=box.querySelector("#toM"), a=box.querySelector("#toAdd"); m.onkeydown=e=>{ if(e.key==="Enter") a.click(); };
+    a.onclick=async()=>{ if(!n.value.trim()) return toast("이름을 적어 주세요"); const mail=tsMail(m.value); if(!mail) return toast("지메일 주소를 적어 주세요"); a.disabled=true; const x=await ask({ p_code:code, p_name:n.value.trim(), p_email:mail }); a.disabled=false; if(x&&x.r==="ok") form(x,mail); else if(x&&x.r==="full") form(x,""); }; };
+}
+document.addEventListener("click",e=>{ if(e.target.closest("[data-tester-open]")) testerOpen(); });
+addEventListener("hashchange",()=>{ if(location.hash==="#tester") testerOpen(); });
 async function testerAdmin(){ // 총관리자: 모인 명단
   const { data, error }=await sb.rpc("admin_testers"), B=$("#admTest"); if(!B) return; if(error){ B.innerHTML=`<div class="card">불러오지 못했습니다: ${esc(error.message)}</div>`; return; }
   const L=data.list; if(TS&&TS.n!==L.length) TS.n=L.length;
@@ -961,7 +982,7 @@ async function testerAdmin(){ // 총관리자: 모인 명단
   const q=x=>B.querySelector(x);
   if(q("#taCopy")) q("#taCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(L.map(t=>t.email).join(", ")); toast(`주소 ${L.length}개를 복사했습니다`); }catch(e){ toast("복사하지 못했습니다"); } };
   B.querySelectorAll("[data-td]").forEach(b=>b.onclick=async()=>{ const t=L.find(x=>x.id==b.dataset.td); if(confirm(`${t.name} (${t.email})님을 명단에서 뺄까요?`) && await admCall("admin_tester_del",{ p_id:t.id },"뺐습니다")!==null) testerAdmin(); });
-  q("#taAdd").onclick=async()=>{ if(await admCall("admin_tester_add",{ p_name:q("#taN").value.trim(), p_email:q("#taM").value.trim() },"넣었습니다")!==null) testerAdmin(); };
+  q("#taAdd").onclick=async()=>{ if(await admCall("admin_tester_add",{ p_name:q("#taN").value.trim(), p_email:tsMail(q("#taM").value) },"넣었습니다")!==null) testerAdmin(); };
 }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-tester]"); if(!b) return; if(b.dataset.tester==="admin"){ admOffice=null; admTab="testers"; location.hash="#/admin"; } else testerPop(); });
 // 총관리자가 들어오면 탈퇴한 회원의 사진·서류 파일을 마저 지운다
@@ -2873,7 +2894,7 @@ async function uploadPhotos(files, onProgress){
 
 $("#addBtn").onclick=()=>openForm(null);
 $("#bAdd").onclick=()=>openForm(null);
-start();
+start(); if(location.hash==="#tester") testerOpen();
 </script>
 </body>
 </html>
