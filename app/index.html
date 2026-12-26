@@ -298,6 +298,7 @@
   .mine-row .info{flex:1;min-width:0;cursor:pointer}
   .mine-row .info .t{font-weight:800;font-size:15px}
   .mine-row .info .s{font-size:12.5px;color:var(--sub);margin-top:2px}
+  .lp-demo{display:inline-block;margin:14px 0 2px;padding:6px 2px;border:0;background:none;color:var(--primary);font-weight:800;font-size:16px;cursor:pointer}
   .lvbtn{display:block;margin:14px auto 0;border:0;background:none;color:var(--sub);font-size:13px;text-decoration:underline}
   .fxbar{margin-top:14px} .fxbar>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .fxbar a{text-decoration:none;color:var(--text)}
   .fxwarn{display:block;margin-top:10px;padding:11px 14px;border-radius:12px;background:#FFF7ED;color:#C2410C;font-weight:800;font-size:14px;text-decoration:none}
@@ -481,6 +482,7 @@
         <button class="lp-btn big" data-auth="signup">무료로 시작하기</button>
         <button class="lp-btn big ghost" data-auth="login">로그인</button>
       </div>
+      <button class="lp-demo" data-demo>가입 없이 둘러보기 ›</button>
       <div class="lp-dl">
         <a class="lp-store" href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk"><span class="ic">▶</span><span><small>안드로이드</small>앱 내려받기</span></a>
         <span class="lp-store off"><span class="ic"></span><span><small>아이폰</small>웹으로 바로 사용</span></span>
@@ -667,7 +669,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "43";
+const APP_VER = "44";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -680,7 +682,7 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkVe
 const SB_URL = "https://ddunlnoplhrqdlgjdvis.supabase.co";
 const SB_KEY = "sb_publishable_VYQmOm1F9H1ymVz2_O6jeg_AqM4-niy"; // 공개용 키 (권한은 서버 규칙이 지킴)
 const EMAIL_DOMAIN = "ikkeullim.app";
-const sb = supabase.createClient(SB_URL, SB_KEY);
+let sb = supabase.createClient(SB_URL, SB_KEY);
 
 const DEALS = { SALE: "매매", JEONSE: "전세", MONTHLY: "월세" };
 const SOURCES = ["온하우스", "당근", "매물지", "기타"];
@@ -887,11 +889,14 @@ const idleGet = () => { let v=0; try{ v=+localStorage.getItem("lastActive")||0; 
 const idleOver = () => { const t=idleGet(); return t>0 && Date.now()-t>=IDLE_MS; };
 let idleBusy = false;
 async function idleOut(){
+  if(demoOn) return location.replace(location.pathname);
   if(idleBusy) return; idleBusy=true;
   await sb.auth.signOut({ scope:"local" }); // 이 브라우저만 로그아웃 (앱 로그인은 그대로)
   try{ localStorage.removeItem("lastActive"); }catch(e){}
   location.reload();
 }
+let demoOn=false;
+function idleTouch0(){ const n=Date.now(); idleMem=n; try{ localStorage.setItem("lastActive", n); }catch(e){} }
 function idleTouch(){
   if(me && idleOver()) return idleOut();
   const n=Date.now(); idleMem=n;
@@ -900,9 +905,10 @@ function idleTouch(){
 ["pointerdown","keydown","wheel","touchstart"].forEach(ev=>addEventListener(ev, idleTouch, { passive:true, capture:true }));
 setInterval(()=>{ if(me && idleOver()) idleOut(); }, 30000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && me && idleOver()) idleOut(); });
-async function logout(){ await pushOff(); await sb.auth.signOut(); location.reload(); }
+async function logout(){ if(demoOn) return location.replace(location.pathname); await pushOff(); await sb.auth.signOut(); location.reload(); }
 /* ---------- 회원 탈퇴 (앱과 같음) ---------- */
 async function leaveOpen(){
+  if(demoOn) return void admPop("회원 탈퇴","<p style=\"line-height:1.6\">지금은 둘러보기 중이라 지울 계정이 없습니다. 가입한 뒤에는 여기서 바로 탈퇴할 수 있습니다.</p>");
   const { data:i, error }=await sb.rpc("leave_info"); if(error||!i) return toast("불러오지 못했습니다. 잠시 뒤 다시 해 주세요");
   if(i.admin) return void admPop("회원 탈퇴",'<p>총관리자 계정은 탈퇴할 수 없습니다.</p>');
   if(i.boss && i.others>0 && !i.boss2) return void admPop("회원 탈퇴",`<p>함께 쓰는 직원이 ${+i.others}명 있습니다. 내 정보의 직원 목록에서 이용을 중지한 뒤 탈퇴해 주세요.</p>`);
@@ -1018,6 +1024,7 @@ function renderHome(){
   </section>
   ${me.id==="admin"? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">${me.officeId?`🏢 ${esc(me.office)} 사무소를 보고 있습니다`:"🏢 볼 부동산을 골라 주세요"}</div><a class="mini p" href="#/admin" style="text-decoration:none">${me.officeId?"다른 부동산 보기":"부동산 고르기"}</a></div>`:""}
   ${me.pending? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">🙋 가입 승인을 기다리는 신청이 ${me.pending}건 있습니다</div><a class="mini p" href="${me.isAdmin?"#/admin":"#/me"}" style="text-decoration:none">확인하기</a></div>`:""}
+  ${demoOn?`<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:700;line-height:1.5">👀 둘러보기 중입니다. 모두 예시 매물이고, 바꾼 내용은 저장되지 않습니다.</div><button class="mini p" data-demo-end>마치기</button></div>`:""}
   ${(c=>c.a||c.d? `<div class="card fxbar"><b>🧹 매물 정리가 필요해요</b><div>${c.a?`<a class="mini" href="#/fix/addr">📍 주소 확인 ${c.a}건 ›</a>`:""}${c.d?`<a class="mini" href="#/fix/dup">👯 중복 매물 ${c.d}묶음 ›</a>`:""}</div></div>`:"")(fixCount())}
   <div class="h-stats">
     <div class="h-stat" data-go="all"><div class="k"><i style="background:#EAF2FF">🏠</i>진행 중 매물</div><div class="v">${act.length.toLocaleString()}<small>건</small></div><div class="d">사무소 전체</div></div>
@@ -1542,7 +1549,7 @@ async function pushTick(){
   data.forEach(n=>{ if(pushOk()) try{ const x=new Notification(n.title,{ body:n.body, icon:"logo.png", tag:"n"+n.id }); x.onclick=()=>{ window.focus(); if(me) openNotices(); x.close(); }; }catch(e){} });
   if(me){ toast("🔔 "+data[data.length-1].title); loadUnread(); }
 }
-async function pushLoop(login){ clearInterval(pushT); if(login) await pushOn(); pushTick(); pushT=setInterval(pushTick, 20000); }
+async function pushLoop(login){ if(demoOn) return clearInterval(pushT); clearInterval(pushT); if(login) await pushOn(); pushTick(); pushT=setInterval(pushTick, 20000); }
 async function loadUnread(){ const { data }=await sb.rpc("my_notices"); if(!data) return []; unread=data.filter(n=>!n.read).length; const b=$("#bellN"); b.textContent=unread>99?"99+":unread; b.classList.toggle("hidden",!unread); return data; }
 const agoMin=t=>{ const m=Math.floor((Date.now()-Date.parse(t))/6e4); return m<1?"방금":m<60?`${m}분 전`:m<1440?`${Math.floor(m/60)}시간 전`:fmtDate(Date.parse(t)); };
 async function openNotices(){
@@ -1553,6 +1560,38 @@ async function openNotices(){
   if(unread){ await sb.rpc("notices_read"); unread=0; $("#bellN").classList.add("hidden"); }
 }
 $("#bellBtn").onclick=openNotices;
+/* ---------- 둘러보기: 가입 없이 예시 매물로 써 보기 (앱과 같음). 서버에 아무것도 저장하지 않는다 ---------- */
+function demoClient(){
+  const now=Date.now(), DAY=86400000;
+  const l=(i,name,area,lat,lng,pyeong,rooms,deal,a,b,status,btype,year)=>({ id:"D"+i, owner:"demo", deleted:false, updated_at:new Date(now-i*DAY/2).toISOString(), data:{ id:"D"+i, name, area, lat, lng, pyeong, rooms, bath:rooms>2?2:1, elev:i%3?1:0, deals:[deal], salePrice:deal==="SALE"?a:0, jeonsePrice:deal==="JEONSE"?a:0, deposit:deal==="MONTHLY"?a:0, rent:deal==="MONTHLY"?b:0,
+    source:"", photo:false, photos:[], manager:"김매물", phone:"010-0000-0000", staff:"김매물", memo:"채광 좋고 역에서 가까움", btype, status, year, address:`인천 부평구 ${area} ${10+i}-${i+1}`, sido:"인천광역시", gu:"부평구", createdAt:now-i*DAY, updatedAt:now-i*DAY/2, lk:"거실·주방 분리", dirL:"남향", mgmt:7, needsGeo:false } });
+  const T={ listings:[ l(1,"햇살빌라 301호","부평동",37.4935,126.7215,18,3,"SALE",21500,0,"업로드완료","빌라",2016), l(2,"푸른오피스텔 1204호","부평동",37.4902,126.7241,9,1,"MONTHLY",1000,65,"업로드전","오피스텔 엘유",2021), l(3,"은하주택 202호","십정동",37.4801,126.7032,16,3,"JEONSE",14000,0,"답사 예정","빌라",2012), l(4,"숲속마을 503호","산곡동",37.5012,126.7060,21,3,"SALE",24800,0,"업로드완료","아파트",2018),
+      l(5,"가온빌 401호","청천동",37.5148,126.7032,17,3,"SALE",18900,0,"업로드전","빌라",2014), l(6,"다온하우스 105호","갈산동",37.5121,126.7236,13,2,"MONTHLY",2000,55,"업로드완료","빌라",2015), l(7,"한결타워 802호","삼산동",37.5189,126.7398,24,3,"JEONSE",27000,0,"업로드전","아파트",2019), l(8,"도담빌라 203호","부개동",37.4899,126.7382,15,2,"SALE",13900,0,"업로드완료","빌라",2011) ],
+    customers:[], profiles:[{ id:"demo", login_id:"demo", name:"김매물", phone:"010-0000-0000", office:"한빛공인중개사", approved:true }] };
+  const Q=t=>{ const st={ f:[] }, tb=T[t]||(T[t]=[]);
+    const run=()=>{ const hit=r=>st.f.every(([k,c,v])=>k==="eq"? r[c]===undefined||r[c]===v : k==="in"? v.includes(r[c]) : k==="gt"? r[c]>v : true);
+      if(st.ins){ [].concat(st.ins).forEach(x=>{ const r={ deleted:false, updated_at:new Date().toISOString(), ...x }, i=tb.findIndex(y=>y.id&&y.id===r.id); i<0? tb.push(r) : tb[i]={ ...tb[i], ...r }; }); return { data:null, error:null }; }
+      const h=tb.filter(hit); if(st.upd){ h.forEach(r=>Object.assign(r, st.upd, { updated_at:new Date().toISOString() })); return { data:null, error:null }; } if(st.del){ T[t]=tb.filter(r=>!hit(r)); return { data:null, error:null }; }
+      const out=st.rg? h.slice(st.rg[0], st.rg[1]+1) : h; return { data:JSON.parse(JSON.stringify(st.one? out[0]||null : out)), error:null }; };
+    const p={ then:(a,b)=>Promise.resolve(run()).then(a,b), insert:x=>(st.ins=x,p), upsert:x=>(st.ins=x,p), update:x=>(st.upd=x,p), delete:()=>(st.del=1,p), eq:(c,v)=>(st.f.push(["eq",c,v]),p), in:(c,v)=>(st.f.push(["in",c,v]),p), gt:(c,v)=>(st.f.push(["gt",c,v]),p), range:(a,b)=>(st.rg=[a,b],p), maybeSingle:()=>(st.one=1,p), single:()=>(st.one=1,p) };
+    return p; };
+  const from=t=>{ const q=Q(t), px=new Proxy({}, { get:(_,k)=>k==="then"? q.then : (...a)=>{ if(["insert","upsert","update","delete","eq","in","gt","range","maybeSingle","single"].includes(k)) q[k](...a); return px; } }); return px; };
+  const no={ data:null, error:{ message:"둘러보기 중에는 할 수 없습니다" } };
+  const rpc=async(n,a={})=>{ const r=T.listings.find(x=>x.id===a.p_id);
+    if(n==="my_state") return { data:{ approved:true, member_ok:true, is_admin:false, is_boss:false, role:"staff", has_biz:true, office:"한빛공인중개사", office_id:"demo", office_status:"active", pending:0 }, error:null };
+    if(n==="team_list") return { data:[{ id:"demo", login_id:"demo", name:"김매물", phone:"010-0000-0000", approved:true, role:"staff" }], error:null };
+    if(n==="ratings_get") return { data:T.rate||{}, error:null };
+    if(n==="rate_listing"){ T.rate={ ...(T.rate||{}), [a.p_id]:[a.p_stars, a.p_stars?1:0, a.p_stars] }; return { data:T.rate[a.p_id], error:null }; }
+    if(n==="set_listing_status"){ if(r){ r.data={ ...r.data, status:a.p_status, staff:a.p_staff }; r.updated_at=new Date().toISOString(); } return { data:null, error:null }; }
+    if(n==="listings_keep"){ T.listings=T.listings.filter(x=>!a.p_drop.includes(x.id)); return { data:a.p_drop.length, error:null }; }
+    if(n==="my_notices") return { data:[], error:null };
+    return /^(gongsi_key|bld_key|notices_read|device_)/.test(n)? { data:null, error:null } : no; };
+  const ch={ on:()=>ch, subscribe:()=>ch };
+  return { from, rpc, channel:()=>ch, removeChannel:()=>{}, storage:{ from:()=>({ upload:async()=>no, list:async()=>({ data:[], error:null }), remove:async()=>no, download:async()=>no }) },
+    auth:{ getSession:async()=>({ data:{ session:{ user:{ id:"demo", email:"demo@demo" } } } }), signOut:async()=>({}), updateUser:async()=>no, onAuthStateChange:()=>({}) } };
+}
+async function demoStart(){ demoOn=true; sb=demoClient(); idleTouch0(); history.replaceState(null,"",location.pathname+"#/"); document.body.style.overflow=""; await start(); window.scrollTo(0,0); }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-demo]")) demoStart(); if(e.target.closest("[data-demo-end]")) logout(); });
 async function start(){
   const { data:{ session } } = await sb.auth.getSession();
   if(!session){ $("#auth").classList.remove("hidden"); $("#main").classList.add("hidden"); setAuthMode(false);
