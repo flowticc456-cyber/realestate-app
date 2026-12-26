@@ -1,4 +1,4 @@
-name: Build Play Store # 3
+name: Build Play Store # 4
 on:
   push:
     branches: [main]
@@ -19,7 +19,7 @@ jobs:
         with: { gradle-version: '8.11.1' }
       - name: Unpack
         run: |
-          unzip -q -o native.zip -d native
+          unzip -q -o ${{ hashFiles('native-next.zip') != '' && 'native-next.zip' || 'native.zip' }} -d native
           echo "APP_VERSION=$((GITHUB_RUN_NUMBER + 1000))" >> "$GITHUB_ENV"
       - name: Load secrets
         env:
@@ -50,6 +50,17 @@ jobs:
         env:
           DEMO_BUILD: '1'
         run: gradle assembleRelease --no-daemon && cp app/build/outputs/apk/release/app-release.apk ../demo.apk
+      - name: Build old direct APK
+        working-directory: native
+        continue-on-error: true
+        env:
+          DEMO_BUILD: '1'
+          STORE_BUILD: ''
+          APP_VERSION: '1'
+        run: |
+          mkdir -p ../shots
+          gradle clean assembleRelease --no-daemon > "$RUNNER_TEMP/direct.log" 2>&1 && cp app/build/outputs/apk/release/app-release.apk ../old.apk
+          { grep '^e: ' "$RUNNER_TEMP/direct.log"; tail -15 "$RUNNER_TEMP/direct.log"; } > ../shots/direct_log.txt || true
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
