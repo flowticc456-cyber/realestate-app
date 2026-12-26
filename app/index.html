@@ -667,7 +667,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "42";
+const APP_VER = "43";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -809,7 +809,7 @@ const DOCS = {
 <h4>3. 위치 정보</h4>앱에서 ‘현재 위치’를 쓰면 주변 매물과 거리를 보여 주는 데만 사용하고, 이동 기록으로 저장하지 않습니다. 주소와 주변 시설을 찾을 때 좌표가 카카오에 전달됩니다. 위치 권한은 휴대폰 설정에서 언제든 끌 수 있습니다.
 <h4>4. 보관 기간과 삭제</h4>탈퇴 시까지 보관합니다. 탈퇴하면 계정과 개인정보는 바로, 사진·서류 파일은 30일 안에 삭제합니다. 법령이 보관을 요구하는 경우에는 그 기간 동안 보관합니다.
 <h4>5. 제3자 제공</h4>회원의 동의 없이 외부에 제공하거나 판매하지 않습니다. 서비스 운영자는 고객 지원과 사무소 관리를 위해 사무소의 회원·매물 정보를 볼 수 있습니다. 사업자등록증은 제출한 본인과 운영자만 볼 수 있습니다.
-<h4>6. 처리 위탁과 외부 서비스</h4>데이터 저장(Supabase), 지도·주소 검색(카카오), 공시가격·건축물대장 조회(국토교통부), 알림 전송(Google Firebase). 모든 통신은 암호화됩니다.
+<h4>6. 처리 위탁과 외부 서비스</h4>데이터 저장(Supabase), 지도·주소 검색(카카오), 공시가격·건축물대장 조회(국토교통부), 알림 전송(Google Firebase), 사진 속 글자 인식(Google ML Kit, 사진은 휴대폰 안에서만 처리하고 성능 진단 정보만 전송). 모든 통신은 암호화됩니다.
 <h4>7. 문의</h4>운영자 윤도현, flowticc456@gmail.com`]
 };
 document.addEventListener("click", e => { const a=e.target.closest("[data-doc]"); if(!a) return; e.preventDefault(); const d=DOCS[a.dataset.doc]; $("#docTitle").textContent=d[0]; $("#docBody").innerHTML=d[1].replace(/\n/g,"<br>"); $("#docOv").classList.remove("hidden"); document.body.style.overflow="hidden"; });
