@@ -460,49 +460,41 @@
   .calc .out .kv{border-color:#E9E5FF}
   .calc .big{font-size:20px;font-weight:900;color:var(--primary)}
   .gs{background:#F8FAFC;border-radius:14px;padding:4px 14px}
+  /* 로딩 화면 · 로그인 전 첫 화면 (앱과 같음) */
+  .st-hero,#splash{background:linear-gradient(180deg,#0A2463,#0059DB 50%,#2D8CFF);color:#fff;overflow:hidden}
+  .st-hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center} .st-hero canvas,#splash canvas{position:absolute;inset:0;width:100%;height:100%}
+  #splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;transition:opacity .35s} #splash.out{opacity:0;pointer-events:none}
+  .st-logo{position:relative;margin:auto;padding:40px 20px 24px;text-align:center} .st-logo span{display:inline-flex;width:116px;height:116px;border-radius:36px;background:#fff;align-items:center;justify-content:center;box-shadow:0 0 70px 26px rgba(255,255,255,.34)} .st-logo img{width:112px;height:112px;border-radius:34px}
+  .st-logo h1,.st-logo b{display:block;margin:34px 0 8px;font-size:36px;line-height:1.2;font-weight:900;color:#fff;letter-spacing:0} .st-logo p{margin:0;font-size:16px;color:rgba(255,255,255,.88);font-weight:500}
+  .st-act{position:relative;width:100%;max-width:420px;padding:0 24px max(22px,env(safe-area-inset-bottom));box-sizing:border-box} .st-b{display:block;width:100%;height:56px;border-radius:16px;border:1.5px solid rgba(255,255,255,.7);background:none;color:#fff;font-family:inherit;font-size:17px;font-weight:800;margin-top:10px;cursor:pointer} .st-b.w{background:#fff;color:var(--primary);border-color:#fff} .st-b:hover{filter:brightness(.96)} .st-b:focus-visible,.st-l>*:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .st-l{display:flex;justify-content:center;flex-wrap:wrap;margin-top:12px} .st-l>*{border:0;background:none;color:rgba(255,255,255,.94);font-family:inherit;font-size:14px;font-weight:700;padding:9px 11px;cursor:pointer;text-decoration:none;white-space:nowrap}
+  #authSeg,#authSub,#authOv .auth-sheet>p.sub:last-child{display:none}
+  .st-w{position:relative;height:120px;display:flex;align-items:center} .st-w i{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:stR .8s linear infinite} @keyframes stR{to{transform:rotate(360deg)}}
+  @media(max-width:400px){ .st-l>*{padding:9px 7px;font-size:13px} } @media(prefers-reduced-motion:reduce){ .st-w i{animation-duration:2.4s} }
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="불러오는 중"><canvas aria-hidden="true"></canvas><div class="st-logo"><span><img src="logo.png" alt=""></span><b>매물링</b><p>우리 사무소의 모든 매물, 하나로 연결</p></div><div class="st-w"><i></i></div></div>
+<script>
+// 이어진 점들: 로딩 화면과 첫 화면이 함께 쓰는 배경
+function stDots(c){ const w=c.clientWidth, h=c.clientHeight; if(!w) return; const k=Math.min(2,devicePixelRatio||1); c.width=w*k; c.height=h*k; const g=c.getContext("2d"); g.scale(k,k); let r=11; const rnd=()=>(r=(r*16807)%2147483647)/2147483647; for(let i=0;i<9;i++) rnd();
+  const n=Math.round(Math.min(120,Math.max(46,w*h/7500))), near=Math.min(150,Math.max(66,w*.17)), p=Array.from({length:n},()=>[rnd()*w,rnd()*h,1+rnd()*1.8,rnd()]);
+  g.lineWidth=1; p.forEach((a,i)=>p.slice(i+1).forEach(b=>{ const d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(d<near){ g.strokeStyle=`rgba(255,255,255,${.15*(1-d/near)})`; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); } }));
+  p.forEach(a=>{ [[3,.08],[1,.25+.5*a[3]]].forEach(([m,o])=>{ g.fillStyle=`rgba(255,255,255,${o*(a[1]>h*.4?.45:1)})`; g.beginPath(); g.arc(a[0],a[1],a[2]*m,0,7); g.fill(); }); }); }
+stDots(document.querySelector("#splash canvas"));
+addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas"); if(c) stDots(c); });
+(()=>{ const t0=Date.now(); const off=()=>{ const s=document.getElementById("splash"); if(!s||s.classList.contains("out")) return; const c=document.querySelector("#stHero canvas"); if(c) stDots(c); setTimeout(()=>{ s.classList.add("out"); setTimeout(()=>s.remove(),400); },Math.max(0,700-(Date.now()-t0))); };
+  addEventListener("DOMContentLoaded",()=>{ const L=["auth","main","pending"].map(i=>document.getElementById(i)), ok=()=>L.some(e=>e&&!e.classList.contains("hidden")); if(ok()) return off(); const m=new MutationObserver(()=>{ if(ok()){ m.disconnect(); off(); } }); L.forEach(e=>e&&m.observe(e,{attributes:true,attributeFilter:["class"]})); setTimeout(off,9000); }); })();
+</script>
 
 <!-- ================= 첫 화면(소개) + 로그인 / 회원가입 ================= -->
 <section id="auth" class="hidden">
  <div class="lp">
-  <nav class="lp-nav"><div class="lp-in">
-    <a class="lp-brand" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false"><span class="lp-logo"><img src="logo.png" alt=""></span>매물링</a>
-    <div class="lp-links"><a href="#lpF">기능</a><a href="#lpH">사용 방법</a><a href="#lpP">요금</a><a href="#lpQ">자주 묻는 질문</a></div>
-    <div class="lp-cta"><button class="lp-btn ghost" data-auth="login">로그인</button><button class="lp-btn" data-auth="signup">무료로 시작</button></div>
-  </div></nav>
-
-  <header class="lp-hero"><div class="lp-in lp-hero-in">
-    <div class="lp-copy">
-      <span class="lp-badge">공인중개사 전용 스마트 매물 관리 솔루션</span>
-      <h1 aria-label="매물링 - 우리 사무소의 모든 매물, 하나로 연결">우리 사무소의 모든 매물,<br><em>하나로 연결.</em></h1>
-      <p>매물장 사진 한 장이면 매물이 등록되고, 지도에서 가격별로 한눈에 봅니다.<br>직원 모두가 앱과 웹에서 같은 매물을 실시간으로 함께 씁니다.</p>
-      <div class="lp-hero-cta">
-        <button class="lp-btn big" data-auth="signup">무료로 시작하기</button>
-        <button class="lp-btn big ghost" data-auth="login">로그인</button>
-      </div>
-      <button class="lp-demo" data-demo>가입 없이 둘러보기 ›</button>
-      <button class="lp-demo" data-tester-open style="margin-left:14px">🚀 테스터 참여 ›</button>
-      <div class="lp-dl">
-        <a class="lp-store" href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk"><span class="ic">▶</span><span><small>안드로이드</small>앱 내려받기</span></a>
-        <span class="lp-store off"><span class="ic"></span><span><small>아이폰</small>웹으로 바로 사용</span></span>
-      </div>
-    </div>
-    <div class="lp-visual" aria-hidden="true">
-      <div class="phone"><div class="scr">
-        <div class="ph-top"><span>매물 지도</span><span class="ph-chip">전체 · 매매 · 전세 · 월세</span></div>
-        <div class="ph-map">
-          <span class="pin p1">매매 1.5억</span><span class="pin p2 j">전세 9천</span><span class="pin p3 m">500/45</span><span class="pin p4">매매 2.3억</span>
-          <span class="clu c1">12</span><span class="clu c2">7</span><span class="me"></span>
-        </div>
-        <div class="ph-card"><div class="ph-img"></div><div><b>신축 투룸 · 방2 화1</b><span>부평동 · 엘베 · 남향</span><em>매매 1억 5,800</em></div></div>
-        <div class="ph-card"><div class="ph-img b"></div><div><b>아파트 25평 · 방3 화2</b><span>주안동 · 주차가능</span><em class="j">전세 2억 1천</em></div></div>
-      </div></div>
-      <div class="float f1"><b>📷 매물장 사진 인식</b><span>표 한 장 → 매물 32개 등록</span></div>
-      <div class="float f2"><b>🏦 대출 계산</b><span>디딤돌 · 생애최초 80%</span></div>
-    </div>
-  </div></header>
+  <header class="st-hero" id="stHero"><canvas aria-hidden="true"></canvas>
+    <div class="st-logo"><span><img src="logo.png" alt=""></span><h1 aria-label="매물링 - 우리 사무소의 모든 매물, 하나로 연결">매물링</h1><p>우리 사무소의 모든 매물, 하나로 연결</p></div>
+    <div class="st-act"><button class="st-b w" data-auth="login">로그인</button><button class="st-b" data-auth="signup">회원가입</button>
+      <div class="st-l"><button data-demo>가입 없이 둘러보기</button><button data-tester-open>테스터 참여</button><a href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk">안드로이드 앱 받기</a></div></div>
+  </header>
 
   <section class="lp-sec" id="lpF"><div class="lp-in">
     <p class="lp-eyebrow">기능</p><h2>공인중개사 매물 관리, 필요한 건 다 넣었습니다</h2>
@@ -516,36 +508,14 @@
     </div>
   </div></section>
 
-  <section class="lp-sec alt" id="lpH"><div class="lp-in">
-    <p class="lp-eyebrow">사용 방법</p><h2>3단계면 시작합니다</h2>
-    <div class="lp-steps">
-      <div><span>1</span><h3>사무소로 가입</h3><p>대표자는 사업자등록증으로 사무소를 등록하고, 담당자는 사무소 이름으로 가입합니다. 대표자는 운영자가, 담당자는 대표자가 승인해요.</p></div>
-      <div><span>2</span><h3>매물 올리기</h3><p>매물장을 찍거나 직접 입력하세요. 사진은 웹에서는 끌어다 놓기만 하면 됩니다.</p></div>
-      <div><span>3</span><h3>지도에서 보고 브리핑</h3><p>손님 조건에 맞는 매물을 지도에서 고르고, 대출 계산까지 그 자리에서 보여주세요.</p></div>
-    </div>
-  </div></section>
-
-  <section class="lp-sec" id="lpP"><div class="lp-in">
-    <p class="lp-eyebrow">요금</p><h2>지금은 무료로 써 보세요</h2>
-    <div class="lp-price">
-      <div class="lp-plan on"><span class="tag">베타</span><h3>무료 체험</h3><div class="amt">0<small>원</small></div><ul><li>매물·사진 무제한 등록</li><li>앱 + 웹 동시 사용</li><li>지도 · 사진 인식 · 대출 계산 전부</li><li>직원 계정 여러 개</li></ul><button class="lp-btn block" data-auth="signup">무료로 시작하기</button></div>
-      <div class="lp-plan"><span class="tag gray">정식 출시</span><h3>사무소 요금제</h3><div class="amt sm">월 이용료</div><ul><li>정식 출시 전에 미리 안내합니다</li><li>베타 사용자는 데이터 그대로 이어서 사용</li><li>자동 결제 전 반드시 동의를 받습니다</li></ul><button class="lp-btn block ghost" data-auth="login">로그인</button></div>
-    </div>
-  </div></section>
-
   <section class="lp-sec alt" id="lpQ"><div class="lp-in lp-faq">
     <p class="lp-eyebrow">자주 묻는 질문</p><h2>궁금한 점</h2>
     <details><summary>아이폰에서도 쓸 수 있나요?</summary><p>네. 아이폰은 사파리에서 이 주소로 접속해 로그인하면 됩니다. 공유 버튼 → ‘홈 화면에 추가’를 누르면 앱처럼 쓸 수 있어요.</p></details>
     <details><summary>앱과 웹의 매물이 같은가요?</summary><p>같은 계정, 같은 매물입니다. 한쪽에서 고치면 다른 쪽에도 몇 초 안에 반영됩니다.</p></details>
     <details><summary>다른 사무소가 우리 매물을 볼 수 있나요?</summary><p>아니요. 가입 승인을 받은 우리 사무소 직원만 볼 수 있습니다.</p></details>
     <details><summary>매물장 사진 인식은 어떤 걸 읽나요?</summary><p>엑셀·한글 표를 찍은 사진, 손글씨 매물장 모두 읽습니다. 못 읽은 줄은 따로 표시돼서 직접 고칠 수 있어요.</p></details>
+    <details><summary>요금이 있나요?</summary><p>지금은 무료 체험 기간입니다. 유료로 바뀔 때는 요금을 미리 안내하고, 동의하신 경우에만 결제합니다.</p></details>
     <details><summary>가입하면 바로 쓸 수 있나요?</summary><p>대표자는 사업자등록증을 내고 운영자의 승인을, 담당자는 사무소 대표자의 승인을 받으면 바로 쓸 수 있습니다.</p></details>
-  </div></section>
-
-  <section class="lp-final"><div class="lp-in">
-    <h2>오늘 매물, 오늘 지도에 올리세요</h2>
-    <p>가입은 1분이면 끝납니다.</p>
-    <button class="lp-btn big white" data-auth="signup">무료로 시작하기</button>
   </div></section>
 
   <footer class="lp-foot"><div class="lp-in">
@@ -670,7 +640,7 @@
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "46";
+const APP_VER = "47";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
