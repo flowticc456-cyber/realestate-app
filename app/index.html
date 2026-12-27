@@ -606,7 +606,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
       <button class="pill" id="pRooms">방크기</button>
       <div class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
-        <input class="inp" id="q" placeholder="매물명·주소·메모·담당자 검색">
+        <input class="inp" id="q" placeholder="매물명·주소·건물종류·담당자 검색">
       </div>
     </div>
     <div class="tabs" id="srcTabs"></div>
@@ -647,7 +647,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "52";
+const APP_VER = "53";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1822,7 +1822,7 @@ function matches(r){
   if(srcTab==="내 매물" && !isMine(r)) return false;
   if(srcTab!=="전체" && srcTab!=="내 매물" && l.source!==srcTab) return false;
   const q=$("#q").value.trim();
-  if(q && ![l.name,l.address,l.road,l.memo,l.manager,l.source,l.area].some(v=>(v||"").includes(q))) return false;
+  if(q && !textHit(l, q, [l.name,l.address,l.road,l.memo,l.manager,l.source,l.area])) return false;
   return true;
 }
 function filterActive(){ return JSON.stringify({...F,sold:false})!==JSON.stringify({...emptyFilter(),sold:false}); }
@@ -2414,6 +2414,14 @@ function kindReg(l){ const b=l.btype||""; return /오피/.test(b)? "OFFI" : /아
 function kindOf(l){
   const b=bldOf(l), fl=b?.f||0, reg=kindReg(l), pick=s=>{ if(s.size<2) return [...s][0]; return s.has("OFFI")&&reg==="OFFI"? "OFFI" : [...s].find(k=>k!=="OFFI"); };
   return pick(kindIn(unitMap.get(unitKey(l))?.u, fl)) || pick(kindIn(b?.u, fl)) || reg;
+}
+/* 검색: 띄어 쓴 말마다 글자 또는 건물종류가 맞으면 통과. "부평동 아파트"처럼 섞어 써도 된다 (앱과 같음) */
+const KWORD={ VILLA:["빌라","다세대","다세대주택","연립","연립주택"], HOUSE:["단독","단독주택","다가구","다가구주택"], APT:["아파트"], OFFI:["오피스텔","오피"], ETC:["상가","기타","상가·기타","근생","근린생활","근린생활시설","사무실"] };
+const kindWord=w=>Object.keys(KWORD).find(k=>KWORD[k].includes(w));
+function textHit(l, q, fields){
+  q=q.trim(); const has=w=>fields.some(v=>(v||"").toLowerCase().includes(w.toLowerCase()));
+  if(!q || (has(q) && !kindWord(q))) return true;
+  return q.split(/\s+/).every(w=>{ const k=kindWord(w); return k? kindOf(l)===k || (l.name||"").includes(w) : has(w); });
 }
 const kindName=k=>(KINDS.find(x=>x[0]===k)||["",""])[1];
 const kindsText=a=>KINDS.filter(x=>a.includes(x[0])).map(x=>x[1]).join("·");
