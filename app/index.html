@@ -466,7 +466,7 @@
   #splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;transition:opacity .35s} #splash.out{opacity:0;pointer-events:none}
   .st-logo{position:relative;margin:auto;padding:40px 20px 24px;text-align:center} .st-logo span{display:inline-flex;width:116px;height:116px;border-radius:36px;background:#fff;align-items:center;justify-content:center;box-shadow:0 0 70px 26px rgba(255,255,255,.34)} .st-logo img{width:112px;height:112px;border-radius:34px}
   .st-logo h1,.st-logo b{display:block;margin:34px 0 8px;font-size:36px;line-height:1.2;font-weight:900;color:#fff;letter-spacing:0} .st-logo p{margin:0;font-size:16px;color:rgba(255,255,255,.88);font-weight:500}
-  .st-act{position:relative;width:100%;max-width:420px;padding:0 24px max(22px,env(safe-area-inset-bottom));box-sizing:border-box} .st-b{display:block;width:100%;height:56px;border-radius:16px;border:1.5px solid rgba(255,255,255,.7);background:none;color:#fff;font-family:inherit;font-size:17px;font-weight:800;margin-top:10px;cursor:pointer} .st-b.w{background:#fff;color:var(--primary);border-color:#fff} .st-b:hover{filter:brightness(.96)} .st-b:focus-visible,.st-l>*:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .st-act{position:relative;width:100%;max-width:420px;padding:0 24px max(22px,env(safe-area-inset-bottom));box-sizing:border-box} .st-b{display:block;width:100%;height:56px;border-radius:16px;border:1.5px solid rgba(255,255,255,.7);background:none;color:#fff;font-family:inherit;font-size:17px;font-weight:800;margin-top:10px;cursor:pointer} .st-b.w{background:#fff;color:var(--primary);border-color:#fff} .st-b.k{background:#FEE500;border-color:#FEE500;color:#191919} .st-b.k:not(.hidden),.btn.k{display:flex;align-items:center;justify-content:center;gap:8px} .btn.k{background:#FEE500;color:#191919;border-color:#FEE500} .st-b:hover{filter:brightness(.96)} .st-b:focus-visible,.st-l>*:focus-visible{outline:3px solid #fff;outline-offset:2px}
   .st-l{display:flex;justify-content:center;flex-wrap:wrap;margin-top:12px} .st-l>*{border:0;background:none;color:rgba(255,255,255,.94);font-family:inherit;font-size:14px;font-weight:700;padding:9px 11px;cursor:pointer;text-decoration:none;white-space:nowrap}
   #authSeg,#authSub,#authOv .auth-sheet>p.sub:last-child{display:none}
   .st-w{position:relative;height:120px;display:flex;align-items:center} .st-w i{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:stR .8s linear infinite} @keyframes stR{to{transform:rotate(360deg)}}
@@ -496,7 +496,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
  <div class="lp">
   <header class="st-hero" id="stHero"><canvas aria-hidden="true"></canvas>
     <div class="st-logo"><span><img src="logo.png" alt=""></span><h1 aria-label="매물링 - 우리 사무소의 모든 매물, 하나로 연결">매물링</h1><p>우리 사무소의 모든 매물, 하나로 연결</p></div>
-    <div class="st-act"><button class="st-b w" data-auth="login">로그인</button><button class="st-b" data-auth="signup">회원가입</button>
+    <div class="st-act"><button class="st-b w" data-auth="login">로그인</button><button class="st-b" data-auth="signup">회원가입</button><button class="st-b k hidden" data-kakao><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 4C6.8 4 2.6 7.2 2.6 11.2c0 2.6 1.8 4.8 4.4 6.1l-.8 3.1c-.1.4.3.6.6.4l3.700-2.500c.5.1 1 .1 1.500.1 5.200 0 9.400-3.200 9.400-7.200S17.200 4 12 4z"/></svg>카카오로 시작하기</button>
       <div class="st-l"><button data-tester-open>테스터 참여</button><a href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk">안드로이드 앱 받기</a></div></div>
   </header>
 
@@ -535,17 +535,18 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
     <button class="auth-x" id="authX" aria-label="닫기">✕</button>
     <div class="auth-head"><span class="lp-logo lg"><img src="logo.png" alt=""></span><h2 id="authTitle">로그인</h2><p class="sub" id="authSub">담당자 로그인</p></div>
     <div class="seg" id="authSeg"><button data-m="login" class="on">로그인</button><button data-m="signup">회원가입</button></div>
+    <div class="hidden" id="kTop"><p style="line-height:1.6;margin:0 0 10px">카카오 확인이 끝났습니다. 처음 한 번만 아래를 적어 주세요.</p><button class="btn ghost block" id="kOld">이미 쓰던 아이디가 있어요</button></div>
     <div id="aRoleBox" class="hidden">
       <label class="f">가입 유형</label>
       <div class="rolepick" id="aRole"><button type="button" data-r="boss"><b>대표자</b><small>사무소를 새로 등록해요</small></button><button type="button" data-r="staff"><b>담당자</b><small>등록된 사무소의 직원이에요</small></button></div>
     </div>
-    <label class="f">아이디</label>
+    <div id="aCred"><label class="f">아이디</label>
     <input class="inp" id="aId" placeholder="영문·숫자 4~20자" autocomplete="username" autocapitalize="off">
     <label class="f">비밀번호</label>
-    <div class="pwrap"><input class="inp" id="aPw" type="password" placeholder="6자 이상" autocomplete="current-password"><button type="button" class="eye" data-eye="aPw">보기</button></div>
+    <div class="pwrap"><input class="inp" id="aPw" type="password" placeholder="비밀번호" autocomplete="current-password"><button type="button" class="eye" data-eye="aPw">보기</button></div></div>
     <div id="signupFields" class="hidden">
-      <label class="f">비밀번호 확인</label>
-      <input class="inp" id="aPw2" type="password" autocomplete="new-password">
+      <div id="aPw2Box"><label class="f">비밀번호 확인</label>
+      <input class="inp" id="aPw2" type="password" autocomplete="new-password"></div>
       <label class="f" id="aNameL">이름</label>
       <input class="inp" id="aName" placeholder="예: 윤도현">
       <label class="f">연락처</label>
@@ -644,11 +645,11 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "48";
+const APP_VER = "49";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
-    if(v && v!==APP_VER){ location.replace(location.pathname+"?v="+v+location.hash); }
+    if(v && v!==APP_VER && !/[?&](code|error)=/.test(location.search)){ location.replace(location.pathname+"?v="+v+location.hash); }
   }catch(e){}
 }
 checkVer(); setInterval(checkVer, 60000);
@@ -657,7 +658,9 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkVe
 const SB_URL = "https://ddunlnoplhrqdlgjdvis.supabase.co";
 const SB_KEY = "sb_publishable_VYQmOm1F9H1ymVz2_O6jeg_AqM4-niy"; // 공개용 키 (권한은 서버 규칙이 지킴)
 const EMAIL_DOMAIN = "ikkeullim.app";
-let sb = supabase.createClient(SB_URL, SB_KEY);
+const OAUTH_BACK = /[?&](code|error)=/.test(location.search);      // 카카오에서 막 돌아온 상태
+const OAUTH_ERR = new URLSearchParams(location.search).get("error_code") || new URLSearchParams(location.search).get("error") || "";
+let sb = supabase.createClient(SB_URL, SB_KEY, { auth:{ flowType:"pkce" } });
 
 const DEALS = { SALE: "매매", JEONSE: "전세", MONTHLY: "월세" };
 const SOURCES = ["온하우스", "당근", "매물지", "기타"];
@@ -741,6 +744,7 @@ function setAuthMode(s){
   $("#aSwitch").textContent = s? "이미 계정이 있나요?  로그인" : "처음이신가요?  회원가입";
   $("#aErr").textContent = "";
   document.querySelectorAll("#authSeg button").forEach(b=>b.classList.toggle("on", (b.dataset.m==="signup")===s));
+  $("#aPw").placeholder = s? "8자 이상" : "비밀번호";
   $("#aPw").setAttribute("autocomplete", s? "new-password":"current-password");
 }
 $("#aSwitch").onclick = () => setAuthMode(!signup);
@@ -769,24 +773,24 @@ document.querySelectorAll("#authSeg button").forEach(b=> b.onclick = () => setAu
 function openAuth(s){ setAuthMode(s); $("#authOv").classList.remove("hidden"); document.body.style.overflow="hidden"; if(!s) fillLogin(); setTimeout(()=>($("#aId").value? $("#aPw"):$("#aId")).focus(),250); }
 function closeOv(id){ $(id).classList.add("hidden"); if($("#authOv").classList.contains("hidden") && $("#docOv").classList.contains("hidden")) document.body.style.overflow=""; }
 document.querySelectorAll("[data-auth]").forEach(b=> b.addEventListener("click", e => { e.preventDefault(); openAuth(b.dataset.auth==="signup"); }));
-$("#authX").onclick = () => closeOv("#authOv");
+$("#authX").onclick = () => kJoin? kLeave(false) : closeOv("#authOv");
 $("#docX").onclick = () => closeOv("#docOv");
-["#authOv","#docOv"].forEach(id => $(id).addEventListener("click", e => { if(e.target.id===id.slice(1)) closeOv(id); }));
-document.addEventListener("keydown", e => { if(e.key==="Escape"){ if(!$("#docOv").classList.contains("hidden")) closeOv("#docOv"); else if(!$("#authOv").classList.contains("hidden")) closeOv("#authOv"); } });
+["#authOv","#docOv"].forEach(id => $(id).addEventListener("click", e => { if(e.target.id===id.slice(1) && !(kJoin && id==="#authOv")) closeOv(id); }));
+document.addEventListener("keydown", e => { if(e.key==="Escape"){ if(!$("#docOv").classList.contains("hidden")) closeOv("#docOv"); else if(!$("#authOv").classList.contains("hidden") && !kJoin) closeOv("#authOv"); } });
 document.querySelectorAll("[data-eye]").forEach(b=> b.onclick = () => { const i=$("#"+b.dataset.eye); const show=i.type==="password"; i.type=show?"text":"password"; b.textContent=show?"숨기기":"보기"; });
 const DOCS = {
   terms:["이용약관",`<h4>제1조 (목적)</h4>이 약관은 ‘매물링’(이하 서비스)이 공인중개사무소에 제공하는 매물 관리 서비스의 이용 조건을 정합니다.
-<h4>제2조 (가입과 승인)</h4>회원은 아이디·이름·연락처·사무소 이름을 입력해 가입을 신청합니다. 대표자는 사업자등록증을 제출해 운영자의 승인을, 담당자는 사무소 대표자의 승인을 받은 뒤 서비스를 이용합니다. 담당자 계정은 대표자가 관리합니다.
+<h4>제2조 (가입과 승인)</h4>회원은 아이디 또는 카카오 계정으로 이름·연락처·사무소 이름을 입력해 가입을 신청합니다. 대표자는 사업자등록증을 제출해 운영자의 승인을, 담당자는 사무소 대표자의 승인을 받은 뒤 서비스를 이용합니다. 담당자 계정은 대표자가 관리합니다.
 <h4>제3조 (회원의 의무)</h4>회원은 사실에 맞는 매물 정보를 등록해야 하며, 소유자 연락처·현관 비밀번호 등 민감한 정보는 업무 목적으로만 사용합니다.
 <h4>제4조 (요금)</h4>현재는 무료 체험 기간입니다. 유료 전환 시 요금과 결제 방법을 미리 알리고, 회원의 동의를 받은 경우에만 결제합니다.
 <h4>제5조 (서비스 중단)</h4>점검·장애 등으로 서비스가 잠시 중단될 수 있으며, 가능한 한 미리 알립니다.
 <h4>제6조 (탈퇴)</h4>회원은 언제든 앱과 웹의 ‘내 정보 → 회원 탈퇴’에서 직접 탈퇴할 수 있습니다. 탈퇴하면 계정과 개인정보는 바로 삭제되고, 사무소에 다른 직원이 있으면 등록한 매물은 이름·연락처를 지운 뒤 사무소에 남습니다.`],
-  privacy:["개인정보처리방침",`<h4>1. 수집 항목</h4>아이디, 비밀번호(암호화 저장), 이름, 연락처, 사무소 이름, 알림을 보내기 위한 기기 등록값. 대표자는 사업자등록증. 회원이 등록한 매물 정보와 사진, 손님 정보. 매물지 사진에서 글자를 읽지 못한 줄.
+  privacy:["개인정보처리방침",`<h4>1. 수집 항목</h4>아이디, 비밀번호(암호화 저장), 카카오로 가입하거나 연결한 회원은 카카오 회원번호와 닉네임, 이름, 연락처, 사무소 이름, 알림을 보내기 위한 기기 등록값. 대표자는 사업자등록증. 회원이 등록한 매물 정보와 사진, 손님 정보. 매물지 사진에서 글자를 읽지 못한 줄.
 <h4>2. 이용 목적</h4>회원 확인, 가입 승인(사업자등록증은 사무소 확인용), 사무소 내 매물 공유와 담당자 표시, 알림 발송, 글자 인식 개선.
 <h4>3. 위치 정보</h4>앱에서 ‘현재 위치’를 쓰면 주변 매물과 거리를 보여 주는 데만 사용하고, 이동 기록으로 저장하지 않습니다. 주소와 주변 시설을 찾을 때 좌표가 카카오에 전달됩니다. 위치 권한은 휴대폰 설정에서 언제든 끌 수 있습니다.
 <h4>4. 보관 기간과 삭제</h4>탈퇴 시까지 보관합니다. 탈퇴하면 계정과 개인정보는 바로, 사진·서류 파일은 30일 안에 삭제합니다. 법령이 보관을 요구하는 경우에는 그 기간 동안 보관합니다.
 <h4>5. 제3자 제공</h4>회원의 동의 없이 외부에 제공하거나 판매하지 않습니다. 서비스 운영자는 고객 지원과 사무소 관리를 위해 사무소의 회원·매물 정보를 볼 수 있습니다. 사업자등록증은 제출한 본인과 운영자만 볼 수 있습니다.
-<h4>6. 처리 위탁과 외부 서비스</h4>데이터 저장(Supabase), 지도·주소 검색(카카오), 공시가격·건축물대장 조회(국토교통부), 알림 전송(Google Firebase), 사진 속 글자 인식(Google ML Kit, 사진은 휴대폰 안에서만 처리하고 성능 진단 정보만 전송). 모든 통신은 암호화됩니다.
+<h4>6. 처리 위탁과 외부 서비스</h4>데이터 저장(Supabase), 지도·주소 검색과 카카오 로그인(카카오), 공시가격·건축물대장 조회(국토교통부), 알림 전송(Google Firebase), 사진 속 글자 인식(Google ML Kit, 사진은 휴대폰 안에서만 처리하고 성능 진단 정보만 전송). 모든 통신은 암호화됩니다.
 <h4>7. 문의</h4>운영자 윤도현, flowticc456@gmail.com`]
 };
 document.addEventListener("click", e => { const a=e.target.closest("[data-doc]"); if(!a) return; e.preventDefault(); const d=DOCS[a.dataset.doc]; $("#docTitle").textContent=d[0]; $("#docBody").innerHTML=d[1].replace(/\n/g,"<br>"); $("#docOv").classList.remove("hidden"); document.body.style.overflow="hidden"; });
@@ -802,21 +806,22 @@ function authErr(e){
   if(t.includes("already")) return "이미 있는 아이디입니다";
   if(t.includes("invalid login")||t.includes("invalid_credentials")||t.includes("invalid credentials")) return "아이디 또는 비밀번호가 맞지 않습니다";
   if(t.includes("rate")) return "잠시 후 다시 시도해 주세요 (요청이 많습니다)";
-  if(t.includes("password")) return "비밀번호는 6자 이상으로 만들어 주세요";
+  if(t.includes("password")) return "비밀번호는 8자 이상으로 만들어 주세요";
   return "오류: " + (e?.message || "알 수 없음");
 }
 
 $("#aGo").onclick = async () => {
   const id=$("#aId").value.trim().toLowerCase(), pw=$("#aPw").value;
   const err = m => $("#aErr").textContent = m;
-  if(!/^[a-z0-9_]{4,20}$/.test(id)) return err("아이디는 영문·숫자 4~20자입니다");
-  if(pw.length<6) return err("비밀번호는 6자 이상입니다");
+  if(!kJoin && !/^[a-z0-9_]{4,20}$/.test(id)) return err("아이디는 영문·숫자 4~20자입니다");
+  if(!kJoin && !pw) return err("비밀번호를 입력해 주세요");
+  if(!kJoin && signup && pw.length<8) return err("비밀번호는 8자 이상입니다");
   const btn=$("#aGo"); btn.disabled=true; const old=btn.textContent; btn.textContent="잠시만요…";
   try{
     const email = `${id}@${EMAIL_DOMAIN}`;
     if(signup){
       const name=$("#aName").value.trim(), phone=$("#aPhone").value.trim(), office=$("#aOffice").value.trim();
-      if(pw!==$("#aPw2").value) throw {message:"__비밀번호 확인이 다릅니다"};
+      if(!kJoin && pw!==$("#aPw2").value) throw {message:"__비밀번호 확인이 다릅니다"};
       if(!aRole) throw {message:"__대표자인지 담당자인지 골라 주세요"};
       if(!name) throw {message:"__이름을 입력해 주세요"};
       if(phone.replace(/\D/g,"").length<9) throw {message:"__연락처를 정확히 입력해 주세요"};
@@ -827,22 +832,72 @@ $("#aGo").onclick = async () => {
       const ck = await sb.rpc("signup_check",{ p_role:aRole, p_office:office }); if(ck.error) throw ck.error;
       if(ck.data==="taken") throw {message:"__이미 등록된 사무소 이름입니다. 직원이면 담당자로 가입하고, 다른 사무소면 지역을 붙여 주세요 (예: 행운부동산 부평점)"};
       if(ck.data==="none") throw {message:"__등록되지 않은 사무소입니다. 대표자가 먼저 가입했는지, 이름이 똑같은지 확인해 주세요"};
-      const { data, error } = await sb.auth.signUp({ email, password: pw });
-      if(error) throw error;
-      if(!data.session) throw {message:"__서버 설정 대기 중입니다"};
-      const { error: pe } = await sb.from("profiles").insert({ id: data.user.id, login_id: id, name, phone, office, role:aRole });
+      let data = kJoin? { user:kJoin } : null;
+      if(!kJoin){
+        const q = await sb.auth.signUp({ email, password: pw });
+        if(q.error) throw q.error;
+        if(!q.data.session) throw {message:"__서버 설정 대기 중입니다"};
+        data = q.data;
+      }
+      const { error: pe } = await sb.from("profiles").insert({ id: data.user.id, login_id: kJoin? "kakao" : id, name, phone, office, role:aRole });
       if(pe) throw pe;
       if(biz) try{ await sendBiz(data.user.id, biz); }catch(e){ toast("사업자등록증을 올리지 못했습니다. 다음 화면에서 다시 제출해 주세요"); }
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password: pw });
       if(error) throw error;
     }
-    await saveLogin(id, pw);
+    if(kJoin) kForm(null); else await saveLogin(id, pw);
     await start();
   }catch(e){
     err(e?.message?.startsWith("__")? e.message.slice(2) : authErr(e));
   }finally{ btn.disabled=false; btn.textContent=old; }
 };
+
+/* ================= 카카오 로그인 (골라 쓰는 방법. 아이디·비밀번호 로그인은 그대로) ================= */
+let kJoin = null;      // 카카오로 처음 들어와 가입 정보를 적는 중인 사람
+let kakaoOn = false;   // 서버에서 카카오 로그인이 켜져 있는지
+const isKakaoId = id => /^kakao_[0-9a-f]{8}$/.test(id||"");
+const idText = id => isKakaoId(id)? "카카오 로그인" : (id||"");
+const kFlag = (v) => { try{ if(v===undefined) return sessionStorage.getItem("kakaoLink")==="1"; v? sessionStorage.setItem("kakaoLink","1") : sessionStorage.removeItem("kakaoLink"); }catch(e){} return false; };
+const K_OPT = () => ({ redirectTo: location.origin+location.pathname, queryParams:{ scope:"profile_nickname" } });
+async function kakaoCheck(){
+  try{ const r=await fetch(SB_URL+"/auth/v1/settings",{ headers:{ apikey:SB_KEY } }); kakaoOn=!!(await r.json()).external?.kakao; }catch(e){}
+  document.querySelectorAll("[data-kakao]").forEach(b=>b.classList.toggle("hidden",!kakaoOn));
+}
+async function kakaoLogin(){ kFlag(false); try{ sessionStorage.removeItem("kakaoLinking"); }catch(e){} const { error }=await sb.auth.signInWithOAuth({ provider:"kakao", options:K_OPT() }); if(error) toast("카카오를 열지 못했습니다. 잠시 뒤 다시 해 주세요"); }
+async function kakaoLink(){ kFlag(false); try{ sessionStorage.setItem("kakaoLinking","1"); }catch(e){} const { error }=await sb.auth.linkIdentity({ provider:"kakao", options:K_OPT() }); if(error) toast("카카오를 열지 못했습니다. 잠시 뒤 다시 해 주세요"); }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-kakao]")) kakaoLogin(); });
+// 가입 정보 적는 창 (user 가 없으면 원래 창으로)
+function kForm(user){
+  kJoin=user; const on=!!user;
+  $("#kTop").classList.toggle("hidden",!on); ["#aCred","#aPw2Box","#aSaveBox","#aSwitch"].forEach(i=>$(i).classList.toggle("hidden",on));
+  if(!on) return closeOv("#authOv");
+  setAuthMode(true); $("#authTitle").textContent="카카오로 가입"; if(!$("#aName").value) $("#aName").value=user.user_metadata?.name||"";
+  $("#authOv").classList.remove("hidden"); document.body.style.overflow="hidden";
+}
+// 가입하지 않고 나가기. link=true 면 쓰던 아이디로 로그인한 뒤 카카오를 연결한다
+async function kLeave(link){
+  try{ await sb.rpc("kakao_release"); }catch(e){} try{ await sb.auth.signOut({ scope:"local" }); }catch(e){}
+  kForm(null); if(link){ kFlag(true); openAuth(false); toast("쓰던 아이디로 로그인하면 카카오가 연결됩니다"); }
+}
+$("#kOld").onclick=()=>kLeave(true);
+function kakaoBack(){ // 카카오에서 돌아왔을 때 안내
+  if(!OAUTH_BACK) return; history.replaceState(null,"",location.pathname+(location.hash.startsWith("#/")?location.hash:""));
+  let linked=false; try{ linked=sessionStorage.getItem("kakaoLinking")==="1"; sessionStorage.removeItem("kakaoLinking"); }catch(e){}
+  if(!OAUTH_ERR){ if(linked && me) toast("카카오를 연결했습니다. 다음부터 카카오로도 들어올 수 있습니다"); return; }
+  toast(/identity_already_exists/.test(OAUTH_ERR)? "이미 다른 계정에 연결된 카카오입니다" : /access_denied/.test(OAUTH_ERR)? "카카오 로그인을 취소했습니다" : "카카오 로그인을 하지 못했습니다. 다시 해 주세요");
+}
+// 내 정보: 연결·끊기
+async function kakaoCard(){
+  const box=$("#kakaoBox"); if(!box||demoOn||me.id==="admin") return;
+  const { data, error }=await sb.auth.getUserIdentities(); if(error||!$("#kakaoBox")) return;
+  const list=data.identities||[], k=list.find(x=>x.provider==="kakao"), only=isKakaoId(me.id);
+  if(!k && !kakaoOn) return;
+  box.className="card"; box.style.marginTop="14px";
+  box.innerHTML=`<h3>카카오 로그인</h3><div class="sub" style="margin:0 0 10px">${only?"카카오로 로그인하는 계정입니다.":k?"연결되어 있습니다. 아이디와 카카오 둘 다로 들어올 수 있습니다.":"연결하면 다음부터 카카오로도 들어올 수 있습니다. 아이디 로그인도 그대로 됩니다."}</div>${only?"":k?(list.length>1?'<button class="btn ghost block" id="kOff">연결 끊기</button>':""):'<button class="btn k block" id="kOn">카카오 연결하기</button>'}`;
+  if($("#kOn")) $("#kOn").onclick=kakaoLink;
+  if($("#kOff")) $("#kOff").onclick=async()=>{ if(!confirm("카카오 연결을 끊을까요? 아이디·비밀번호로는 계속 들어올 수 있습니다.")) return; const { error }=await sb.auth.unlinkIdentity(k); toast(error?"끊지 못했습니다. 다시 해 주세요":"카카오 연결을 끊었습니다"); kakaoCard(); };
+}
 
 /* 아이디·비밀번호 저장: 아이디는 이 브라우저에, 비밀번호는 브라우저의 비밀번호 관리자에 맡긴다 (페이지에는 저장하지 않음) */
 async function saveLogin(id, pw){
@@ -1274,7 +1329,7 @@ function renderMePage(){
     <div>
       <div class="card">
         <h3>프로필</h3>
-        ${kv("아이디", me.id)}
+        ${kv("아이디", idText(me.id))}
         <label class="f">담당자 이름</label><input class="inp" id="pName" value="${esc(me.name)}">
         <label class="f">연락처</label><input class="inp" id="pPhone" value="${esc(me.phone)}" inputmode="tel" placeholder="010-0000-0000">
         ${kv("사무소", me.office||"-")}
@@ -1282,9 +1337,10 @@ function renderMePage(){
         <button class="btn primary block" id="pSave" style="margin-top:14px">저장</button>
         <div class="sub">앱과 웹에 똑같이 적용됩니다.</div>
       </div>
-      <div class="card" style="margin-top:14px">
+      <div id="kakaoBox"></div>
+      <div class="card${isKakaoId(me.id)?" hidden":""}" style="margin-top:14px">
         <h3>비밀번호 변경</h3>
-        <label class="f">새 비밀번호</label><input class="inp" id="w1" type="password" autocomplete="new-password" placeholder="6자 이상">
+        <label class="f">새 비밀번호</label><input class="inp" id="w1" type="password" autocomplete="new-password" placeholder="8자 이상">
         <label class="f">새 비밀번호 확인</label><input class="inp" id="w2" type="password" autocomplete="new-password">
         <button class="btn ghost block" id="wSave" style="margin-top:14px">변경하기</button>
       </div>
@@ -1314,7 +1370,7 @@ function renderMePage(){
   const P=$("#mePage");
   $("#mOut").onclick=logout;
   bizPickBind("mBiz", me.uid, ()=>{ me.needBiz=false; me.bizNote=""; renderMePage(); });
-  bindTeam(); if(Date.now()-teamAt>5000) loadTeam();
+  kakaoCard(); bindTeam(); if(Date.now()-teamAt>5000) loadTeam();
   $("#mNew").onclick=()=>openForm(null);
   P.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{ mineTab=b.dataset.mt; renderMePage(); });
   P.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
@@ -1355,7 +1411,7 @@ function renderMePage(){
   };
   $("#wSave").onclick=async()=>{
     const a=$("#w1").value, b=$("#w2").value;
-    if(a.length<6) return toast("비밀번호는 6자 이상입니다");
+    if(a.length<8) return toast("비밀번호는 8자 이상입니다");
     if(a!==b) return toast("비밀번호 확인이 다릅니다");
     const { error } = await sb.auth.updateUser({ password:a });
     if(error) return toast("변경 실패: "+error.message);
@@ -1367,7 +1423,7 @@ function renderMePage(){
 let team=[], teamAt=0;
 function teamHtml(){
   const pend=team.filter(x=>!x.approved&&!x.blocked), ok=team.filter(x=>x.approved), off=team.filter(x=>x.blocked);
-  const row=(x,btn)=>`<div class="admin-row"><div style="flex:1;min-width:0"><div class="t">${esc(x.name||"-")}${x.is_boss?' <span class="badge" style="background:#EAF2FF;color:var(--primary)">대표</span>':""}${x.id===me.uid?' <span class="sub">(나)</span>':""}</div><div class="s">아이디 ${esc(x.login_id)} · ${esc(x.phone||"-")}</div></div>${btn}</div>`;
+  const row=(x,btn)=>`<div class="admin-row"><div style="flex:1;min-width:0"><div class="t">${esc(x.name||"-")}${x.is_boss?' <span class="badge" style="background:#EAF2FF;color:var(--primary)">대표</span>':""}${x.id===me.uid?' <span class="sub">(나)</span>':""}</div><div class="s">아이디 ${esc(idText(x.login_id))} · ${esc(x.phone||"-")}</div></div>${btn}</div>`;
   return `<h3>우리 사무소 직원 <span style="color:var(--primary)">${ok.length}</span></h3>
     ${pend.length?`<div class="sub" style="margin:0">승인을 기다리는 담당자입니다. 우리 직원이 맞는지 확인하고 승인해 주세요.</div>`+pend.map(x=>row(x,`<button class="mini" data-tno="${x.id}">거절</button><button class="mini p" data-tok="${x.id}">승인</button>`)).join(""):""}
     ${ok.map(x=>row(x, me.isBoss&&!x.is_boss&&x.id!==me.uid? `<button class="mini" data-toff="${x.id}">이용 중지</button>`:"")).join("")}
@@ -1395,14 +1451,14 @@ const mState=m=>m.is_admin?tagH("총관리자","#0059DB"):m.blocked?tagH("이용
 const bossWait=m=>m.role==="boss"&&!m.approved&&!m.blocked;
 function closeAdm(){ $("#admPop")?.remove(); }
 function admPop(title, html){ closeAdm(); const d=document.createElement("div"); d.id="admPop"; d.className="auth-ov"; d.innerHTML=`<div class="auth-sheet" style="max-width:460px"><button class="auth-x" aria-label="닫기">✕</button><h2 style="margin:0 0 10px;font-size:20px">${title}</h2>${html}</div>`; document.body.appendChild(d); d.querySelector(".auth-x").onclick=closeAdm; d.onclick=e=>{ if(e.target===d) closeAdm(); }; return d; }
-function pwFields(){ return `<label class="f">새 비밀번호</label><input class="inp" id="nw1" type="password" autocomplete="new-password" placeholder="6자 이상"><label class="f">새 비밀번호 확인</label><input class="inp" id="nw2" type="password" autocomplete="new-password">`; }
-function pwRead(d){ const a=d.querySelector("#nw1").value, b=d.querySelector("#nw2").value; if(a.length<6){ toast("비밀번호는 6자 이상입니다"); return null; } if(a!==b){ toast("비밀번호 확인이 다릅니다"); return null; } return a; }
+function pwFields(){ return `<label class="f">새 비밀번호</label><input class="inp" id="nw1" type="password" autocomplete="new-password" placeholder="8자 이상"><label class="f">새 비밀번호 확인</label><input class="inp" id="nw2" type="password" autocomplete="new-password">`; }
+function pwRead(d){ const a=d.querySelector("#nw1").value, b=d.querySelector("#nw2").value; if(a.length<8){ toast("비밀번호는 8자 이상입니다"); return null; } if(a!==b){ toast("비밀번호 확인이 다릅니다"); return null; } return a; }
 async function admLoad(){ const { data, error }=await sb.rpc("admin_overview"); if(error) return toast("불러오지 못했습니다: "+error.message); OV=data; if(location.hash.startsWith("#/admin")) admDraw(); }
 async function renderAdmin(){ if(!OV) $("#adminPage").innerHTML='<div class="page-title">부동산 관리</div><div class="card">불러오는 중…</div>'; else admDraw(); await admLoad(); wipeFiles().catch(()=>{}); }
 function mTable(list, withOffice){
   if(!list.length) return `<div class="empty" style="padding:26px 0">회원이 없습니다.</div>`;
   return `<div class="mt"><div class="mr mh"><span>이름</span><span>연락처</span>${withOffice?"<span>부동산</span>":""}<span>상태</span><span>매물</span><span>최근 접속</span><span></span></div>
-  ${list.map(m=>`<div class="mr" data-m="${m.id}"><span><b>${esc(m.name||"-")}</b>${m.is_admin?"":" "+(m.role==="boss"?tagH("대표자","#0059DB"):tagH("담당자","#6B7280"))}<small>${esc(m.login_id)}</small></span><span>${esc(m.phone||"-")}</span>${withOffice?`<span>${esc(OV.offices.find(o=>o.id===m.office_id)?.name||"없음")}</span>`:""}<span>${mState(m)}</span><span>${won0(m.listings)}건</span><span>${agoDay(m.last)}</span>
+  ${list.map(m=>`<div class="mr" data-m="${m.id}"><span><b>${esc(m.name||"-")}</b>${m.is_admin?"":" "+(m.role==="boss"?tagH("대표자","#0059DB"):tagH("담당자","#6B7280"))}<small>${esc(idText(m.login_id))}</small></span><span>${esc(m.phone||"-")}</span>${withOffice?`<span>${esc(OV.offices.find(o=>o.id===m.office_id)?.name||"없음")}</span>`:""}<span>${mState(m)}</span><span>${won0(m.listings)}건</span><span>${agoDay(m.last)}</span>
     <span class="ma">${m.role==="boss"?`<button class="mini ${bossWait(m)?"p":""}" data-bz="${m.id}">${bossWait(m)?"확인·승인":"사업자등록증"}</button>`:""}<button class="mini" data-ed="${m.id}">관리</button></span></div>`).join("")}</div>`;
 }
 function admDraw(){
@@ -1464,7 +1520,7 @@ function mkMaster(){
 }
 function memberPop(m){
   if(!m) return; const of=OV.offices.find(o=>o.id===m.office_id), self=m.id===me.uid;
-  const d=admPop(`${esc(m.name)} <span style="font-size:13px;color:var(--sub);font-weight:600">${esc(m.login_id)}</span>`,`<div style="margin-bottom:4px">${mState(m)} <span class="sub">가입 ${esc(fmtDate(Date.parse(m.at)))} · 최근 접속 ${agoDay(m.last)} · 매물 ${won0(m.listings)}건</span></div>
+  const d=admPop(`${esc(m.name)} <span style="font-size:13px;color:var(--sub);font-weight:600">${esc(idText(m.login_id))}</span>`,`<div style="margin-bottom:4px">${mState(m)} <span class="sub">가입 ${esc(fmtDate(Date.parse(m.at)))} · 최근 접속 ${agoDay(m.last)} · 매물 ${won0(m.listings)}건</span></div>
     <label class="f">이름</label><input class="inp" id="uN" value="${esc(m.name)}"><label class="f">연락처</label><input class="inp" id="uP" value="${esc(m.phone||"")}" inputmode="tel">
     <label class="f">부동산</label><select class="inp" id="uO"><option value="">없음</option>${OV.offices.map(o=>`<option value="${o.id}" ${o.id===m.office_id?"selected":""}>${esc(o.name)}</option>`).join("")}</select>
     <label class="agree"><input type="checkbox" id="uB" ${m.is_boss?"checked":""}> <span>대표자 (담당자 승인·이용 중지 가능)</span></label>
@@ -1488,7 +1544,7 @@ async function admPush(){ // 고른 사람에게 푸시 알림 보내기
   const dev=m=>{ const k=data.dev[m.id]||[]; return k.length? tagH(k.map(x=>x==="app"?"앱":"웹").sort().join("·")+" 등록","#10B981") : tagH("등록된 기기 없음","#9CA3AF"); };
   B.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>푸시 알림 보내기</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="inp" id="puQ" style="flex:1;min-width:170px" placeholder="이름·아이디·부동산으로 찾기" value="${esc(PU.q)}"><button class="mini" data-pg="all">전체 선택</button><button class="mini" data-pg="boss">대표자만</button><button class="mini" data-pg="none">선택 해제</button></div>
-    <div class="ppl">${all.map(m=>`<label data-t="${esc((m.name+m.login_id+on(m)).toLowerCase())}"><input type="checkbox" value="${m.id}" ${PU.sel.has(m.id)?"checked":""}><span style="flex:1;min-width:0"><b>${esc(m.name)}</b> ${m.is_admin?tagH("총관리자","#0059DB"):m.role==="boss"?tagH("대표자","#0059DB"):""} ${dev(m)}<small>${esc(m.login_id)} · ${esc(on(m))}</small></span></label>`).join("")||'<div class="empty">회원이 없습니다.</div>'}</div>
+    <div class="ppl">${all.map(m=>`<label data-t="${esc((m.name+m.login_id+on(m)).toLowerCase())}"><input type="checkbox" value="${m.id}" ${PU.sel.has(m.id)?"checked":""}><span style="flex:1;min-width:0"><b>${esc(m.name)}</b> ${m.is_admin?tagH("총관리자","#0059DB"):m.role==="boss"?tagH("대표자","#0059DB"):""} ${dev(m)}<small>${esc(idText(m.login_id))} · ${esc(on(m))}</small></span></label>`).join("")||'<div class="empty">회원이 없습니다.</div>'}</div>
     <label class="f">제목</label><input class="inp" id="puT" maxlength="60" value="${esc(PU.title)}" placeholder="예: 내일 점검 안내">
     <label class="f">내용</label><textarea class="inp" id="puB" rows="3" maxlength="500" placeholder="보낼 내용을 적어 주세요">${esc(PU.body)}</textarea>
     <button class="btn primary block" id="puGo" style="margin-top:14px"></button><div class="sub">등록된 기기가 없는 사람은 다음에 로그인하면 알림함(🔔)에서 볼 수 있습니다.</div></div>
@@ -1511,7 +1567,7 @@ async function bizWipe(m){ // 계정을 지우기 전에 제출한 서류부터 
 }
 async function bizPop(m){ // 사업자등록증 열람 · 저장 · 승인
   if(!m) return; const w=bossWait(m), on=OV.offices.find(o=>o.id===m.office_id)?.name||m.office||"";
-  const d=admPop(`${esc(on||"부동산 없음")}`,`<div style="margin-bottom:10px">${mState(m)} <b>${esc(m.name)}</b> <span class="sub">${esc(m.login_id)} · ${esc(m.phone||"-")} · 신청 ${esc(fmtDate(Date.parse(m.at)))}</span></div>
+  const d=admPop(`${esc(on||"부동산 없음")}`,`<div style="margin-bottom:10px">${mState(m)} <b>${esc(m.name)}</b> <span class="sub">${esc(idText(m.login_id))} · ${esc(m.phone||"-")} · 신청 ${esc(fmtDate(Date.parse(m.at)))}</span></div>
     ${m.biz_note?`<div class="sub" style="color:#F97316">다시 제출 요청함: ${esc(m.biz_note)}</div>`:""}
     <div id="bzV">${m.biz_path?'<div class="empty" style="padding:30px 0">불러오는 중…</div>':'<div class="empty" style="padding:30px 0">사업자등록증을 아직 제출하지 않았습니다.</div>'}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">${m.biz_path?`<button class="btn ghost" id="bzOpen" disabled>크게 보기</button><button class="btn ghost" id="bzSave" disabled>저장</button>`:""}
@@ -1635,11 +1691,14 @@ async function start(){
   const { data:{ session } } = await sb.auth.getSession();
   if(!session){ $("#auth").classList.remove("hidden"); $("#main").classList.add("hidden"); setAuthMode(false);
     pushLoop(false); return; }
+  if(OAUTH_BACK && !me) idleTouch0(); // 카카오로 방금 로그인한 것이므로 사용 시각을 새로 센다
   if(idleOver()) return idleOut();
   idleTouch();
   const uid = session.user.id;
-  const { data: p } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
-  me = { uid, id: p?.login_id || session.user.email.split("@")[0], name: p?.name || session.user.email.split("@")[0], phone: p?.phone||"", office: p?.office||"", officeId: p?.office_id||null, isAdmin: !!p?.is_admin };
+  const { data: p, error: pErr } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
+  if(!p && !pErr && session.user.app_metadata?.provider==="kakao"){ $("#auth").classList.remove("hidden"); $("#main").classList.add("hidden"); return kForm(session.user); }
+  const mail = (session.user.email||"").split("@")[0];
+  me = { uid, id: p?.login_id || mail, name: p?.name || mail, phone: p?.phone||"", office: p?.office||"", officeId: p?.office_id||null, isAdmin: !!p?.is_admin };
   const ms=(await sb.rpc("my_state")).data || { approved: !!p?.approved }; me.pending=ms.pending||0; me.isBoss=!!ms.is_boss; me.needBiz=!!ms.is_boss && (!ms.has_biz || !!ms.biz_note); me.bizNote=ms.biz_note||""; if(ms.office!==undefined){ me.office=ms.office; me.officeId=ms.office_id||null; }
   if(!p || !ms.approved){
     $("#auth").classList.add("hidden"); $("#main").classList.add("hidden"); $("#pending").classList.remove("hidden");
@@ -1654,6 +1713,7 @@ async function start(){
     pushLoop(true); return;
   }
   $("#pending").classList.add("hidden");
+  if(kFlag() && kakaoOn && me.id!=="admin"){ $("#auth").classList.add("hidden"); return kakaoLink(); }
   $("#navAdmin").classList.toggle("hidden", !me.isAdmin);
   setInterval(async()=>{ const { data }=await sb.rpc("my_state"); if(!data) return; if(!data.approved) return location.reload(); if((data.office_id||null)!==me.officeId) return location.reload(); if(data.pending!==me.pending){ me.pending=data.pending; refresh(); } }, 60000);
   setMe(); pushLoop(true); loadUnread();
@@ -2903,7 +2963,7 @@ async function uploadPhotos(files, onProgress){
 
 $("#addBtn").onclick=()=>openForm(null);
 $("#bAdd").onclick=()=>openForm(null);
-start(); if(location.hash==="#tester") testerOpen();
+kakaoCheck().then(()=>{ if(location.hash.startsWith("#/me")) kakaoCard(); }); start().then(kakaoBack,kakaoBack); if(location.hash==="#tester") testerOpen();
 </script>
 </body>
 </html>
