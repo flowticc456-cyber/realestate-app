@@ -647,7 +647,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "54";
+const APP_VER = "55";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -703,7 +703,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("show"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("show"),2200); }
 function won(v){ v=+v||0; if(v<10000) return v.toLocaleString()+"만"; const e=Math.floor(v/10000), r=v%10000; return r? `${e}억 ${r.toLocaleString()}만` : `${e}억`; }
 const nowYear = new Date().getFullYear();
-function title(l){ return (l.source? `[${l.source}]` : "") + (l.name||""); }
+/* 앞에 붙는 출처: 매물지는 거래처 이름을 적었으면 그 이름 (앱과 같음) */
+const srcLabel=l=> l.source==="매물지" && l.vendor ? l.vendor : (l.source||"");
+function title(l){ return (l.source? `[${srcLabel(l)}]` : "") + (l.name||""); }
+function vendorsOf(ls){ // 지금까지 적은 거래처 (많이 쓴 순서) → [이름, 전화]
+  const m=new Map(); for(const l of ls) if(l.source==="매물지"&&l.vendor){ const v=m.get(l.vendor)||{n:0,t:"",at:-1}; v.n++; if(l.vendorTel&&(l.updatedAt||0)>v.at){ v.t=l.vendorTel; v.at=l.updatedAt||0; } m.set(l.vendor,v); }
+  return [...m].sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>[k,v.t]);
+}
 function jibunShort(l){ const t=(l.address||"").trim().split(/\s+/); let i=-1; t.forEach((w,k)=>{ if(/(동|가|리|읍|면)$/.test(w)) i=k; }); return i>=0? t.slice(i).join(" ") : (l.address||""); }
 function addrLine(l){ const r=(l.road||"").replace(/^인천(광역시)? /,""); const j=jibunShort(l); return [r,j].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join("  ·  "); }
 function dealList(l){ return ["SALE","JEONSE","MONTHLY"].filter(d => (l.deals||[]).includes(d)); }
@@ -1824,8 +1830,9 @@ function matches(r){
   if(!matchF(r, F)) return false;
   if(srcTab==="내 매물" && !isMine(r)) return false;
   if(srcTab!=="전체" && srcTab!=="내 매물" && l.source!==srcTab) return false;
+  if(srcTab==="매물지" && vendF && l.vendor!==vendF) return false;
   const q=$("#q").value.trim();
-  if(q && !textHit(l, q, [l.name,l.address,l.road,l.memo,l.manager,l.source,l.area])) return false;
+  if(q && !textHit(l, q, [l.name,l.address,l.road,l.memo,l.manager,l.source,l.vendor,l.area])) return false;
   return true;
 }
 function filterActive(){ return JSON.stringify({...F,sold:false})!==JSON.stringify({...emptyFilter(),sold:false}); }
@@ -1901,12 +1908,14 @@ function itemHtml(r){
         ${rateH(l)}${rtLine(l)}
       </div>${statusPanel(l)}</div>`;
 }
-let gridObs=null;
+let gridObs=null, vendF="";
 function render(keepCount){
   // 출처 탭
-  const tabs=["전체","내 매물",...SOURCES];
+  const tabs=["전체","내 매물",...SOURCES], vends=srcTab==="매물지"? vendorsOf([...rows.values()].map(r=>r.l).filter(l=>!l.sold)) : [];
+  if(vendF && !vends.some(v=>v[0]===vendF)) vendF="";
   $("#srcTabs").innerHTML = tabs.map(t=>`<button class="seg ${t===srcTab?'on':''}" data-t="${t}">${t}</button>`).join("") +
-    `<button class="seg ${F.sold?'on':''}" id="soldTab">거래완료</button>`;
+    `<button class="seg ${F.sold?'on':''}" id="soldTab">거래완료</button>` + (vends.length? `<div class="chips" style="flex-basis:100%;margin-top:8px">${["",...vends.map(v=>v[0])].map(n=>`<button class="chipb ${n===vendF?'on':''}" data-vf="${esc(n)}">${esc(n||"거래처 전체")}</button>`).join("")}</div>` : "");
+  $("#srcTabs").querySelectorAll("[data-vf]").forEach(b=>b.onclick=()=>{ vendF=b.dataset.vf; render(); });
   $("#srcTabs").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ srcTab=b.dataset.t; render(); });
   $("#soldTab").onclick=()=>{ F.sold=!F.sold; render(); };
 
@@ -2176,7 +2185,7 @@ function openDetail(id){
     <div class="sect"><h4>건축물 정보</h4><div class="gs" id="bdBox"><div class="kv"><span class="k">조회 중…</span><span class="v"></span></div></div></div>
     <div class="sect"><h4>진행 상태</h4><div style="display:flex;justify-content:flex-start">${statusPanel(l).replace('width:112px','')}</div></div>
     <div class="sect"><h4>${l.source==="매물지"?"매물 메모":"담당자 정보"}</h4>
-      ${l.source==="매물지"?"":kv("담당자", l.manager||"-")}
+      ${l.source==="매물지"? kv("거래처", l.vendor||"-")+(l.vendorTel? kv("거래처 전화", `<a href="tel:${esc(l.vendorTel)}">${esc(l.vendorTel)}</a>`, true) : "") : kv("담당자", l.manager||"-")}
       ${l.source==="매물지"?"":kv("연락처", l.phone? `<a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>` : "-", true)}
       ${kv("출입정보", l.doorPw||"-")}
       ${kv("메모", l.memo||"-")}
@@ -2630,6 +2639,9 @@ function openForm(r){
       <label class="f">매물명</label><input class="inp" id="fName" value="${esc(l.name)}" placeholder="예: 효민아트빌 302호">
       <label class="f">출처 (매물명 앞에 [출처]로 표시)</label>
       <div class="chips">${SOURCES.map(s=>`<button class="chipb ${l.source===s?'on':''}" data-src="${s}">${s}</button>`).join("")}</div>
+      ${l.source==="매물지"? `<div class="row2"><div><label class="f">거래처 이름 (매물 앞에 표시)</label><input class="inp" id="fVend" maxlength="20" value="${esc(l.vendor||"")}" placeholder="예: 삼성"></div>
+        <div><label class="f">거래처 전화번호 (선택)</label><input class="inp" id="fVtel" inputmode="tel" maxlength="20" value="${esc(l.vendorTel||"")}" placeholder="010-0000-0000"></div></div>
+      <div class="chips" style="margin-top:8px">${vendorsOf([...rows.values()].map(r=>r.l)).slice(0,20).map(([n,t])=>`<button class="chipb ${n===l.vendor?"on":""}" data-vn="${esc(n)}" data-vt="${esc(t)}">${esc(n)}</button>`).join("")}</div>`:""}
       <label class="f">주소 (지번)</label><input class="inp" id="fAddr" value="${esc(l.address)}" placeholder="예: 인천 부평구 청천동 23-13">
       <div class="sub">앱이 주소로 지도 위치와 도로명 주소를 자동으로 찾아 넣습니다.</div>
       <div class="row2">
@@ -2681,12 +2693,14 @@ function openForm(r){
       if(M.querySelector("#fDep")) l.deposit=+(g("#fDep")||0);
       if(M.querySelector("#fRent")) l.rent=+(g("#fRent")||0);
       if(M.querySelector("#fMgmt")){ const mv=parseFloat(g("#fMgmt")); if(mv>0) l.mgmt=Math.round(mv*10)/10; else delete l.mgmt; }
+      if(M.querySelector("#fVend")){ l.vendor=g("#fVend").replace(/[\[\]]/g,"").trim(); l.vendorTel=g("#fVtel").replace(/[^0-9-]/g,""); }
       l.manager=g("#fMgr")??l.manager; l.phone=g("#fPhone")??l.phone; l.doorPw=g("#fDoor")??l.doorPw; l.memo=g("#fMemo")??l.memo;
     };
     $("#ex").onclick=closeModal;
     $("#fSido").onchange=()=>{ keep(); l.gu=Object.keys(REGIONS[l.sido])[0]; l.area=""; draw(); };
     $("#fGu").onchange=()=>{ keep(); l.area=""; draw(); };
     M.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{ keep(); l.source=b.dataset.src; draw(); });
+    M.querySelectorAll("[data-vn]").forEach(b=>b.onclick=()=>{ keep(); l.vendor=b.dataset.vn; l.vendorTel=b.dataset.vt; draw(); });
     M.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{ keep(); const k=b.dataset.dl; l.deals=(l.deals||[]).includes(k)? l.deals.filter(x=>x!==k) : [...(l.deals||[]),k]; draw(); });
     M.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{ keep(); l.btype=b.dataset.bt; const ev=BTYPES.find(x=>x[0]===l.btype)[1]; l.elev= ev===true?1: ev===false?0 : l.elev; draw(); });
     M.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{ const k=b.dataset.pk; if(l[k]===b.dataset.v) delete l[k]; else l[k]=b.dataset.v; // 이 줄만 다시 칠한다
