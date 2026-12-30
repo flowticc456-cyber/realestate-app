@@ -647,7 +647,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "53";
+const APP_VER = "54";
 async function checkVer(){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
@@ -1257,7 +1257,8 @@ function openCustomer(c0){
 }
 
 /* ================= 내 정보 페이지 ================= */
-let mineTab = "진행중";
+let mineTab = "진행중", mineSrc = "";
+const MINE_SRC = ["당근","기타","온하우스"]; // 내 매물 관리에서 골라 보는 출처 (앱과 같음)
 /* ---------- 사진 일괄 저장 (JPG 한 장씩 또는 ZIP 한 파일) ---------- */
 const picked = new Set();
 const photosHttp = l => (l.photos||[]).filter(p=>p.startsWith("http"));
@@ -1325,7 +1326,7 @@ async function savePhotos(list, jpg){
 function renderMePage(){
   const all=[...rows.values()].filter(isMine).sort(byTouched);
   const ing=all.filter(r=>!r.l.sold), done=all.filter(r=>r.l.sold);
-  const list = mineTab==="진행중"? ing : done;
+  const tabAll = mineTab==="진행중"? ing : done, list = mineSrc? tabAll.filter(r=>r.l.source===mineSrc) : tabAll;
   const withPh = list.filter(r=>photosHttp(r.l).length);
   const pickedNow = withPh.filter(r=>picked.has(r.l.id));
   $("#mePage").innerHTML = `<div class="page-title">내 정보</div>
@@ -1358,6 +1359,7 @@ function renderMePage(){
       <div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">내 매물 관리</h3><button class="mini p" id="mNew">＋ 매물 등록</button></div>
       <div class="stat"><div><b>${all.length}</b><span>내 매물</span></div><div><b>${ing.length}</b><span>진행중</span></div><div><b>${done.length}</b><span>거래완료</span></div></div>
       <div class="tabs" style="margin-top:12px">${["진행중","거래완료"].map(t=>`<button class="seg ${t===mineTab?'on':''}" data-mt="${t}">${t}</button>`).join("")}</div>
+      <div class="chips" style="margin-top:10px">${["",...MINE_SRC].map(t=>`<button class="chipb ${t===mineSrc?'on':''}" data-ms="${t}">${t||"전체"} ${t? tabAll.filter(r=>r.l.source===t).length : tabAll.length}</button>`).join("")}</div>
       <div class="sub" style="margin-top:10px">담당자가 <b>${esc(me.name)}</b>님인 매물입니다. 최근에 바뀐 순서로 보입니다.</div>
       ${withPh.length? `<div class="pickbar"><label><input type="checkbox" id="pkAll" ${pickedNow.length===withPh.length?"checked":""}> 전체 선택</label>
         <span class="sub" style="flex:1;margin:0">사진 있는 매물 ${withPh.length}건</span>
@@ -1369,7 +1371,7 @@ function renderMePage(){
         ${statusPanel(r.l)}
         ${canEdit(r)?`<button class="mini" data-sold="${esc(r.l.id)}">${r.l.sold?"거래중":"완료"}</button>
         <button class="mini p" data-edit="${esc(r.l.id)}">수정</button>`:""}
-      </div>`; }).join("") : `<div class="empty" style="padding:30px 0">${mineTab==="진행중"?"내 매물이 없습니다. 매물의 담당자를 내 이름으로 바꾸면 여기에 나옵니다.":"거래완료 매물이 없습니다."}</div>`}
+      </div>`; }).join("") : `<div class="empty" style="padding:30px 0">${mineSrc? `${mineSrc} 매물이 없습니다.` : mineTab==="진행중"?"내 매물이 없습니다. 매물의 담당자를 내 이름으로 바꾸면 여기에 나옵니다.":"거래완료 매물이 없습니다."}</div>`}
     </div>
   </div>`;
   const P=$("#mePage");
@@ -1377,6 +1379,7 @@ function renderMePage(){
   bizPickBind("mBiz", me.uid, ()=>{ me.needBiz=false; me.bizNote=""; renderMePage(); });
   kakaoCard(); bindTeam(); if(Date.now()-teamAt>5000) loadTeam();
   $("#mNew").onclick=()=>openForm(null);
+  P.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{ mineSrc=b.dataset.ms; renderMePage(); });
   P.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{ mineTab=b.dataset.mt; renderMePage(); });
   P.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
   P.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openForm(rows.get(b.dataset.edit)));
