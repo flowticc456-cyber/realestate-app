@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maemuling.com/app/sitemap.xml
