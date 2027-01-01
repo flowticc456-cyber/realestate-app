@@ -274,6 +274,11 @@
   @media(min-width:900px){.two{grid-template-columns:380px 1fr}}
   .card h3{margin:0 0 4px;font-size:17px;font-weight:800}
   .bell{position:relative;border:0;background:rgba(255,255,255,.16);border-radius:50%;width:40px;height:40px;font-size:18px;flex:none;padding:0} .bell .bn{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#EF4444;color:#fff;font-size:11.5px;font-weight:800;line-height:19px}
+  .pbar{margin-top:14px;display:flex;align-items:center;gap:10px;cursor:pointer} .pbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pgo{color:var(--primary);font-weight:800;white-space:nowrap} .pdot{width:8px;height:8px;border-radius:50%;background:#EF4444;flex:none}
+  .pd{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px} .pd summary{cursor:pointer;list-style:none} .pd summary::-webkit-details-marker{display:none} .pd summary b{display:block;font-size:16px;margin-top:4px;overflow-wrap:anywhere} .pd small{color:var(--sub)} .pd em{font-style:normal;font-weight:800;color:var(--primary);margin-left:4px} .pd em.pin{color:#EF4444}
+  .pd p,.pp p{margin:8px 0 0;font-size:14.5px;line-height:1.6;overflow-wrap:anywhere} .pul{margin:8px 0 0;padding-left:20px} .pul li{font-size:14.5px;line-height:1.6;margin-top:4px;overflow-wrap:anywhere} .pul li::marker{color:var(--primary)} .pp+.pp{margin-top:20px} .pp>b{font-size:16px}
+  #admPop .seg.on,#admPosts .seg.on{background:var(--primary);color:#fff} .pd p,.pp p,.pul li,.pd summary b{word-break:keep-all}
+  .pck{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer}
   .nt{padding:13px 2px;border-bottom:1px solid var(--line)} .nt b{display:block;font-size:15px} .nt p{margin:4px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere} .nt small{color:var(--sub)} .nt.new b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#EF4444;margin-right:7px;vertical-align:2px}
   .ppl{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px} .ppl label{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px} .ppl label:last-child{border:0} .ppl small{color:var(--sub);display:block}
   .mebtn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:24px;padding:6px 12px 6px 6px;font-size:14px}
@@ -647,14 +652,16 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "56";
-async function checkVer(){
+const APP_VER = "57";
+// 글을 쓰거나 창을 열어 둔 동안에는 기다렸다가, 마치면 새로고침한다
+const verBusy=()=>!!(document.querySelector("#modal")?.innerHTML || document.querySelector("#admPop") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"") || /^#\/(admin|me)/.test(location.hash));
+async function checkVer(first){
   try{
     const v = (await (await fetch("./ver.txt?t="+Date.now(), {cache:"no-store"})).text()).trim();
-    if(v && v!==APP_VER && !/[?&](code|error)=/.test(location.search)){ location.replace(location.pathname+"?v="+v+location.hash); }
+    if(v && v!==APP_VER && (first===true || !verBusy()) && !/[?&](code|error)=/.test(location.search)){ location.replace(location.pathname+"?v="+v+location.hash); }
   }catch(e){}
 }
-checkVer(); setInterval(checkVer, 60000);
+checkVer(true); setInterval(checkVer, 60000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkVer(); });
 /* ================= 설정 (앱과 같은 서버) ================= */
 const SB_URL = "https://ddunlnoplhrqdlgjdvis.supabase.co";
@@ -1126,6 +1133,7 @@ function renderHome(){
   ${me.id==="admin"? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">${me.officeId?`🏢 ${esc(me.office)} 사무소를 보고 있습니다`:"🏢 볼 부동산을 골라 주세요"}</div><a class="mini p" href="#/admin" style="text-decoration:none">${me.officeId?"다른 부동산 보기":"부동산 고르기"}</a></div>`:""}
   ${me.pending? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">🙋 가입 승인을 기다리는 신청이 ${me.pending}건 있습니다</div><a class="mini p" href="${me.isAdmin?"#/admin":"#/me"}" style="text-decoration:none">확인하기</a></div>`:""}
   ${demoOn?`<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:700;line-height:1.5">👀 둘러보기 중입니다. 모두 예시 매물이고, 바꾼 내용은 저장되지 않습니다.</div><button class="mini p" data-demo-end>마치기</button></div>`:""}
+  ${postBar()}
   ${testerBar()}
   ${(c=>c.a||c.d? `<div class="card fxbar"><b>🧹 매물 정리가 필요해요</b><div>${c.a?`<a class="mini" href="#/fix/addr">📍 주소 확인 ${c.a}건 ›</a>`:""}${c.d?`<a class="mini" href="#/fix/dup">👯 중복 매물 ${c.d}묶음 ›</a>`:""}</div></div>`:"")(fixCount())}
   <div class="h-stats">
@@ -1510,18 +1518,19 @@ function admDraw(){
     const body=admTab==="offices"? `<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><input class="inp" id="admQ" style="flex:1;min-width:170px" placeholder="부동산·회원 이름으로 찾기" value="${esc(admQ)}"><button class="btn primary" id="oNew">＋ 부동산 추가</button></div>
         ${os.map(x=>{ const [sn,sc]=OST[x.status], w=x.members.filter(bossWait).length; return `<div class="or" data-o="${x.id}"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b> ${tagH(sn,sc)} ${late(x)?tagH("기간 지남","#EF4444"):""} ${w&&x.status==="active"?tagH(`승인 대기 ${w}`,"#F97316"):""} ${OV.viewing===x.id&&OV.me_master?tagH("보는 중","#0059DB"):""}<small>회원 ${x.members.filter(m=>m.approved).length}명 · 매물 ${won0(x.listings)}건 · ${x.fee?`월 ${won0(x.fee)}원`:"요금 미정"}${x.paid_until?` · ${x.paid_until}까지`:""}</small></div>${x.members.some(bossWait)?`<button class="mini p" data-bz="${x.members.find(bossWait).id}">확인·승인</button>`:""}<i>›</i></div>`; }).join("")||'<div class="empty" style="padding:26px 0">찾는 부동산이 없습니다.</div>'}</div>`
       : admTab==="members"? `<div class="card"><div style="display:flex;gap:10px;margin-bottom:8px"><input class="inp" id="admQ" placeholder="이름·아이디·연락처·부동산으로 찾기" value="${esc(admQ)}"></div>${mTable(all.filter(m=>hit(m.name+m.login_id+(m.phone||"")+(OV.offices.find(x=>x.id===m.office_id)?.name||""))),true)}</div>`
+      : admTab==="posts"? `<div id="admPosts"><div class="card">불러오는 중…</div></div>`
       : admTab==="push"? `<div id="admPush"><div class="card">불러오는 중…</div></div>`
       : admTab==="testers"? `<div id="admTest"><div class="card">불러오는 중…</div></div>`
       : `<div id="admKeys"><div class="card">불러오는 중…</div></div>`;
     P.innerHTML=`<div class="page-title">부동산 관리</div>${master}
     <div class="card" style="margin-bottom:14px"><div class="stat st4"><div><b>${act.length}</b><span>이용 중 부동산</span></div><div><b>${all.length}</b><span>전체 회원</span></div><div><b style="${wait?"color:#F97316":""}">${wait}</b><span>대표자 승인 대기</span></div><div><b>${won0(act.reduce((n,x)=>n+x.fee,0))}</b><span>월 요금 합계(원)</span></div></div></div>
-    <div class="tabs" style="margin-bottom:14px">${[["offices","부동산"],["members","전체 회원"],["push","푸시 알림"],["keys","API 키"],["testers","테스터"]].map(([k,t])=>`<button class="seg ${admTab===k?"on":""}" data-at="${k}">${t}</button>`).join("")}</div>${body}`;
+    <div class="tabs" style="margin-bottom:14px">${[["offices","부동산"],["members","전체 회원"],["posts","공지"],["push","푸시 알림"],["keys","API 키"],["testers","테스터"]].map(([k,t])=>`<button class="seg ${admTab===k?"on":""}" data-at="${k}">${t}</button>`).join("")}</div>${body}`;
     if($("#mkMaster")) $("#mkMaster").onclick=mkMaster;
     P.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{ admTab=b.dataset.at; admQ=""; admDraw(); });
     P.querySelectorAll("[data-o]").forEach(x=>x.onclick=()=>{ admOffice=x.dataset.o; admQ=""; admDraw(); scrollTo(0,0); });
     if($("#oNew")) $("#oNew").onclick=()=>{ const n=prompt("추가할 부동산 이름"); if(n&&n.trim()) admCall("admin_office_create",{ p_name:n.trim() },"추가했습니다. 대표자가 같은 이름으로 가입하면 승인해 주세요").then(admLoad); };
     if(admTab==="keys") admKeys();
-    if(admTab==="push") admPush(); if(admTab==="testers") testerAdmin();
+    if(admTab==="posts") admPosts(); if(admTab==="push") admPush(); if(admTab==="testers") testerAdmin();
   }
   P.querySelectorAll("[data-bz]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); bizPop([...OV.offices.flatMap(x=>x.members),...OV.none].find(m=>m.id===b.dataset.bz)); });
   P.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>memberPop([...OV.offices.flatMap(x=>x.members),...OV.none].find(m=>m.id===b.dataset.ed)));
@@ -1659,16 +1668,59 @@ async function pushTick(){
   if(me){ toast("🔔 "+data[data.length-1].title); loadUnread(); }
 }
 async function pushLoop(login){ if(demoOn) return clearInterval(pushT); clearInterval(pushT); if(login) await pushOn(); pushTick(); pushT=setInterval(pushTick, 20000); }
-async function loadUnread(){ const { data }=await sb.rpc("my_notices"); if(!data) return []; unread=data.filter(n=>!n.read).length; const b=$("#bellN"); b.textContent=unread>99?"99+":unread; b.classList.toggle("hidden",!unread); return data; }
+async function loadUnread(){ const { data }=await sb.rpc("my_notices"); if(!data) return []; unread=data.filter(n=>!n.read).length; bellDraw(); return data; }
 const agoMin=t=>{ const m=Math.floor((Date.now()-Date.parse(t))/6e4); return m<1?"방금":m<60?`${m}분 전`:m<1440?`${Math.floor(m/60)}시간 전`:fmtDate(Date.parse(t)); };
-async function openNotices(){
-  const list=await loadUnread(), can="Notification" in window, pm=can?Notification.permission:"";
-  const d=admPop("알림",`${can&&pm!=="granted"?(pm==="denied"?'<div class="sub" style="margin:0 0 10px">이 브라우저에서 알림이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 알림을 "허용"으로 바꿔 주세요.</div>':'<button class="btn primary block" id="ntOn" style="margin-bottom:10px">이 브라우저에서 알림 켜기</button>'):""}
-    <div style="max-height:60vh;overflow:auto">${list.length?list.map(n=>`<div class="nt ${n.read?"":"new"}"><b>${esc(n.title)}</b>${n.body?`<p>${esc(n.body)}</p>`:""}<small>${esc(agoMin(n.at))}</small></div>`).join(""):'<div class="empty" style="padding:30px 0">받은 알림이 없습니다.</div>'}</div>`);
-  const b=d.querySelector("#ntOn"); if(b) b.onclick=async()=>{ const p=await Notification.requestPermission(); toast(p==="granted"?"알림을 켰습니다":"알림이 허용되지 않았습니다"); openNotices(); };
-  if(unread){ await sb.rpc("notices_read"); unread=0; $("#bellN").classList.add("hidden"); }
+/* ---------- 공지사항 · 업데이트 내용 (앱과 같은 글) ---------- */
+let POSTS=null, postFrom={ news:0, update:0 };
+const pGet=k=>{ try{ return +(localStorage.getItem("post_"+k)||0); }catch(e){ return 0; } }, pSet=(k,v)=>{ try{ localStorage.setItem("post_"+k,v); }catch(e){} };
+const postsOf=k=>(POSTS||[]).filter(p=>p.kind===k).sort((a,b)=>k==="news"?(b.pin-a.pin)||(b.id-a.id):b.id-a.id);
+const postFresh=k=>postsOf(k).filter(p=>p.id>pGet(k)).length;
+const postBody=t=>{ let h="", ul=false; for(const x of String(t||"").split("\n").map(x=>x.trim()).filter(Boolean)){ const li=/^[-•] /.test(x); if(li!==ul){ h+=li?'<ul class="pul">':"</ul>"; ul=li; } h+=li?`<li>${esc(x.slice(2))}</li>`:`<p>${esc(x)}</p>`; } return h+(ul?"</ul>":""); };
+function bellDraw(){ const n=unread+postFresh("news")+postFresh("update"), b=$("#bellN"); b.textContent=n>99?"99+":n; b.classList.toggle("hidden",!n); }
+async function postsLoad(){
+  if(!me) return; if(demoOn){ POSTS=[]; return; }
+  const { data, error }=await sb.rpc("posts_list"); if(error||!data) return;
+  const k=JSON.stringify(data)!==JSON.stringify(POSTS); POSTS=data; bellDraw(); if(k) refresh();
+  const top=Math.max(0,...data.map(p=>p.id)), from=localStorage.getItem("post_pop");
+  const add=from===null? data.slice(0,1) : data.filter(p=>p.id>+from).slice(0,3);
+  if(add.length && !$("#admPop") && !$("#modal").innerHTML){ pSet("pop",top);
+    const u=add.every(p=>p.kind==="update"), n=add.every(p=>p.kind==="news");
+    const d=admPop(u?"업데이트 내용":n?"공지사항":"새 소식",`<div style="max-height:56vh;overflow:auto">${add.map(p=>`<div class="pp"><b>${esc(p.title)}</b>${postBody(p.body)}</div>`).join("")}</div><button class="btn primary block" id="ppOk" style="margin-top:16px">확인</button><button class="btn ghost block" id="ppAll" style="margin-top:8px">지난 소식 보기</button>`);
+    d.querySelector("#ppOk").onclick=closeAdm; d.querySelector("#ppAll").onclick=()=>openNotices(add[0].kind); }
 }
-$("#bellBtn").onclick=openNotices;
+function postBar(){ const p=postsOf("news").find(p=>p.pin||p.recent); if(!p) return "";
+  return `<div class="card pbar" data-posts="news" role="button" tabindex="0"><span class="badge" style="background:#0059DB1a;color:#0059DB">공지</span><b>${esc(p.title)}</b>${p.id>pGet("news")?'<i class="pdot"></i>':""}<span class="pgo">보기 ›</span></div>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-posts]"); if(b) openNotices(b.dataset.posts); });
+async function openNotices(tab){
+  if(typeof tab!=="string") tab= unread? "me" : postFresh("news")? "news" : postFresh("update")? "update" : "me";
+  const n=(t,c)=>c?`${t} ${c}`:t;
+  const d=admPop("알림 · 공지",`<div class="tabs" style="margin-bottom:14px">${[["me",n("내 알림",unread)],["news",n("공지사항",postFresh("news"))],["update",n("업데이트 내용",postFresh("update"))]].map(([k,t])=>`<button class="seg ${k===tab?"on":""}" data-nt="${k}">${t}</button>`).join("")}</div><div id="ntBox" style="max-height:60vh;overflow:auto"><div class="empty" style="padding:30px 0">불러오는 중…</div></div>`);
+  d.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>openNotices(b.dataset.nt)); const B=d.querySelector("#ntBox");
+  if(tab!=="me"){ if(!POSTS) await postsLoad(); const l=postsOf(tab), from=pGet(tab);
+    B.innerHTML=l.length? l.map((p,i)=>`<details class="pd" ${i?"":"open"}><summary><small>${esc(p.day)}${p.pin?' <em class="pin">중요</em>':""}${p.id>from?' <em>새 글</em>':""}</small><b>${esc(p.title)}</b></summary>${postBody(p.body)}</details>`).join("") : `<div class="empty" style="padding:30px 0">${tab==="news"?"아직 공지사항이 없습니다.":"아직 업데이트 내용이 없습니다."}</div>`;
+    if(l.length) pSet(tab,Math.max(from,...l.map(p=>p.id))); bellDraw(); if(tab==="news") refresh(); return; }
+  const list=await loadUnread(), can="Notification" in window, pm=can?Notification.permission:""; if(!B.isConnected) return;
+  B.innerHTML=`${can&&pm!=="granted"?(pm==="denied"?'<div class="sub" style="margin:0 0 10px">이 브라우저에서 알림이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 알림을 "허용"으로 바꿔 주세요.</div>':'<button class="btn primary block" id="ntOn" style="margin-bottom:10px">이 브라우저에서 알림 켜기</button>'):""}
+    ${list.length?list.map(n=>`<div class="nt ${n.read?"":"new"}"><b>${esc(n.title)}</b>${n.body?`<p>${esc(n.body)}</p>`:""}<small>${esc(agoMin(n.at))}</small></div>`).join(""):'<div class="empty" style="padding:30px 0">받은 알림이 없습니다.</div>'}`;
+  const b=B.querySelector("#ntOn"); if(b) b.onclick=async()=>{ const p=await Notification.requestPermission(); toast(p==="granted"?"알림을 켰습니다":"알림이 허용되지 않았습니다"); openNotices("me"); };
+  if(unread){ await sb.rpc("notices_read"); unread=0; bellDraw(); }
+}
+const PO={ id:null, kind:"news", title:"", body:"", pin:false, push:false };
+async function admPosts(){ // 총관리자: 공지사항 · 업데이트 내용 쓰기
+  await postsLoad(); const B=$("#admPosts"); if(!B) return; const L=POSTS||[], q=x=>B.querySelector(x);
+  B.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>${PO.id?"글 고치기":"새 글 쓰기"}</h3><div class="tabs">${[["news","공지사항"],["update","업데이트 내용"]].map(([k,t])=>`<button class="seg ${PO.kind===k?"on":""}" data-pk2="${k}">${t}</button>`).join("")}</div>
+    <label class="f">제목</label><input class="inp" id="poT" maxlength="60" value="${esc(PO.title)}" placeholder="예: 설 연휴 안내"><label class="f">내용</label><textarea class="inp" id="poB" rows="7" maxlength="2000" placeholder="줄 앞에 - 를 붙이면 목록으로 보입니다">${esc(PO.body)}</textarea>
+    ${PO.kind==="news"?`<label class="pck"><input type="checkbox" id="poP" ${PO.pin?"checked":""}> 중요 공지 (홈에 계속 보이기)</label>`:""}${PO.id?"":`<label class="pck"><input type="checkbox" id="poN" ${PO.push?"checked":""}> 모든 회원에게 알림도 보내기</label>`}
+    <button class="btn primary block" id="poGo" style="margin-top:14px">${PO.id?"고친 내용 저장":"올리기"}</button>${PO.id?'<button class="btn ghost block" id="poX" style="margin-top:8px">취소</button>':""}</div>
+  <div class="card"><h3>올린 글</h3>${L.map(p=>`<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #F1F2F6"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(p.title)}</b><div class="sub" style="margin:2px 0 0">${p.kind==="update"?"업데이트":p.pin?"중요 공지":"공지"} · ${esc(p.day)}</div></div><button class="mini" data-pe="${+p.id}">고치기</button><button class="mini" data-px="${+p.id}">지우기</button></div>`).join("")||'<div class="empty" style="padding:20px 0">아직 올린 글이 없습니다.</div>'}</div>`;
+  const reset=()=>Object.assign(PO,{ id:null, title:"", body:"", pin:false, push:false });
+  q("#poT").oninput=e=>PO.title=e.target.value; q("#poB").oninput=e=>PO.body=e.target.value; if(q("#poP")) q("#poP").onchange=e=>PO.pin=e.target.checked; if(q("#poN")) q("#poN").onchange=e=>PO.push=e.target.checked; if(q("#poX")) q("#poX").onclick=()=>{ reset(); admPosts(); };
+  B.querySelectorAll("[data-pk2]").forEach(b=>b.onclick=()=>{ PO.kind=b.dataset.pk2; admPosts(); });
+  B.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>{ const p=L.find(x=>x.id==b.dataset.pe); Object.assign(PO,{ id:p.id, kind:p.kind, title:p.title, body:p.body, pin:p.pin, push:false }); admPosts(); scrollTo(0,0); });
+  B.querySelectorAll("[data-px]").forEach(b=>b.onclick=async()=>{ const p=L.find(x=>x.id==b.dataset.px); if(!confirm(`'${p.title}' 글을 지울까요? 되돌릴 수 없습니다.`)) return; if(await admCall("admin_post_del",{ p_id:p.id },"지웠습니다")!==null){ if(PO.id===p.id) reset(); admPosts(); } });
+  q("#poGo").onclick=async()=>{ if(!PO.title.trim()||!PO.body.trim()) return toast("제목과 내용을 적어 주세요"); q("#poGo").disabled=true; const r=await admCall("admin_post_save",{ p_id:PO.id, p_kind:PO.kind, p_title:PO.title.trim(), p_body:PO.body.trim(), p_pin:PO.pin&&PO.kind==="news", p_push:PO.push&&!PO.id },PO.id?"고쳤습니다":"올렸습니다"); if(r===null){ q("#poGo").disabled=false; return; } reset(); admPosts(); };
+}
+$("#bellBtn").onclick=()=>openNotices();
 /* ---------- 둘러보기: 가입 없이 예시 매물로 써 보기 (앱과 같음). 서버에 아무것도 저장하지 않는다 ---------- */
 function demoClient(){
   const now=Date.now(), DAY=86400000;
@@ -1738,7 +1790,7 @@ async function start(){
   if(me.id==="admin" && !me.officeId && !location.hash.startsWith("#/admin")) location.hash="#/admin";
   route();
   subscribe();
-  testerLoad(); setInterval(testerLoad, 120000);
+  testerLoad(); setInterval(testerLoad, 120000); postsLoad(); setInterval(postsLoad, 600000);
   const rTick=async()=>{ if(await loadRates()) refresh(); }; rTick(); setInterval(rTick, 30000);
   const dTick=async()=>{ if(await rtLoad()) refresh(); }; setTimeout(dTick,1500); setInterval(dTick, 900000);
   setTimeout(bldTick, 3000); setInterval(bldTick, 15000);
