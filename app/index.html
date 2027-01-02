@@ -543,6 +543,10 @@
   .me-b{display:flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0 14px;font-size:18px;font-weight:700;color:var(--text);cursor:pointer} .me-b .ic{transform:rotate(180deg);width:20px;height:20px}
   .spanel{justify-content:flex-start;gap:16px!important;border-top:1px solid var(--soft);padding-top:8px} .spanel>*{flex:0 1 auto!important} .spanel select,.spanel .padd{background:none!important;padding:6px 0!important;font-weight:500!important;font-size:13.5px!important} .spanel .stw select{padding-left:14px!important} .spanel .stw::before{left:0!important} .spanel .padd{margin-left:auto;color:var(--chipText)!important} .spanel select{field-sizing:content;max-width:120px}
   .sect .spanel{border:0;padding:0}
+  .hm-g{align-items:stretch} .hm-g>div{display:flex;flex-direction:column} .hm-g>div>.hm-r:last-child{flex:1}
+  .hm-nw{flex:1;display:flex;flex-direction:column;padding:20px 22px 22px} .hm-nw .h-sh{margin-bottom:12px} .hm-nw .h-sh h3{font-size:17px} .hm-nw .h-row{flex:1;padding:0}
+  @media(min-width:861px){ .hm-nw .h-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;overflow:visible} .hm-nw .h-card{display:flex;flex-direction:column;border-radius:12px;background:none} .hm-nw .h-card:nth-child(n+4){display:none} .hm-nw .hph{flex:1 1 130px;min-height:130px;height:auto;border-radius:12px;overflow:hidden} .hm-nw .hph img{position:absolute;inset:0} .hm-nw .bd{padding:12px 2px 0} }
+  @media(max-width:860px){ .hm-g{grid-template-columns:minmax(0,1fr)!important} .hm-g .card{min-width:0} .hm-g>div{display:contents} .hm-g .hm-nw{order:3;padding:18px 0 18px} .hm-nw .h-sh{padding:0 20px} .hm-nw .h-row{padding:0 20px 2px;scroll-padding:0 20px} .hm-nw .h-card{background:var(--soft)} .hm-g .hm-r{order:2} .hm-g .hm-r:last-child:not(:first-child){order:4} }
   .npcheck{padding:8px 14px!important;cursor:pointer} .npcheck.on{background:var(--tint)!important;color:var(--primary)!important}
   .dt-p{font-size:23px;font-weight:700;line-height:1.4;letter-spacing:-.4px;color:var(--text)} .dt-p:first-child{margin-top:8px} .dt-p .tag{vertical-align:5px;margin-left:8px} .detail .dt-t{font-size:16px;font-weight:600;margin:4px 0 8px} .cpbtn{background:none!important;border:0!important;font-weight:600!important} .sh-foot .btn.danger{color:var(--sub)}
   .detail .price,.price{background:none!important;padding:0!important;border:0!important}
@@ -720,7 +724,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "59";
+const APP_VER = "60";
 // 글을 쓰거나 창을 열어 둔 동안에는 기다렸다가, 마치면 새로고침한다
 const verBusy=()=>!!(document.querySelector("#modal")?.innerHTML || document.querySelector("#admPop") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"") || /^#\/(admin|me)/.test(location.hash));
 async function checkVer(first){
@@ -1152,13 +1156,13 @@ function renderHome(){
     <div class="card"><div class="hm-n" data-go="all"><div><small>진행 중인 매물</small><strong>${nf(act.length)}건</strong></div><p>이번 주 신규 ${newW.length}건<br>이번 달 완료 ${soldM.length}건</p></div>
       <div class="hm-d"><button data-deal="SALE">매매<b>${nf(S)}</b></button><button data-deal="JEONSE">전세<b>${nf(J)}</b></button><button data-deal="MONTHLY">월세<b>${nf(M)}</b></button></div></div>
     <div class="card hm-a"><button data-act="add"><span>${ic("plus")}</span>매물 등록</button><button data-act="mine"><span>${ic("folder")}</span>내 매물</button><button data-act="loan"><span>${ic("calc")}</span>대출 계산</button>${me.isAdmin?`<button data-act="admin"><span>${ic("building")}</span>부동산 관리</button>`:`<button data-act="guide"><span>${ic("help")}</span>이용 가이드</button>`}</div>
+  <section class="card hm-nw"><div class="h-sh"><h3>새로 들어온 매물</h3><a data-go="all" role="button" tabindex="0">전체 보기</a></div>
+    ${recent.length? `<div class="h-row">${recent.map(card).join("")}</div>` : `<div class="h-box h-empty">아직 매물이 없습니다. 첫 매물을 등록해 보세요.</div>`}</section>
   </div><div>
     ${jobs.length?`<div class="card hm-r"><h3>처리할 일</h3>${jobs.map(([t,v,g])=>`<a ${g==="todo"?'data-go="todo" role="button" tabindex="0"':`href="${g}"`}><span class="gr">${esc(t)}</span><em>${v}</em>${ic("chevron")}</a>`).join("")}</div>`:""}
     ${feed.length?`<div class="card hm-r"><h3>사무소 최근 활동</h3>${feed.map(r=>{ const l=r.l, isNew=Math.abs((l.updatedAt||0)-(l.createdAt||0))<60000; return `<div class="rw" data-id="${esc(l.id)}"><span class="gr">${esc(l.name||"이름 없는 매물")}<small>${esc(l.staff||l.manager||"담당자")} · ${l.sold?"거래완료":isNew?"등록":"수정"}</small></span><time>${ago(l.updatedAt||l.createdAt)}</time></div>`; }).join("")}</div>`:""}
   </div></div>
-  <section class="h-sec"><div class="h-sh"><h3>새로 들어온 매물</h3><a data-go="all" role="button" tabindex="0">전체 보기</a></div>
-    ${recent.length? `<div class="h-row">${recent.map(card).join("")}</div>` : `<div class="h-box h-empty">아직 매물이 없습니다. 첫 매물을 등록해 보세요.</div>`}
-  </section>`;
+`;
   if($("#gBar")){ $("#gBar").onclick=()=>{ guideDone(); openGuide(); }; $("#gHide").onclick=e=>{ e.stopPropagation(); guideDone(); }; }
   const P=$("#homePage");
   P.querySelectorAll("[data-id]").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
@@ -2429,14 +2433,14 @@ async function getPnus(l){ // [{pnu, dong(옛 코드일 때 확인용)}]
 // 옛 코드로 받은 자료가 정말 같은 동인지 확인
 const sameDong=(rows,dong)=> !dong ? rows : rows.filter(x=>!x.ldCodeNm || String(x.ldCodeNm).trim().endsWith(dong));
 function vworld(op, params){
-  const qs=new URLSearchParams({ key:gongsiCfg.key, domain:gongsiCfg.domain, format:"json", numOfRows:"1000", pageNo:"1", ...params });
+  const qs=new URLSearchParams({ key:gongsiCfg.key, format:"json", numOfRows:"1000", pageNo:"1", ...params });
   const url=`https://api.vworld.kr/ned/data/${op}?${qs}`;
-  return fetch(url).then(r=>r.json()).catch(()=>new Promise((ok)=>{ // 브라우저가 막으면 JSONP로
+  return new Promise((ok)=>{ // 브이월드는 CORS 를 허용하지 않아 JSONP 로 받는다
     const cb="vw"+Math.random().toString(36).slice(2); const sc=document.createElement("script");
     const t=setTimeout(()=>{ delete window[cb]; sc.remove(); ok(null); }, 8000);
     window[cb]=d=>{ clearTimeout(t); delete window[cb]; sc.remove(); ok(d); };
-    sc.src=url+"&callback="+cb; sc.onerror=()=>{ clearTimeout(t); ok(null); }; document.head.appendChild(sc);
-  }));
+    sc.src=url+"&callback="+cb; sc.onerror=()=>{ clearTimeout(t); delete window[cb]; sc.remove(); ok(null); }; document.head.appendChild(sc);
+  });
 }
 function fieldsOf(j){ // 응답에서 레코드 배열 찾기
   let out=[]; const walk=o=>{ if(Array.isArray(o)){ if(o.length && typeof o[0]==="object" && !Array.isArray(o[0])) out=out.concat(o); else o.forEach(walk); } else if(o && typeof o==="object") Object.values(o).forEach(walk); };
@@ -2722,13 +2726,14 @@ async function landInfo(l){
   if(!gongsiCfg){ const { data, error } = await sb.rpc("gongsi_key"); if(error) throw error; gongsiCfg=data||{}; }
   if(!gongsiCfg.key) throw new Error("API 키 없음");
   const pnus=await getPnus(l); if(!pnus.length) throw new Error("주소로 땅을 찾지 못했습니다");
-  const y=new Date().getFullYear(); let reg=null, ch=null, used=null;
+  const y=new Date().getFullYear(); let reg=null, ch=null, used=null, got=false;
   for(const p of pnus){
-    const j=await vworld("ladfrlList",{ pnu:p.pnu }); const f=j? sameDong(fieldsOf(j).filter(x=>x.lndcgrCodeNm||x.lndpclAr), p.dong) : [];
+    const j=await vworld("ladfrlList",{ pnu:p.pnu }); if(j) got=true; const f=j? sameDong(fieldsOf(j).filter(x=>x.lndcgrCodeNm||x.lndpclAr), p.dong) : [];
     if(f.length){ reg=f[0]; used=p; }
     for(const yr of [y,y-1,y-2]){ const c=await vworld("getLandCharacteristics",{ pnu:p.pnu, stdrYear:String(yr) }); const g=c? sameDong(fieldsOf(c).filter(x=>x.lndcgrCodeNm||x.prposArea1Nm), p.dong) : []; if(g.length){ ch=g[g.length-1]; used=used||p; break; } }
     if(reg||ch) break;
   }
+  if(!got) throw new Error("잠시 후 다시 열어 주세요");
   const t=(o,k)=>{ const v=String(o?.[k]??"").trim(); return v==="지정되지않음"?"":v; };
   const ar=parseFloat(t(reg,"lndpclAr")||t(ch,"lndpclAr"))||0;
   const out=[], add=(a,b)=>{ if(b) out.push([a,b]); };
