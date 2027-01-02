@@ -278,6 +278,10 @@
   .pd{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px} .pd summary{cursor:pointer;list-style:none} .pd summary::-webkit-details-marker{display:none} .pd summary b{display:block;font-size:16px;margin-top:4px;overflow-wrap:anywhere} .pd small{color:var(--sub)} .pd em{font-style:normal;font-weight:800;color:var(--primary);margin-left:4px} .pd em.pin{color:#EF4444}
   .pd p,.pp p{margin:8px 0 0;font-size:14.5px;line-height:1.6;overflow-wrap:anywhere} .pul{margin:8px 0 0;padding-left:20px} .pul li{font-size:14.5px;line-height:1.6;margin-top:4px;overflow-wrap:anywhere} .pul li::marker{color:var(--primary)} .pp+.pp{margin-top:20px} .pp>b{font-size:16px}
   #admPop .seg.on,#admPosts .seg.on{background:var(--primary);color:#fff} .pd p,.pp p,.pul li,.pd summary b{word-break:keep-all}
+  .prow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:14px 2px;font:inherit;text-align:left;cursor:pointer;color:var(--text)} .prow+.prow{border-top:1px solid var(--line)} .prow b{flex:1;font-size:15.5px} .prow em{font-style:normal;font-size:12px;font-weight:800;color:#EF4444;background:#EF44441a;border-radius:8px;padding:3px 8px} .prow i{font-style:normal;color:var(--sub);font-size:18px} .mebtn{position:relative} .mebtn.dot::after{content:"";position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;background:#EF4444}
+  .chead{display:flex;align-items:center;gap:8px} .chead .page-title{flex:1;white-space:nowrap} @media(max-width:560px){ .chead{flex-wrap:wrap;margin-bottom:10px} .chead .page-title{flex:0 0 100%;margin-bottom:4px} .chead .btn{flex:1;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:14px} }
+  .ctl{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px} .ctl input{width:20px;height:20px;flex:none} .ctl div{flex:1;min-width:0;overflow-wrap:anywhere} .ctl small{display:block;color:var(--sub)} .ctl.off{opacity:.55;cursor:default}
+  .cte{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)} .cte .inp{margin:0;min-width:0} @media(max-width:560px){ .cte{grid-template-columns:1fr auto} .cte .ctp{grid-column:1/-1;grid-row:2} }
   .pck{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer}
   .nt{padding:13px 2px;border-bottom:1px solid var(--line)} .nt b{display:block;font-size:15px} .nt p{margin:4px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere} .nt small{color:var(--sub)} .nt.new b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#EF4444;margin-right:7px;vertical-align:2px}
   .ppl{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px} .ppl label{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px} .ppl label:last-child{border:0} .ppl small{color:var(--sub);display:block}
@@ -502,7 +506,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
   <header class="st-hero" id="stHero"><canvas aria-hidden="true"></canvas>
     <div class="st-logo"><span><img src="logo.png" alt=""></span><h1 aria-label="매물링 - 우리 사무소의 모든 매물, 하나로 연결">매물링</h1><p>우리 사무소의 모든 매물, 하나로 연결</p></div>
     <div class="st-act"><button class="st-b w" data-auth="login">로그인</button><button class="st-b" data-auth="signup">회원가입</button><button class="st-b k hidden" data-kakao><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 4C6.8 4 2.6 7.2 2.6 11.2c0 2.6 1.8 4.8 4.4 6.1l-.8 3.1c-.1.4.3.6.6.4l3.700-2.500c.5.1 1 .1 1.500.1 5.200 0 9.400-3.200 9.400-7.200S17.200 4 12 4z"/></svg>카카오로 시작하기</button>
-      <div class="st-l"><button data-tester-open>테스터 참여</button><a href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk">안드로이드 앱 받기</a></div></div>
+      <div class="st-l"><a href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk">안드로이드 앱 받기</a></div></div>
   </header>
 
   <section class="lp-sec" id="lpF"><div class="lp-in">
@@ -652,7 +656,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "57";
+const APP_VER = "58";
 // 글을 쓰거나 창을 열어 둔 동안에는 기다렸다가, 마치면 새로고침한다
 const verBusy=()=>!!(document.querySelector("#modal")?.innerHTML || document.querySelector("#admPop") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"") || /^#\/(admin|me)/.test(location.hash));
 async function checkVer(first){
@@ -801,7 +805,7 @@ const DOCS = {
 <h4>제4조 (요금)</h4>현재는 무료 체험 기간입니다. 유료 전환 시 요금과 결제 방법을 미리 알리고, 회원의 동의를 받은 경우에만 결제합니다.
 <h4>제5조 (서비스 중단)</h4>점검·장애 등으로 서비스가 잠시 중단될 수 있으며, 가능한 한 미리 알립니다.
 <h4>제6조 (탈퇴)</h4>회원은 언제든 앱과 웹의 ‘내 정보 → 회원 탈퇴’에서 직접 탈퇴할 수 있습니다. 탈퇴하면 계정과 개인정보는 바로 삭제되고, 사무소에 다른 직원이 있으면 등록한 매물은 이름·연락처를 지운 뒤 사무소에 남습니다.`],
-  privacy:["개인정보처리방침",`<h4>1. 수집 항목</h4>아이디, 비밀번호(암호화 저장), 카카오로 가입하거나 연결한 회원은 카카오 회원번호와 닉네임, 이름, 연락처, 사무소 이름, 알림을 보내기 위한 기기 등록값. 대표자는 사업자등록증. 회원이 등록한 매물 정보와 사진, 손님 정보. 매물지 사진에서 글자를 읽지 못한 줄.
+  privacy:["개인정보처리방침",`<h4>1. 수집 항목</h4>아이디, 비밀번호(암호화 저장), 카카오로 가입하거나 연결한 회원은 카카오 회원번호와 닉네임, 이름, 연락처, 사무소 이름, 알림을 보내기 위한 기기 등록값. 대표자는 사업자등록증. 회원이 등록한 매물 정보와 사진, 손님 정보. 연락처에서 불러오기를 쓰면 회원이 고른 사람의 이름과 전화번호만 손님 정보로 저장하고, 고르지 않은 연락처는 저장하거나 전송하지 않습니다. 매물지 사진에서 글자를 읽지 못한 줄.
 <h4>2. 이용 목적</h4>회원 확인, 가입 승인(사업자등록증은 사무소 확인용), 사무소 내 매물 공유와 담당자 표시, 알림 발송, 글자 인식 개선.
 <h4>3. 위치 정보</h4>앱에서 ‘현재 위치’를 쓰면 주변 매물과 거리를 보여 주는 데만 사용하고, 이동 기록으로 저장하지 않습니다. 주소와 주변 시설을 찾을 때 좌표가 카카오에 전달됩니다. 위치 권한은 휴대폰 설정에서 언제든 끌 수 있습니다.
 <h4>4. 보관 기간과 삭제</h4>탈퇴 시까지 보관합니다. 탈퇴하면 계정과 개인정보는 바로, 사진·서류 파일은 30일 안에 삭제합니다. 법령이 보관을 요구하는 경우에는 그 기간 동안 보관합니다.
@@ -968,60 +972,13 @@ async function leaveOpen(){
     try{ localStorage.clear(); }catch(e){} try{ await sb.auth.signOut({ scope:"local" }); }catch(e){} location.replace(location.pathname); };
 }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-leave]")) leaveOpen(); });
-/* ---------- 플레이스토어 테스터 모집 (앱과 같음): 다 모일 때까지 들어오면 바로 보인다 ---------- */
-let TS=null, tsShown=false;
-const tsGuide=`<div style="font-weight:800;margin-top:16px">📱 내 지메일 주소 확인하는 방법</div><div class="sub" style="margin:4px 0 0">폰에서 플레이스토어 앱을 열어 주세요.</div><svg style="display:block;width:100%;max-width:440px;height:auto;margin:10px auto 0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-label="플레이스토어를 열고 오른쪽 위 동그라미를 누르면 지메일 주소가 나옵니다"><rect width="640" height="470" rx="22" fill="#F1F5FB"/><g><rect x="24" y="66" width="284" height="384" rx="26" fill="#fff" stroke="#CBD5E1" stroke-width="3"/><text x="24" y="42" font-size="22" font-weight="800" fill="#0059DB">① 동그라미 누르기</text><rect x="42" y="92" width="186" height="46" rx="23" fill="#EEF2F7"/><text x="62" y="122" font-size="18" fill="#6B7280">앱 및 게임 검색</text><circle cx="266" cy="115" r="19" fill="#0D9488"/><text x="266" y="122" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">홍</text><circle cx="266" cy="115" r="29" fill="none" stroke="#EF4444" stroke-width="5"/><path d="M232 206 L254 156" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/><path d="M240 160 L257 149 L261 169 Z" fill="#EF4444"/><text x="208" y="232" font-size="19" font-weight="800" fill="#EF4444" text-anchor="middle">여기를 누르세요</text><g fill="#E5EAF2"><rect x="46" y="262" width="66" height="66" rx="14"/><rect x="133" y="262" width="66" height="66" rx="14"/><rect x="220" y="262" width="66" height="66" rx="14"/><rect x="46" y="338" width="58" height="10" rx="5"/><rect x="133" y="338" width="58" height="10" rx="5"/><rect x="220" y="338" width="58" height="10" rx="5"/><rect x="46" y="370" width="240" height="56" rx="14"/></g></g><g><rect x="332" y="66" width="284" height="384" rx="26" fill="#94A3B8" stroke="#CBD5E1" stroke-width="3"/><text x="332" y="42" font-size="22" font-weight="800" fill="#0059DB">② 나온 주소 적기</text><rect x="346" y="104" width="256" height="300" rx="20" fill="#fff"/><circle cx="380" cy="158" r="20" fill="#0D9488"/><text x="380" y="165" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">홍</text><text x="410" y="150" font-size="18" font-weight="700" fill="#111827">홍길동</text><text x="410" y="176" font-size="17" fill="#374151">hong@gmail.com</text><rect x="402" y="156" width="162" height="30" rx="8" fill="none" stroke="#EF4444" stroke-width="4"/><text x="474" y="222" font-size="19" font-weight="800" fill="#EF4444" text-anchor="middle">이 주소입니다</text><g fill="#E5EAF2"><rect x="368" y="250" width="22" height="22" rx="6"/><rect x="404" y="255" width="150" height="12" rx="6"/><rect x="368" y="296" width="22" height="22" rx="6"/><rect x="404" y="301" width="120" height="12" rx="6"/><rect x="368" y="342" width="22" height="22" rx="6"/><rect x="404" y="347" width="140" height="12" rx="6"/></g></g></svg>`;
+/* ---------- 플레이스토어 테스터 명단 (총관리자만. 회원에게 보이던 모집 안내는 내렸다) ---------- */
 const tsMail=v=>{ v=v.trim().replace(/\s/g,""); return v&&!v.includes("@")? v+"@gmail.com" : v; };
 const tsProg=(n,g)=>`<div style="display:flex;justify-content:space-between;font-size:13px;margin:12px 0 6px"><b style="color:var(--primary)">지금까지 ${+n}명</b><span style="color:var(--sub)">목표 ${+g}명</span></div><div style="height:8px;border-radius:9px;background:#E5E7EB;overflow:hidden"><div style="height:100%;border-radius:9px;background:var(--primary);width:${Math.min(100,Math.round(100*n/(g||1)))}%"></div></div>`;
-const tsInstall=()=>!!(TS&&TS.email&&TS.link&&!TS.done);
-function testerBar(){
-  if(!TS||demoOn) return ""; const gather=me.isAdmin&&!TS.link, ins=tsInstall(); if(!TS.ask&&!ins&&!gather) return "";
-  return `<div class="card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">${gather?"🚀 플레이스토어 테스터 모으는 중":ins?"🚀 플레이스토어에서 설치해 주세요":"🚀 플레이스토어 출시, 도와주세요"}</div><button class="mini p" data-tester="${gather?"admin":"pop"}">${gather?"명단 보기":ins?"방법 보기":"참여하기"}</button></div>${ins?"":tsProg(TS.n,TS.goal)}</div>`;
-}
-async function testerLoad(){
-  if(demoOn||!me) return; const { data, error }=await sb.rpc("tester_me"); if(error||!data) return;
-  const k=JSON.stringify(data)!==JSON.stringify(TS); TS=data; if(k) refresh();
-  if(!tsShown && location.hash!=="#tester" && (TS.ask||tsInstall()) && !$("#admPop")){ tsShown=true; testerPop(); }
-}
-function testerPop(){
-  if(tsInstall()){
-    const d=admPop("플레이스토어에서 설치해 주세요",`<p style="line-height:1.6;margin:0 0 8px">구글 승인이 났습니다. <b>안드로이드폰에서</b> 아래 순서대로 해 주세요.</p><ol style="line-height:1.7;padding-left:20px;margin:0 0 12px"><li>폰에서 설치 링크를 열고 '테스터 되기'를 누릅니다.</li><li>그 화면은 그대로 두고, 지금 쓰는 매물링 앱을 지웁니다.</li><li>다시 그 화면으로 돌아가 플레이스토어 링크로 설치합니다.</li><li>쓰던 아이디로 로그인합니다. 매물은 그대로 있습니다.</li></ol><div class="sub">참여한 주소: ${esc(TS.email)}<br>폰에 이 계정이 로그인돼 있어야 합니다. 설치 후 14일 동안은 지우지 말아 주세요.</div><a class="btn primary block" style="display:block;box-sizing:border-box;margin-top:14px;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(TS.link)}">설치 링크 열기</a><button class="btn ghost block" id="tsDone" style="margin-top:8px">설치했어요</button>`);
-    d.querySelector("#tsDone").onclick=async()=>{ if(await admCall("tester_done",{},"감사합니다!")!==null){ closeAdm(); testerLoad(); } }; return;
-  }
-  if(TS.email){
-    const d=admPop("참여해 주셔서 감사합니다 🙏",`<p style="line-height:1.6"><b>${esc(TS.email)}</b><br><br>지금은 하실 일이 없습니다. 앱은 그대로 쓰시면 됩니다.<br>구글 승인이 나면 이 자리에 설치 링크가 뜹니다.</p><button class="btn primary block" id="tsOk">확인</button><button class="btn ghost block" id="tsOut" style="margin-top:8px">참여 취소</button>`);
-    d.querySelector("#tsOk").onclick=closeAdm; d.querySelector("#tsOut").onclick=async()=>{ if(await admCall("tester_leave",{},"취소했습니다")!==null){ closeAdm(); testerLoad(); } }; return;
-  }
-  if(!TS.ask) return;
-  const d=admPop("플레이스토어 출시, 도와주세요 🙏",`<p style="line-height:1.6;margin:0">플레이스토어에 정식 출시하려면 테스터 12명 이상이 14일 동안 참여해야 합니다. 안드로이드폰에서 쓰는 지메일 주소만 적어 주시면 됩니다.</p>${tsProg(TS.n,TS.goal)}
-    <label class="f">지메일 주소</label><input class="inp" id="tsM" type="email" autocomplete="email" inputmode="email" placeholder="예: hong@gmail.com"><button class="btn primary block" id="tsGo" style="margin-top:12px">참여하기</button><button class="btn ghost block" id="tsNo" style="margin-top:8px">나중에</button>
-    ${tsGuide}<div class="sub" style="margin-top:10px">플레이스토어 출시 테스트에만 쓰고, 출시가 끝나면 지웁니다. 운영자가 구글 테스터 명단에 등록합니다.</div>`);
-  d.querySelector("#tsNo").onclick=closeAdm; const go=d.querySelector("#tsGo"), inp=d.querySelector("#tsM");
-  inp.onkeydown=e=>{ if(e.key==="Enter") go.click(); };
-  go.onclick=async()=>{ go.disabled=true; const r=await admCall("tester_join",{ p_email:tsMail(inp.value) }); go.disabled=false; if(r===null) return; await testerLoad(); testerPop(); };
-}
-// 로그인 없이 참여: 참여 번호를 알면 누구나 주소를 넣을 수 있다 (…/app/#tester)
-function testerOpen(){
-  if(demoOn) return; let code="";
-  const d=admPop("테스터 참여",`<p style="line-height:1.6;margin:0">로그인하지 않아도 됩니다. 안내받은 참여 번호를 적어 주세요.</p><label class="f">참여 번호</label><input class="inp" id="toC" inputmode="numeric" maxlength="12" autocomplete="off"><button class="btn primary block" id="toGo" style="margin-top:12px">확인</button>`);
-  const box=d.querySelector(".auth-sheet"), ask=async a=>{ const { data, error }=await sb.rpc("tester_open",a); if(error||!data){ toast("연결하지 못했습니다. 잠시 뒤 다시 해 주세요"); return null; }
-    const m={ code:"참여 번호가 다릅니다", wait:"번호를 여러 번 틀렸습니다. 10분 뒤 다시 해 주세요", bad:"지메일 주소를 다시 확인해 주세요", used:"이미 등록된 주소입니다", full:"테스터가 모두 모였습니다. 감사합니다!" }[data.r]; if(m) toast(m); return data; };
-  const c=d.querySelector("#toC"), g=d.querySelector("#toGo"); c.focus(); c.onkeydown=e=>{ if(e.key==="Enter") g.click(); };
-  g.onclick=async()=>{ if(!c.value.trim()) return; g.disabled=true; const r=await ask({ p_code:c.value.trim() }); g.disabled=false; if(!r||r.r!=="ok") return; code=c.value.trim(); form(r,""); };
-  const form=(r,done)=>{ const full=r.n>=r.goal; box.innerHTML=`<button class="auth-x" aria-label="닫기">✕</button><h2 style="margin:0 0 10px;font-size:20px">플레이스토어 출시, 도와주세요 🙏</h2>${done?`<div style="background:#ECFDF5;color:#047857;font-weight:800;border-radius:14px;padding:12px 14px;margin-bottom:10px;overflow-wrap:anywhere">✅ ${esc(done)} 등록했습니다. 감사합니다!</div>`:""}
-    <p style="line-height:1.6;margin:0">${full?"테스터가 모두 모였습니다. 감사합니다!":"플레이스토어에 정식 출시하려면 테스터 12명 이상이 14일 동안 참여해야 합니다. 안드로이드폰에서 쓰는 지메일 주소를 적어 주세요."}</p>${tsProg(r.n,r.goal)}
-    ${r.link?`<a class="btn primary block" style="display:block;box-sizing:border-box;margin-top:14px;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(r.link)}">설치 링크 열기</a>`:""}
-    ${full?"":`<label class="f">이름</label><input class="inp" id="toN" maxlength="40" autocomplete="name"><label class="f">지메일 주소</label><input class="inp" id="toM" type="text" inputmode="email" autocapitalize="off" autocomplete="email" placeholder="예: hong@gmail.com"><button class="btn primary block" id="toAdd" style="margin-top:12px">${done?"한 명 더 넣기":"테스터 넣기"}</button>${tsGuide}<div class="sub" style="margin-top:10px">플레이스토어 출시 테스트에만 쓰고, 출시가 끝나면 지웁니다. 운영자가 구글 테스터 명단에 등록합니다.</div>`}`;
-    box.scrollTop=0; box.querySelector(".auth-x").onclick=closeAdm; if(full) return;
-    const n=box.querySelector("#toN"), m=box.querySelector("#toM"), a=box.querySelector("#toAdd"); m.onkeydown=e=>{ if(e.key==="Enter") a.click(); };
-    a.onclick=async()=>{ if(!n.value.trim()) return toast("이름을 적어 주세요"); const mail=tsMail(m.value); if(!mail) return toast("지메일 주소를 적어 주세요"); a.disabled=true; const x=await ask({ p_code:code, p_name:n.value.trim(), p_email:mail }); a.disabled=false; if(x&&x.r==="ok") form(x,mail); else if(x&&x.r==="full") form(x,""); }; };
-}
-document.addEventListener("click",e=>{ if(e.target.closest("[data-tester-open]")) testerOpen(); });
-addEventListener("hashchange",()=>{ if(location.hash==="#tester") testerOpen(); });
 async function testerAdmin(){ // 총관리자: 모인 명단
   const { data, error }=await sb.rpc("admin_testers"), B=$("#admTest"); if(!B) return; if(error){ B.innerHTML=`<div class="card">불러오지 못했습니다: ${esc(error.message)}</div>`; return; }
-  const L=data.list; if(TS&&TS.n!==L.length) TS.n=L.length;
-  B.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>플레이스토어 테스터</h3>${tsProg(L.length,data.goal)}<div class="sub">다 모일 때까지 회원이 앱이나 웹을 켜면 참여 안내가 바로 뜹니다.</div>${L.length?`<button class="btn primary block" id="taCopy" style="margin:12px 0 6px">주소 모두 복사</button>`:""}
+  const L=data.list;
+  B.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>플레이스토어 테스터</h3>${tsProg(L.length,data.goal)}${L.length?`<button class="btn primary block" id="taCopy" style="margin:12px 0 6px">주소 모두 복사</button>`:""}
     ${L.map(t=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F1F2F6"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(t.name)}</b>${t.office?` · ${esc(t.office)}`:""} ${t.done?tagH("설치함","#10B981"):""}<div class="sub" style="margin:2px 0 0">${esc(t.email)} · ${esc(agoMin(t.at))}</div></div><button class="mini" data-td="${+t.id}">빼기</button></div>`).join("")||'<div class="empty" style="padding:20px 0">아직 참여한 사람이 없습니다.</div>'}</div>
   <div class="card"><h3>카톡으로 받은 주소 넣기</h3><label class="f">이름</label><input class="inp" id="taN" maxlength="40"><label class="f">지메일 주소</label><input class="inp" id="taM" type="email" autocomplete="off"><button class="btn primary block" id="taAdd" style="margin-top:12px">명단에 넣기</button></div>`;
   const q=x=>B.querySelector(x);
@@ -1029,7 +986,6 @@ async function testerAdmin(){ // 총관리자: 모인 명단
   B.querySelectorAll("[data-td]").forEach(b=>b.onclick=async()=>{ const t=L.find(x=>x.id==b.dataset.td); if(confirm(`${t.name} (${t.email})님을 명단에서 뺄까요?`) && await admCall("admin_tester_del",{ p_id:t.id },"뺐습니다")!==null) testerAdmin(); });
   q("#taAdd").onclick=async()=>{ if(await admCall("admin_tester_add",{ p_name:q("#taN").value.trim(), p_email:tsMail(q("#taM").value) },"넣었습니다")!==null) testerAdmin(); };
 }
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-tester]"); if(!b) return; if(b.dataset.tester==="admin"){ admOffice=null; admTab="testers"; location.hash="#/admin"; } else testerPop(); });
 // 총관리자가 들어오면 탈퇴한 회원의 사진·서류 파일을 마저 지운다
 async function wipeFiles(){
   const { data }=await sb.from("wipe_files").select("bucket,path").limit(500); if(!data||!data.length) return;
@@ -1134,7 +1090,6 @@ function renderHome(){
   ${me.pending? `<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:800">🙋 가입 승인을 기다리는 신청이 ${me.pending}건 있습니다</div><a class="mini p" href="${me.isAdmin?"#/admin":"#/me"}" style="text-decoration:none">확인하기</a></div>`:""}
   ${demoOn?`<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><div style="flex:1;font-weight:700;line-height:1.5">👀 둘러보기 중입니다. 모두 예시 매물이고, 바꾼 내용은 저장되지 않습니다.</div><button class="mini p" data-demo-end>마치기</button></div>`:""}
   ${postBar()}
-  ${testerBar()}
   ${(c=>c.a||c.d? `<div class="card fxbar"><b>🧹 매물 정리가 필요해요</b><div>${c.a?`<a class="mini" href="#/fix/addr">📍 주소 확인 ${c.a}건 ›</a>`:""}${c.d?`<a class="mini" href="#/fix/dup">👯 중복 매물 ${c.d}묶음 ›</a>`:""}</div></div>`:"")(fixCount())}
   <div class="h-stats">
     <div class="h-stat" data-go="all"><div class="k"><i style="background:#EAF2FF">🏠</i>진행 중 매물</div><div class="v">${act.length.toLocaleString()}<small>건</small></div><div class="d">사무소 전체</div></div>
@@ -1225,17 +1180,82 @@ async function loadCustomers(){
 }
 function renderCustomers(){
   const act=[...rows.values()].filter(r=>!r.l.sold);
-  $("#custPage").innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div class="page-title" style="flex:1">손님 관리</div><button class="btn primary" id="cNew">＋ 손님 등록</button></div>
+  $("#custPage").innerHTML=`<div class="chead"><div class="page-title">손님 관리</div><button class="btn ghost" id="cImp">📇 연락처에서 불러오기</button><button class="btn primary" id="cNew">＋ 손님 등록</button></div>
     <div class="sub">🔒 내가 등록한 손님은 나만 볼 수 있습니다. 앱과 웹에 같이 저장됩니다.</div>
     ${customers.length? `<div class="custgrid">${customers.map(c=>{ const f=filterFromApp(c.filter), n=act.filter(r=>matchF(r,f)).length; return `<div class="cust">
       <div class="hd"><span class="av" style="background:${avColor(c.name)}">${esc((c.name||"손").slice(0,1))}</span><div class="nm"><b>${esc(c.name||"이름 없음")}</b>${c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:""}</div><button class="mini" data-ce="${esc(c.id)}">수정</button></div>
       <div class="cd">${esc(filterText(f))}</div>${c.memo?`<div class="mm">${esc(c.memo)}</div>`:""}
       <button class="btn ${n?"primary":"ghost"} block" data-cl="${esc(c.id)}">맞는 매물 ${n}건 보기</button></div>`; }).join("")}</div>`
     : `<div class="empty" style="padding:50px 0">등록된 손님이 없습니다.<br>손님별로 원하는 조건을 저장해 두면 맞는 매물을 바로 찾을 수 있습니다.</div>`}`;
-  $("#cNew").onclick=()=>openCustomer(null);
+  $("#cNew").onclick=()=>openCustomer(null); $("#cImp").onclick=openImport;
   const P=$("#custPage"), by=id=>customers.find(c=>c.id===id);
   P.querySelectorAll("[data-ce]").forEach(b=>b.onclick=()=>openCustomer(by(b.dataset.ce)));
   P.querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>{ const f=filterFromApp(by(b.dataset.cl).filter); goList(); F=f; });
+}
+/* ---------- 연락처에서 한 번에 불러오기 (고른 사람만 저장) ---------- */
+const phKey=p=>{ p=String(p||"").trim(); const d=p.replace(/\D/g,""); return p.startsWith("+82")||d.startsWith("8210")? "0"+d.replace(/^82/,"").replace(/^0/,"") : d; };
+const phFmt=p=>{ const d=phKey(p); return /^01\d{8,9}$/.test(d)||/^0[3-9]\d{8,9}$/.test(d)? d.replace(/^(\d{3})(\d+)(\d{4})$/,"$1-$2-$3") : /^02\d{7,8}$/.test(d)? d.replace(/^(02)(\d+)(\d{4})$/,"$1-$2-$3") : String(p||"").trim(); };
+function contactList(a){ const m=new Map(); for(const [n,p] of a){ const k=phKey(p); if(k && !m.has(k)) m.set(k,{ k, name:String(n||"").trim()||phFmt(p), phone:phFmt(p) }); } return [...m.values()].sort((x,y)=>x.name.localeCompare(y.name,"ko")); }
+function parseVcf(t){
+  t=t.replace(/=\r?\n/g,"").replace(/\r?\n[ \t]/g,""); const out=[]; let c=null;
+  for(const line of t.split(/\r?\n/)){
+    if(/^BEGIN:VCARD/i.test(line)){ c={ fn:"", n:"", tel:[] }; continue; }
+    if(/^END:VCARD/i.test(line)){ if(c) c.tel.forEach(p=>out.push([c.fn||c.n,p])); c=null; continue; }
+    const i=line.indexOf(":"); if(!c||i<0) continue;
+    const h=line.slice(0,i).toUpperCase().split(";"), key=h[0].replace(/^.*\./,""); let v=line.slice(i+1);
+    if(h.some(x=>x.includes("QUOTED-PRINTABLE"))) try{ v=new TextDecoder(/EUC-KR|KS_C|CP949/.test(h.join())?"euc-kr":"utf-8").decode(Uint8Array.from(v.replace(/=([0-9A-F]{2})/gi,(_,x)=>String.fromCharCode(parseInt(x,16))),x=>x.charCodeAt(0))); }catch(e){}
+    v=v.replace(/\\([,;\\])/g,(_,x)=>x===";"?" ":x);
+    if(key==="FN") c.fn=v.trim(); else if(key==="N"){ const p=v.split(";").map(x=>x.trim()); c.n=(p[0]||"")+(p[2]||"")+(p[1]||""); } else if(key==="TEL") c.tel.push(v.replace(/^tel:/i,"").trim());
+  }
+  return out;
+}
+function parseCsv(t){
+  const sep=(t.split("\n")[0].match(/\t/g)||[]).length? "\t" : ",", R=[]; let r=[], v="", q=false;
+  for(let i=0;i<t.length;i++){ const ch=t[i]; if(q){ if(ch==='"'){ if(t[i+1]==='"'){ v+='"'; i++; } else q=false; } else v+=ch; } else if(ch==='"') q=true; else if(ch===sep){ r.push(v); v=""; } else if(ch==="\n"){ r.push(v); R.push(r); r=[]; v=""; } else if(ch!=="\r") v+=ch; }
+  if(v||r.length){ r.push(v); R.push(r); } if(!R.length) return [];
+  const H=R[0].map(x=>x.trim().toLowerCase()), find=f=>H.map((x,i)=>f(x)?i:-1).filter(i=>i>=0);
+  const ph=find(x=>/phone|mobile|전화|휴대|연락처|핸드폰/.test(x)&&!/label|type|유형/.test(x)), full=find(x=>/^(name|display name|file as|이름|성명|성함|고객명|표시 이름)$/.test(x)), la=find(x=>/^(last name|family name|성)$/.test(x)), fi=find(x=>/^(first name|given name)$/.test(x));
+  if(!ph.length) return R.map(r=>{ const i=r.findIndex(x=>/^\+?[\d\s().-]{8,}$/.test(x.trim())); return i<0?null:[r.find((x,j)=>j!==i&&x.trim())||"",r[i]]; }).filter(Boolean);
+  const out=[]; R.slice(1).forEach(r=>{ const get=a=>a.map(i=>(r[i]||"").trim()).find(Boolean)||""; const n=(get(la)+get(fi))||get(full); ph.forEach(i=>(r[i]||"").split(" ::: ").forEach(p=>{ if(p.trim()) out.push([n,p]); })); }); return out;
+}
+async function readContactFile(f){ const u=new Uint8Array(await f.arrayBuffer()); let t; try{ t=new TextDecoder("utf-8",{ fatal:true }).decode(u); }catch(e){ t=new TextDecoder("euc-kr").decode(u); } t=t.replace(/^\uFEFF/,""); return contactList(/BEGIN:VCARD/i.test(t)? parseVcf(t) : parseCsv(t)); }
+function openImport(){
+  const can="contacts" in navigator && "ContactsManager" in window, have=new Set(customers.map(c=>phKey(c.phone)).filter(Boolean)), on=new Set(); let all=[], q="";
+  const head=(t,b)=>`<div class="sh-head"><button class="x" id="ux">‹</button><h2>${t}</h2><span style="width:60px"></span></div>`;
+  const start=()=>{
+    modal(`${head("연락처에서 불러오기")}<div class="sh-body"><div class="detail"><p style="line-height:1.6;margin:4px 0 16px">여러 명을 한 번에 골라 등록할 수 있습니다. 고른 사람의 이름과 번호만 내 손님으로 저장합니다.</p>
+      ${can?'<button class="btn primary block" id="ciP">휴대폰 연락처에서 고르기</button>':""}
+      <label class="btn ${can?"ghost":"primary"} block" style="display:block;box-sizing:border-box;width:100%;margin-top:8px;text-align:center;cursor:pointer">연락처 파일 고르기 (.vcf · .csv)<input type="file" id="ciF" accept=".vcf,.csv,.txt,text/vcard,text/x-vcard,text/csv" hidden></label>
+      <div class="sub" style="margin-top:14px;line-height:1.7"><b>연락처 파일 만드는 방법</b><br>· 갤럭시: 연락처 앱 → 메뉴(≡) → 연락처 관리 → 내보내기<br>· 구글 주소록(contacts.google.com): 내보내기 → vCard 또는 CSV<br>만든 파일을 이 기기로 옮긴 뒤 골라 주세요.</div></div></div>`);
+    $("#ux").onclick=closeModal;
+    if(can) $("#ciP").onclick=async()=>{ try{ const r=await navigator.contacts.select(["name","tel"],{ multiple:true }); if(!r.length) return; const l=contactList(r.flatMap(c=>(c.tel||[]).map(p=>[(c.name||[])[0],p]))), n=l.filter(c=>!have.has(c.k)); if(!n.length) return toast(l.length?"이미 등록한 손님입니다":"번호가 있는 연락처가 없습니다"); all=l; edit(n); }catch(e){ toast("연락처를 불러오지 못했습니다"); } };
+    $("#ciF").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ all=await readContactFile(f); }catch(x){ all=[]; } if(!all.length) return toast("이 파일에서 연락처를 찾지 못했습니다"); on.clear(); q=""; pick(); };
+  };
+  const pick=()=>{
+    modal(`${head("불러올 사람 고르기")}<div class="sh-body"><div class="detail"><input class="inp" id="ciQ" placeholder="이름이나 번호로 찾기" value="${esc(q)}"><label class="ctl"><input type="checkbox" id="ciA"><div><b>전체 고르기</b></div><span class="sub" id="ciN" style="margin:0"></span></label><div id="ciL"></div></div></div><div class="sh-foot"><button class="btn primary" style="flex:1" id="ciGo"></button></div>`);
+    const seen=()=>{ const k=q.trim().toLowerCase(), d=k.replace(/\D/g,""); return all.filter(c=>!k||c.name.toLowerCase().includes(k)||(d&&c.k.includes(d))); };
+    const foot=()=>{ const s=seen(), m=s.filter(c=>!have.has(c.k)); $("#ciN").textContent=s.length+"명"; $("#ciA").checked=m.length>0&&m.every(c=>on.has(c.k)); $("#ciGo").disabled=!on.size; $("#ciGo").textContent=on.size?`${on.size}명 불러오기`:"등록할 사람을 골라 주세요"; };
+    const list=()=>{ $("#ciL").innerHTML=seen().map(c=>have.has(c.k)?`<div class="ctl off"><input type="checkbox" disabled><div><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></div><small>등록됨</small></div>`:`<label class="ctl"><input type="checkbox" data-k="${esc(c.k)}" ${on.has(c.k)?"checked":""}><div><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></div></label>`).join("")||'<div class="empty" style="padding:30px 0">찾는 사람이 없습니다.</div>'; foot(); };
+    list(); $("#ux").onclick=start; $("#ciQ").oninput=e=>{ q=e.target.value; list(); };
+    $("#ciL").onchange=e=>{ const k=e.target.dataset.k; if(!k) return; e.target.checked?on.add(k):on.delete(k); foot(); };
+    $("#ciA").onchange=e=>{ seen().filter(c=>!have.has(c.k)).forEach(c=>e.target.checked?on.add(c.k):on.delete(c.k)); list(); };
+    $("#ciGo").onclick=()=>edit(all.filter(c=>on.has(c.k)),pick);
+  };
+  const edit=(L,back)=>{
+    const room=1000-customers.length; if(L.length>room) return toast(`손님은 1,000명까지 등록할 수 있습니다. 지금 ${Math.max(0,room)}명 더 넣을 수 있습니다`);
+    L=L.map(c=>({ ...c }));
+    modal(`${head("확인하고 등록")}<div class="sh-body"><div class="detail"><div class="sub" style="margin:0 0 6px">이름과 번호를 고칠 수 있습니다. 희망 조건과 메모는 등록한 뒤 손님마다 '수정'에서 적으면 됩니다.</div><div id="ceL">${L.map(c=>`<div class="cte" data-k="${esc(c.k)}"><input class="inp ctn" value="${esc(c.name)}" placeholder="이름" aria-label="이름"><input class="inp ctp" value="${esc(c.phone)}" inputmode="tel" placeholder="연락처" aria-label="연락처"><button class="mini">빼기</button></div>`).join("")}</div></div></div><div class="sh-foot"><button class="btn primary" style="flex:1" id="ceGo">${L.length}명 등록하기</button></div>`);
+    const again=back||start; $("#ux").onclick=again;
+    $("#ceL").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const r=b.closest(".cte"); L=L.filter(c=>c.k!==r.dataset.k); on.delete(r.dataset.k); r.remove(); if(!L.length) return again(); $("#ceGo").textContent=`${L.length}명 등록하기`; };
+    $("#ceGo").onclick=async()=>{
+      const now=Date.now(), R=[...$("#ceL").children].map((r,i)=>({ id:"c"+now+i, name:r.querySelector(".ctn").value.trim(), phone:r.querySelector(".ctp").value.trim(), memo:"", createdAt:now-i, filter:filterToApp(emptyFilter()) }));
+      if(R.some(c=>!c.name)) return toast("이름이 빈 칸이 있습니다"); $("#ceGo").disabled=true;
+      const { error }=await sb.from("customers").upsert(R.map(c=>({ owner:me.uid, id:c.id, data:c, deleted:false })),{ onConflict:"owner,id" });
+      if(error){ $("#ceGo").disabled=false; return toast("저장 실패: "+error.message); }
+      customers=[...R,...customers]; closeModal(); renderCustomers(); toast(`손님 ${R.length}명을 등록했습니다`);
+    };
+  };
+  start();
 }
 function openCustomer(c0){
   const c=c0? { ...c0 } : { id:"c"+Date.now(), name:"", phone:"", memo:"", createdAt:Date.now() }; let f=filterFromApp(c.filter);
@@ -1243,6 +1263,7 @@ function openCustomer(c0){
     const n=[...rows.values()].filter(r=>matchF(r,f)).length;
     modal(`<div class="sh-head"><button class="x" id="ux">‹</button><h2>${c0?"손님 정보":"손님 등록"}</h2><span style="width:60px"></span></div>
     <div class="sh-body"><div class="detail">
+      ${c0?"":'<button class="btn ghost block" id="uImp">📇 연락처에서 한 번에 불러오기</button>'}
       <label class="f">이름</label><input class="inp" id="uName" value="${esc(c.name)}" placeholder="예: 김OO 고객">
       <label class="f">연락처</label><input class="inp" id="uPhone" value="${esc(c.phone||"")}" inputmode="tel" placeholder="010-0000-0000">
       <label class="f">메모</label><textarea class="inp" id="uMemo" rows="3" placeholder="예: 3월 입주 희망, 반려견 있음">${esc(c.memo||"")}</textarea>
@@ -1250,7 +1271,7 @@ function openCustomer(c0){
     </div></div>
     <div class="sh-foot">${c0?'<button class="btn danger" id="uDel">삭제</button>':""}<button class="btn primary" style="flex:1" id="uSave">저장</button></div>`);
     const keep=()=>{ c.name=$("#uName").value.trim(); c.phone=$("#uPhone").value.trim(); c.memo=$("#uMemo").value.trim(); };
-    $("#ux").onclick=closeModal;
+    $("#ux").onclick=closeModal; if(!c0) $("#uImp").onclick=openImport;
     $("#uFil").onclick=()=>{ keep(); openFilter("all",{ init:f, back:draw, done:d=>{ f=d; draw(); } }); };
     $("#uSave").onclick=async()=>{
       keep(); if(!c.name) return toast("이름을 입력해 주세요");
@@ -1346,6 +1367,7 @@ function renderMePage(){
   $("#mePage").innerHTML = `<div class="page-title">내 정보</div>
   <div class="two">
     <div>
+      ${postRows()}
       <div class="card">
         <h3>프로필</h3>
         ${kv("아이디", idText(me.id))}
@@ -1676,7 +1698,7 @@ const pGet=k=>{ try{ return +(localStorage.getItem("post_"+k)||0); }catch(e){ re
 const postsOf=k=>(POSTS||[]).filter(p=>p.kind===k).sort((a,b)=>k==="news"?(b.pin-a.pin)||(b.id-a.id):b.id-a.id);
 const postFresh=k=>postsOf(k).filter(p=>p.id>pGet(k)).length;
 const postBody=t=>{ let h="", ul=false; for(const x of String(t||"").split("\n").map(x=>x.trim()).filter(Boolean)){ const li=/^[-•] /.test(x); if(li!==ul){ h+=li?'<ul class="pul">':"</ul>"; ul=li; } h+=li?`<li>${esc(x.slice(2))}</li>`:`<p>${esc(x)}</p>`; } return h+(ul?"</ul>":""); };
-function bellDraw(){ const n=unread+postFresh("news")+postFresh("update"), b=$("#bellN"); b.textContent=n>99?"99+":n; b.classList.toggle("hidden",!n); }
+function bellDraw(){ $("#meBtn").classList.toggle("dot", postFresh("news")+postFresh("update")>0); const n=unread, b=$("#bellN"); b.textContent=n>99?"99+":n; b.classList.toggle("hidden",!n); }
 async function postsLoad(){
   if(!me) return; if(demoOn){ POSTS=[]; return; }
   const { data, error }=await sb.rpc("posts_list"); if(error||!data) return;
@@ -1686,23 +1708,25 @@ async function postsLoad(){
   if(add.length && !$("#admPop") && !$("#modal").innerHTML){ pSet("pop",top);
     const u=add.every(p=>p.kind==="update"), n=add.every(p=>p.kind==="news");
     const d=admPop(u?"업데이트 내용":n?"공지사항":"새 소식",`<div style="max-height:56vh;overflow:auto">${add.map(p=>`<div class="pp"><b>${esc(p.title)}</b>${postBody(p.body)}</div>`).join("")}</div><button class="btn primary block" id="ppOk" style="margin-top:16px">확인</button><button class="btn ghost block" id="ppAll" style="margin-top:8px">지난 소식 보기</button>`);
-    d.querySelector("#ppOk").onclick=closeAdm; d.querySelector("#ppAll").onclick=()=>openNotices(add[0].kind); }
+    d.querySelector("#ppOk").onclick=closeAdm; d.querySelector("#ppAll").onclick=()=>openPosts(add[0].kind); }
 }
 function postBar(){ const p=postsOf("news").find(p=>p.pin||p.recent); if(!p) return "";
   return `<div class="card pbar" data-posts="news" role="button" tabindex="0"><span class="badge" style="background:#0059DB1a;color:#0059DB">공지</span><b>${esc(p.title)}</b>${p.id>pGet("news")?'<i class="pdot"></i>':""}<span class="pgo">보기 ›</span></div>`; }
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-posts]"); if(b) openNotices(b.dataset.posts); });
-async function openNotices(tab){
-  if(typeof tab!=="string") tab= unread? "me" : postFresh("news")? "news" : postFresh("update")? "update" : "me";
-  const n=(t,c)=>c?`${t} ${c}`:t;
-  const d=admPop("알림 · 공지",`<div class="tabs" style="margin-bottom:14px">${[["me",n("내 알림",unread)],["news",n("공지사항",postFresh("news"))],["update",n("업데이트 내용",postFresh("update"))]].map(([k,t])=>`<button class="seg ${k===tab?"on":""}" data-nt="${k}">${t}</button>`).join("")}</div><div id="ntBox" style="max-height:60vh;overflow:auto"><div class="empty" style="padding:30px 0">불러오는 중…</div></div>`);
-  d.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>openNotices(b.dataset.nt)); const B=d.querySelector("#ntBox");
-  if(tab!=="me"){ if(!POSTS) await postsLoad(); const l=postsOf(tab), from=pGet(tab);
-    B.innerHTML=l.length? l.map((p,i)=>`<details class="pd" ${i?"":"open"}><summary><small>${esc(p.day)}${p.pin?' <em class="pin">중요</em>':""}${p.id>from?' <em>새 글</em>':""}</small><b>${esc(p.title)}</b></summary>${postBody(p.body)}</details>`).join("") : `<div class="empty" style="padding:30px 0">${tab==="news"?"아직 공지사항이 없습니다.":"아직 업데이트 내용이 없습니다."}</div>`;
-    if(l.length) pSet(tab,Math.max(from,...l.map(p=>p.id))); bellDraw(); if(tab==="news") refresh(); return; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-posts]"); if(b) openPosts(b.dataset.posts); });
+async function openPosts(k){ // 공지사항 · 업데이트 내용은 서로 따로 연다
+  const d=admPop(k==="news"?"공지사항":"업데이트 내용",`<div id="ntBox" style="max-height:66vh;overflow:auto"><div class="empty" style="padding:30px 0">불러오는 중…</div></div>`), B=d.querySelector("#ntBox");
+  if(!POSTS) await postsLoad(); if(!B.isConnected) return; if(!POSTS){ B.innerHTML='<div class="empty" style="padding:30px 0">불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div>'; return; }
+  const l=postsOf(k), from=pGet(k);
+  B.innerHTML=l.length? l.map((p,i)=>`<details class="pd" ${i?"":"open"}><summary><small>${esc(p.day)}${p.pin?' <em class="pin">중요</em>':""}${p.id>from?' <em>새 글</em>':""}</small><b>${esc(p.title)}</b></summary>${postBody(p.body)}</details>`).join("") : `<div class="empty" style="padding:30px 0">${k==="news"?"아직 공지사항이 없습니다.":"아직 업데이트 내용이 없습니다."}</div>`;
+  if(l.length) pSet(k,Math.max(from,...l.map(p=>p.id))); bellDraw(); document.querySelectorAll(`.prow[data-posts="${k}"] em`).forEach(x=>x.remove()); if(k==="news") document.querySelector(".pbar .pdot")?.remove();
+}
+const postRows=()=>`<div class="card" style="margin-bottom:14px;padding-top:6px;padding-bottom:6px">${[["news","📢","공지사항"],["update","✨","업데이트 내용"]].map(([k,i,t])=>`<button class="prow" data-posts="${k}"><span>${i}</span><b>${t}</b>${postFresh(k)?`<em>새 글 ${postFresh(k)}</em>`:""}<i>›</i></button>`).join("")}</div>`;
+async function openNotices(){
+  const d=admPop("알림",`<div id="ntBox" style="max-height:60vh;overflow:auto"><div class="empty" style="padding:30px 0">불러오는 중…</div></div>`), B=d.querySelector("#ntBox");
   const list=await loadUnread(), can="Notification" in window, pm=can?Notification.permission:""; if(!B.isConnected) return;
   B.innerHTML=`${can&&pm!=="granted"?(pm==="denied"?'<div class="sub" style="margin:0 0 10px">이 브라우저에서 알림이 막혀 있습니다. 주소창 왼쪽 자물쇠 → 알림을 "허용"으로 바꿔 주세요.</div>':'<button class="btn primary block" id="ntOn" style="margin-bottom:10px">이 브라우저에서 알림 켜기</button>'):""}
     ${list.length?list.map(n=>`<div class="nt ${n.read?"":"new"}"><b>${esc(n.title)}</b>${n.body?`<p>${esc(n.body)}</p>`:""}<small>${esc(agoMin(n.at))}</small></div>`).join(""):'<div class="empty" style="padding:30px 0">받은 알림이 없습니다.</div>'}`;
-  const b=B.querySelector("#ntOn"); if(b) b.onclick=async()=>{ const p=await Notification.requestPermission(); toast(p==="granted"?"알림을 켰습니다":"알림이 허용되지 않았습니다"); openNotices("me"); };
+  const b=B.querySelector("#ntOn"); if(b) b.onclick=async()=>{ const p=await Notification.requestPermission(); toast(p==="granted"?"알림을 켰습니다":"알림이 허용되지 않았습니다"); openNotices(); };
   if(unread){ await sb.rpc("notices_read"); unread=0; bellDraw(); }
 }
 const PO={ id:null, kind:"news", title:"", body:"", pin:false, push:false };
@@ -1790,7 +1814,7 @@ async function start(){
   if(me.id==="admin" && !me.officeId && !location.hash.startsWith("#/admin")) location.hash="#/admin";
   route();
   subscribe();
-  testerLoad(); setInterval(testerLoad, 120000); postsLoad(); setInterval(postsLoad, 600000);
+  postsLoad(); setInterval(postsLoad, 600000);
   const rTick=async()=>{ if(await loadRates()) refresh(); }; rTick(); setInterval(rTick, 30000);
   const dTick=async()=>{ if(await rtLoad()) refresh(); }; setTimeout(dTick,1500); setInterval(dTick, 900000);
   setTimeout(bldTick, 3000); setInterval(bldTick, 15000);
@@ -3081,7 +3105,7 @@ async function uploadPhotos(files, onProgress){
 
 $("#addBtn").onclick=()=>openForm(null);
 $("#bAdd").onclick=()=>openForm(null);
-kakaoCheck().then(()=>{ if(location.hash.startsWith("#/me")) kakaoCard(); }); start().then(kakaoBack,kakaoBack); if(location.hash==="#tester") testerOpen();
+kakaoCheck().then(()=>{ if(location.hash.startsWith("#/me")) kakaoCard(); }); start().then(kakaoBack,kakaoBack);
 </script>
 </body>
 </html>
