@@ -1,4 +1,4 @@
-name: Build Play Store # 26
+name: Build Play Store # 27
 on:
   push:
     branches: [main]
@@ -43,7 +43,7 @@ jobs:
         run: |
           unzip -q -o maemulring.aab -d aab
           for f in $(find aab -path '*arm64-v8a*' -name '*.so'); do echo "$(basename $f) $(readelf -lW $f | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' ')"; done | tee libs.txt
-          { echo '## 26KB'; echo '```'; cat libs.txt; echo '```'; grep -o 'uses-permission[^>]*' native/app/build/intermediates/merged_manifests/release/*/AndroidManifest.xml | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '## 27KB'; echo '```'; cat libs.txt; echo '```'; grep -o 'uses-permission[^>]*' native/app/build/intermediates/merged_manifests/release/*/AndroidManifest.xml | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Build demo APK
         working-directory: native
         continue-on-error: true
