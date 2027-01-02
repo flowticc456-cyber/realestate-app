@@ -543,6 +543,12 @@
   .me-b{display:flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0 14px;font-size:18px;font-weight:700;color:var(--text);cursor:pointer} .me-b .ic{transform:rotate(180deg);width:20px;height:20px}
   .spanel{justify-content:flex-start;gap:16px!important;border-top:1px solid var(--soft);padding-top:8px} .spanel>*{flex:0 1 auto!important} .spanel select,.spanel .padd{background:none!important;padding:6px 0!important;font-weight:500!important;font-size:13.5px!important} .spanel .stw select{padding-left:14px!important} .spanel .stw::before{left:0!important} .spanel .padd{margin-left:auto;color:var(--chipText)!important} .spanel select{field-sizing:content;max-width:120px}
   .sect .spanel{border:0;padding:0}
+  .ft{background:#fff;border-top:1px solid var(--line);color:#4E5968;font-size:13.5px;line-height:1.75} .ft>div{max-width:1200px;margin:0 auto;padding:34px 18px 40px}
+  .ft nav{display:flex;flex-wrap:wrap;margin-bottom:16px} .ft nav a{color:var(--text);text-decoration:none;cursor:pointer;font-size:14px;font-weight:500} .ft nav a+a::before{content:"";display:inline-block;width:1px;height:11px;background:#D1D6DB;margin:0 14px} .ft nav a.b{font-weight:700} .ft nav a:hover{text-decoration:underline;text-underline-offset:3px}
+  .ft p{margin:0} .ft p i{font-style:normal;color:#D1D6DB;margin:0 8px} .ft p a{color:inherit;text-decoration:none}
+  .ft .ap{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0} .ft .ap a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:166px;height:44px;padding:0 18px;border:1px solid #333D4B;border-radius:8px;color:var(--text);font-size:14.5px;font-weight:600;text-decoration:none;cursor:pointer} .ft .ap a:hover{background:#F9FAFB} .ft .ap svg{width:20px;height:20px}
+  .ft small{color:#8B95A1;font-size:13px} #main:has(.ft:not(.hidden)) main{padding-bottom:48px!important}
+  @media(max-width:700px){ #main .ft>div{padding:26px 20px 118px} .lp .ft>div{padding:28px 20px 36px} .ft .ap a{flex:1;min-width:0;padding:0 10px} .ft nav{row-gap:6px} .ft nav a+a::before{margin:0 10px} }
   .hm-g{align-items:stretch} .hm-g>div{display:flex;flex-direction:column} .hm-g>div>.hm-r:last-child{flex:1}
   .hm-nw{flex:1;display:flex;flex-direction:column;padding:20px 22px 22px} .hm-nw .h-sh{margin-bottom:12px} .hm-nw .h-sh h3{font-size:17px} .hm-nw .h-row{flex:1;padding:0}
   @media(min-width:861px){ .hm-nw .h-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;overflow:visible} .hm-nw .h-card{display:flex;flex-direction:column;border-radius:12px;background:none} .hm-nw .h-card:nth-child(n+4){display:none} .hm-nw .hph{flex:1 1 130px;min-height:130px;height:auto;border-radius:12px;overflow:hidden} .hm-nw .hph img{position:absolute;inset:0} .hm-nw .bd{padding:12px 2px 0} }
@@ -600,10 +606,12 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
     <details><summary>가입하면 바로 쓸 수 있나요?</summary><p>대표자는 사업자등록증을 내고 운영자의 승인을, 담당자는 사무소 대표자의 승인을 받으면 바로 쓸 수 있습니다.</p></details>
   </div></section>
 
-  <footer class="lp-foot"><div class="lp-in">
-    <div class="lp-brand sm"><span class="lp-logo"><img src="logo.png" alt=""></span>매물링</div>
-    <div class="lp-foot-links"><a href="#" data-doc="terms">이용약관</a><a href="#" data-doc="privacy"><b>개인정보처리방침</b></a><a href="#lpQ">고객센터</a></div>
-    <p>© 2026 매물링 (MAEMULING). 공인중개사를 위한 매물 관리 서비스.</p>
+  <footer class="ft"><div>
+    <nav><a data-doc="terms">이용약관</a><a class="b" data-doc="privacy">개인정보처리방침</a><a data-faq>자주 묻는 질문</a></nav>
+    <p>서비스명 : 매물링<i>|</i>운영자 : 정효민</p>
+    <p>이메일 : <a href="mailto:flowticc456@gmail.com">flowticc456@gmail.com</a></p>
+    <div class="ap"><a href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3h9A1.500 1.500 0 0 1 18 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19.500v-15A1.500 1.500 0 0 1 7.500 3z"/><path d="M12 7v7M9 11.500l3 3 3-3M9.500 17.500h5"/></svg>안드로이드 앱</a><a data-doc="iphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3h9A1.500 1.500 0 0 1 18 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19.500v-15A1.500 1.500 0 0 1 7.500 3z"/><path d="M10.500 17.500h3"/></svg>아이폰에서 쓰기</a></div>
+    <small>Copyright © MAEMULING. All Rights Reserved.</small>
   </div></footer>
  </div>
 
@@ -626,7 +634,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
       <div id="aPw2Box"><label class="f">비밀번호 확인</label>
       <input class="inp" id="aPw2" type="password" autocomplete="new-password"></div>
       <label class="f" id="aNameL">이름</label>
-      <input class="inp" id="aName" placeholder="예: 윤도현">
+      <input class="inp" id="aName" placeholder="예: 홍길동">
       <label class="f">연락처</label>
       <input class="inp" id="aPhone" placeholder="010-0000-0000" inputmode="tel">
       <label class="f">사무소 이름</label>
@@ -646,7 +654,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
  </div>
 
  <!-- 약관 창 -->
- <div class="auth-ov hidden" id="docOv"><div class="auth-sheet doc"><button class="auth-x" id="docX" aria-label="닫기">✕</button><h2 id="docTitle"></h2><div id="docBody" class="docbody"></div></div></div>
+
 </section>
 
 <section id="pending" class="hidden"><div class="pending"><div class="card">
@@ -707,6 +715,13 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
    <div id="adminPage" class="hidden"></div>
    <div id="fixPage" class="hidden"></div>
   </main>
+  <footer class="ft" id="mainFt"><div>
+    <nav><a data-doc="terms">이용약관</a><a class="b" data-doc="privacy">개인정보처리방침</a><a data-guide>이용 가이드</a><a data-posts="news">공지사항</a></nav>
+    <p>서비스명 : 매물링<i>|</i>운영자 : 정효민</p>
+    <p>이메일 : <a href="mailto:flowticc456@gmail.com">flowticc456@gmail.com</a></p>
+    <div class="ap"><a href="https://github.com/flowticc456-cyber/realestate-app/releases/latest/download/realestate.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3h9A1.500 1.500 0 0 1 18 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19.500v-15A1.500 1.500 0 0 1 7.500 3z"/><path d="M12 7v7M9 11.500l3 3 3-3M9.500 17.500h5"/></svg>안드로이드 앱</a><a data-doc="iphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3h9A1.500 1.500 0 0 1 18 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 19.500v-15A1.500 1.500 0 0 1 7.500 3z"/><path d="M10.500 17.500h3"/></svg>아이폰에서 쓰기</a></div>
+    <small>Copyright © MAEMULING. All Rights Reserved.</small>
+  </div></footer>
   <button class="fab" id="addBtn">＋ 매물 등록</button>
   <nav class="btab" id="btab">
     <a href="#/" data-b="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>홈</a>
@@ -717,6 +732,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
   </nav>
 </section>
 
+<div class="auth-ov hidden" id="docOv"><div class="auth-sheet doc"><button class="auth-x" id="docX" aria-label="닫기">✕</button><h2 id="docTitle"></h2><div id="docBody" class="docbody"></div></div></div>
 <div id="modal"></div>
 <div class="toast" id="toast"></div>
 
@@ -867,6 +883,7 @@ $("#docX").onclick = () => closeOv("#docOv");
 document.addEventListener("keydown", e => { if(e.key==="Escape"){ if(!$("#docOv").classList.contains("hidden")) closeOv("#docOv"); else if(!$("#authOv").classList.contains("hidden") && !kJoin) closeOv("#authOv"); } });
 document.querySelectorAll("[data-eye]").forEach(b=> b.onclick = () => { const i=$("#"+b.dataset.eye); const show=i.type==="password"; i.type=show?"text":"password"; b.textContent=show?"숨기기":"보기"; });
 const DOCS = {
+  iphone:["아이폰에서 쓰기","1. 사파리에서 maemuling.com 을 엽니다.\n2. 아래 가운데 공유 단추를 누릅니다.\n3. [홈 화면에 추가]를 누릅니다.\n\n홈 화면에 생긴 매물링을 누르면 앱처럼 쓸 수 있습니다."],
   terms:["이용약관",`<h4>제1조 (목적)</h4>이 약관은 ‘매물링’(이하 서비스)이 공인중개사무소에 제공하는 매물 관리 서비스의 이용 조건을 정합니다.
 <h4>제2조 (가입과 승인)</h4>회원은 아이디 또는 카카오 계정으로 이름·연락처·사무소 이름을 입력해 가입을 신청합니다. 대표자는 사업자등록증을 제출해 운영자의 승인을, 담당자는 사무소 대표자의 승인을 받은 뒤 서비스를 이용합니다. 담당자 계정은 대표자가 관리합니다.
 <h4>제3조 (회원의 의무)</h4>회원은 사실에 맞는 매물 정보를 등록해야 하며, 소유자 연락처·현관 비밀번호 등 민감한 정보는 업무 목적으로만 사용합니다.
@@ -879,9 +896,10 @@ const DOCS = {
 <h4>4. 보관 기간과 삭제</h4>탈퇴 시까지 보관합니다. 탈퇴하면 계정과 개인정보는 바로, 사진·서류 파일은 30일 안에 삭제합니다. 법령이 보관을 요구하는 경우에는 그 기간 동안 보관합니다.
 <h4>5. 제3자 제공</h4>회원의 동의 없이 외부에 제공하거나 판매하지 않습니다. 서비스 운영자는 고객 지원과 사무소 관리를 위해 사무소의 회원·매물 정보를 볼 수 있습니다. 사업자등록증은 제출한 본인과 운영자만 볼 수 있습니다.
 <h4>6. 처리 위탁과 외부 서비스</h4>데이터 저장(Supabase), 지도·주소 검색과 카카오 로그인(카카오), 공시가격·건축물대장 조회(국토교통부), 알림 전송(Google Firebase), 사진 속 글자 인식(Google ML Kit, 사진은 휴대폰 안에서만 처리하고 성능 진단 정보만 전송). 모든 통신은 암호화됩니다.
-<h4>7. 문의</h4>운영자 윤도현, flowticc456@gmail.com`]
+<h4>7. 문의</h4>운영자 정효민, flowticc456@gmail.com`]
 };
 document.addEventListener("click", e => { const a=e.target.closest("[data-doc]"); if(!a) return; e.preventDefault(); const d=DOCS[a.dataset.doc]; $("#docTitle").textContent=d[0]; $("#docBody").innerHTML=d[1].replace(/\n/g,"<br>"); $("#docOv").classList.remove("hidden"); document.body.style.overflow="hidden"; });
+document.querySelectorAll("[data-faq]").forEach(a=>a.onclick=()=>$("#lpQ").scrollIntoView({behavior:"smooth"}));
 document.querySelectorAll(".lp-links a, .lp-foot-links a[href^='#lp']").forEach(a=> a.addEventListener("click", e => { e.preventDefault(); document.querySelector(a.getAttribute("href"))?.scrollIntoView({behavior:"smooth"}); }));
 (()=>{ const els=document.querySelectorAll(".lp-feat,.lp-steps>div,.lp-plan,.lp-faq details,.lp-sec h2"); els.forEach(x=>x.classList.add("rv"));
   if(!("IntersectionObserver" in window)){ els.forEach(x=>x.classList.add("in")); return; }
@@ -1094,7 +1112,7 @@ function route(){
   $("#listPage").classList.toggle("hidden", !isList);
   $("#mePage").classList.toggle("hidden", !isMe);
   $("#adminPage").classList.toggle("hidden", !isAdmin);
-  $("#addBtn").classList.toggle("hidden", !isList);
+  $("#addBtn").classList.toggle("hidden", !isList); $("#mainFt").classList.toggle("hidden", isList);
   markNav();
   $("#navAdmin").classList.toggle("on", isAdmin);
   closeModal();
@@ -1406,7 +1424,7 @@ function mePane(){
   const fresh=k=>{ const n=(typeof postFresh==="function"?postFresh(k):0); return n?`새 글 ${n}`:""; };
   if(!meSub) return `<div class="card me-l"><button class="me-p" data-mp="profile"><span class="av">${esc((me.name||"나").slice(0,1))}</span><div><b>${esc(me.name)}</b><small>${esc(me.office||"내 이름과 연락처")}</small></div>${ic("chevron")}</button>
     ${(me.needBiz||me.officeId)?`<div class="me-g"><h4>사무소</h4>${me.needBiz?row("biz","사업자등록증","제출 필요",1):""}${me.officeId?row("team","직원 관리",me.pending&&!me.isAdmin?`승인 대기 ${me.pending}`:"",1):""}</div>`:""}
-    <div class="me-g"><h4>도움말</h4>${row("","이용 가이드","",0,"data-guide")}${row("","공지사항",fresh("news"),1,'data-posts="news"')}${row("","업데이트 내용",fresh("update"),1,'data-posts="update"')}</div>
+    <div class="me-g"><h4>도움말</h4>${row("","이용 가이드","",0,"data-guide")}${row("","공지사항",fresh("news"),1,'data-posts="news"')}</div>
     <div class="me-g"><h4>설정</h4>${isKakaoId(me.id)?"":row("pw","비밀번호 변경")}${row("terms","약관 및 계정")}${row("out","로그아웃")}</div></div>`;
   const body={
     profile:()=>`<div class="card">${kv("로그인", idText(me.id))}${kv("사무소", me.office||"-")}
@@ -1744,8 +1762,8 @@ const postBody=t=>{ let h="", ul=false; for(const x of String(t||"").split("\n")
 function bellDraw(){ $("#meBtn").classList.toggle("dot", postFresh("news")+postFresh("update")>0); const n=unread, b=$("#bellN"); b.textContent=n>99?"99+":n; b.classList.toggle("hidden",!n); }
 async function postsLoad(){
   if(!me) return; if(demoOn){ POSTS=[]; return; }
-  const { data, error }=await sb.rpc("posts_list"); if(error||!data) return;
-  const k=JSON.stringify(data)!==JSON.stringify(POSTS); POSTS=data; bellDraw(); if(k) refresh();
+  let { data, error }=await sb.rpc("posts_list"); if(error||!data) return;
+  data=data.filter(p=>p.kind==="news"); const k=JSON.stringify(data)!==JSON.stringify(POSTS); POSTS=data; bellDraw(); if(k) refresh();
   const top=Math.max(0,...data.map(p=>p.id)), from=localStorage.getItem("post_pop");
   const add=from===null? data.slice(0,1) : data.filter(p=>p.id>+from).slice(0,3);
   if(add.length && !$("#admPop") && !$("#modal").innerHTML){ pSet("pop",top);
@@ -1784,7 +1802,7 @@ async function openNotices(){
 const PO={ id:null, kind:"news", title:"", body:"", pin:false, push:false };
 async function admPosts(){ // 총관리자: 공지사항 · 업데이트 내용 쓰기
   await postsLoad(); const B=$("#admPosts"); if(!B) return; const L=POSTS||[], q=x=>B.querySelector(x);
-  B.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>${PO.id?"글 고치기":"새 글 쓰기"}</h3><div class="tabs">${[["news","공지사항"],["update","업데이트 내용"]].map(([k,t])=>`<button class="seg ${PO.kind===k?"on":""}" data-pk2="${k}">${t}</button>`).join("")}</div>
+  B.innerHTML=`<div class="card" style="margin-bottom:14px"><h3>${PO.id?"글 고치기":"새 글 쓰기"}</h3>
     <label class="f">제목</label><input class="inp" id="poT" maxlength="60" value="${esc(PO.title)}" placeholder="예: 설 연휴 안내"><label class="f">내용</label><textarea class="inp" id="poB" rows="7" maxlength="2000" placeholder="줄 앞에 - 를 붙이면 목록으로 보입니다">${esc(PO.body)}</textarea>
     ${PO.kind==="news"?`<label class="pck"><input type="checkbox" id="poP" ${PO.pin?"checked":""}> 중요 공지 (홈에 계속 보이기)</label>`:""}${PO.id?"":`<label class="pck"><input type="checkbox" id="poN" ${PO.push?"checked":""}> 모든 회원에게 알림도 보내기</label>`}
     <button class="btn primary block" id="poGo" style="margin-top:14px">${PO.id?"고친 내용 저장":"올리기"}</button>${PO.id?'<button class="btn ghost block" id="poX" style="margin-top:8px">취소</button>':""}</div>
