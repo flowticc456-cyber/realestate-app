@@ -543,6 +543,10 @@
   .me-b{display:flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0 14px;font-size:18px;font-weight:700;color:var(--text);cursor:pointer} .me-b .ic{transform:rotate(180deg);width:20px;height:20px}
   .spanel{justify-content:flex-start;gap:16px!important;border-top:1px solid var(--soft);padding-top:8px} .spanel>*{flex:0 1 auto!important} .spanel select,.spanel .padd{background:none!important;padding:6px 0!important;font-weight:500!important;font-size:13.5px!important} .spanel .stw select{padding-left:14px!important} .spanel .stw::before{left:0!important} .spanel .padd{margin-left:auto;color:var(--chipText)!important} .spanel select{field-sizing:content;max-width:120px}
   .sect .spanel{border:0;padding:0}
+  .lightbox{flex-direction:column;align-items:stretch;justify-content:flex-start;color:#fff;touch-action:pan-y pinch-zoom;user-select:none} .lb-t{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums} .lb-t button{width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+  .lb-m{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px} .lightbox .lb-m img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;-webkit-user-drag:none} .lb-a{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border:0;border-radius:50%;background:rgba(30,34,40,.62);color:#fff;cursor:pointer;display:grid;place-items:center} .lb-a:hover{background:rgba(70,76,84,.85)} .lb-a svg{width:24px;height:24px} .lb-a.p{left:16px} .lb-a.p svg{transform:rotate(180deg)} .lb-a.n{right:16px}
+  .lb-s{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 18px;scrollbar-width:thin;scrollbar-color:#555 transparent} .lb-s button{flex:none;width:76px;height:58px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#222;opacity:.5;cursor:pointer} .lb-s button:first-child{margin-left:auto} .lb-s button:last-child{margin-right:auto} .lb-s button.on{opacity:1;border-color:#fff} .lb-s button:hover{opacity:1} .lightbox .lb-s img{width:100%;height:100%;max-width:none;object-fit:cover;display:block;pointer-events:none}
+  .lightbox button:focus-visible{outline:2px solid #6AA5FF;outline-offset:2px} @media(max-width:700px){ .lb-a{width:42px;height:42px} .lb-a.p{left:8px} .lb-a.n{right:8px} .lb-s button{width:62px;height:48px} }
   .ft{background:#fff;border-top:1px solid var(--line);color:#4E5968;font-size:13.5px;line-height:1.75} .ft>div{max-width:1200px;margin:0 auto;padding:34px 18px 40px}
   .ft nav{display:flex;flex-wrap:wrap;margin-bottom:16px} .ft nav a{color:var(--text);text-decoration:none;cursor:pointer;font-size:14px;font-weight:500} .ft nav a+a::before{content:"";display:inline-block;width:1px;height:11px;background:#D1D6DB;margin:0 14px} .ft nav a.b{font-weight:700} .ft nav a:hover{text-decoration:underline;text-underline-offset:3px}
   .ft p{margin:0} .ft p i{font-style:normal;color:#D1D6DB;margin:0 8px} .ft p a{color:inherit;text-decoration:none}
@@ -740,7 +744,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "61";
+const APP_VER = "62";
 // 글을 쓰거나 창을 열어 둔 동안에는 기다렸다가, 마치면 새로고침한다
 const verBusy=()=>!!(document.querySelector("#modal")?.innerHTML || document.querySelector("#admPop") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"") || /^#\/(admin|me)/.test(location.hash));
 async function checkVer(first){
@@ -2357,7 +2361,7 @@ function openDetail(id){
   unitOne(l).then(()=>{ const x=$("#areaKv"); if(x && openId===l.id){ x.innerHTML=areaKv(l); rtDraw(l); const y=$("#kindKv"); if(y) y.innerHTML=kindKv(l); } });
   bldOne(l).then(()=>{ const x=$("#bldKv"); if(x && openId===l.id) { x.innerHTML=kv("엘리베이터", elevDetail(l))+kv("주차", parkDetail(l)); const y=$("#kindKv"); if(y) y.innerHTML=kindKv(l); } });
   rtOpen(l); loadGongsi(l, $("#gsBox")); loadBuilding(l, $("#bdBox")); loadLand(l, $("#ldBox"));
-  $("#modal").querySelectorAll(".photos img").forEach(im=>im.onclick=()=>{ const lb=document.createElement("div"); lb.className="lightbox"; lb.innerHTML=`<img src="${im.src}">`; lb.onclick=()=>lb.remove(); document.body.appendChild(lb); });
+  { const ims=[...$("#modal").querySelectorAll(".photos img")]; ims.forEach((im,i)=>im.onclick=()=>photoView(ims.map(x=>x.src), i)); }
   if(ed){
     $("#dEdit").onclick=()=>openForm(r);
     $("#dSold").onclick=async()=>{ await save({...l, sold:!l.sold}, r); };
@@ -2368,6 +2372,24 @@ function openDetail(id){
       rows.delete(l.id); closeModal(); refresh(); toast("삭제했습니다");
     };
   }
+}
+function photoView(list, at){
+  const many=list.length>1, lb=document.createElement("div"), back=document.activeElement; lb.className="lightbox"; lb.setAttribute("role","dialog"); lb.setAttribute("aria-label","사진 크게 보기");
+  lb.innerHTML=`<div class="lb-t"><span></span><button data-x aria-label="닫기">✕</button></div><div class="lb-m"><img alt="">${many?`<button class="lb-a p" aria-label="이전 사진">${ic("chevron")}</button><button class="lb-a n" aria-label="다음 사진">${ic("chevron")}</button>`:""}</div>${many?`<div class="lb-s">${list.map((u,i)=>`<button data-i="${i}" aria-label="${i+1}번째 사진"><img src="${esc(u)}" loading="lazy" alt=""></button>`).join("")}</div>`:""}`;
+  const q=x=>lb.querySelector(x), big=q(".lb-m img"), th=[...lb.querySelectorAll(".lb-s button")];
+  const show=i=>{ at=(i+list.length)%list.length; big.src=list[at]; q(".lb-t span").textContent=`${at+1} / ${list.length}`;
+    th.forEach((b,k)=>b.classList.toggle("on",k===at)); if(th[at]){ const s=q(".lb-s"), b=th[at]; s.scrollTo({left:b.offsetLeft-s.offsetLeft-(s.clientWidth-b.offsetWidth)/2, behavior:"smooth"}); }
+    if(many) [at+1,at-1].forEach(k=>{ new Image().src=list[(k+list.length)%list.length]; }); };
+  const close=()=>{ removeEventListener("keydown",key,true); lb.remove(); back?.focus?.(); };
+  const key=e=>{ if(e.key==="Escape") close(); else if(many&&e.key==="ArrowRight") show(at+1); else if(many&&e.key==="ArrowLeft") show(at-1); else return; e.preventDefault(); e.stopImmediatePropagation(); };
+  addEventListener("keydown",key,true);
+  q("[data-x]").onclick=close; th.forEach((b,i)=>b.onclick=()=>show(i));
+  if(many){ q(".lb-a.p").onclick=()=>show(at-1); q(".lb-a.n").onclick=()=>show(at+1); }
+  let x0=null,y0=0,moved=false; const m=q(".lb-m");
+  m.addEventListener("touchstart",e=>{ moved=false; if(e.touches.length===1){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; } else x0=null; },{passive:true});
+  m.addEventListener("touchend",e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null; if(many&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){ moved=true; show(at+(dx<0?1:-1)); } });
+  m.onclick=e=>{ if(moved){ moved=false; return; } if(e.target===m) close(); };
+  document.body.appendChild(lb); show(at); q("[data-x]").focus({preventScroll:true});
 }
 function kv(k,v,raw){ return `<div class="kv"><span class="k">${k}</span><span class="v">${raw? v : esc(v)}</span></div>`; }
 
