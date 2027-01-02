@@ -740,7 +740,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "60";
+const APP_VER = "61";
 // 글을 쓰거나 창을 열어 둔 동안에는 기다렸다가, 마치면 새로고침한다
 const verBusy=()=>!!(document.querySelector("#modal")?.innerHTML || document.querySelector("#admPop") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"") || /^#\/(admin|me)/.test(location.hash));
 async function checkVer(first){
@@ -816,8 +816,8 @@ function elevOf(l){ const b=bldOf(l); if(l.elev===1 || b?.e>0) return 1; return 
 function elevDetail(l){ const b=bldOf(l), t=elevLabel(l); return b?.e>0? `${t} · ${b.e}대` : t; }
 function fmtDate(ms){ if(!ms) return "-"; const d=new Date(+ms); return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`; }
 function newId(p){ return p + crypto.getRandomValues(new Uint32Array(2)).reduce((s,n)=>s+n.toString(16).padStart(8,"0"),"").slice(0,8); }
-// 매물지는 직원 누구나 고칠 수 있고, 삭제는 올린 사람만
-function canEdit(r){ return !!me && (r.l.source==="매물지" || isOwner(r)); }
+// 같은 사무소 직원이면 누구나 고칠 수 있고, 삭제는 올린 사람만 (다른 사무소 매물은 서버가 보내지 않는다)
+function canEdit(r){ return !!me; }
 function isOwner(r){
   if(!me) return false;
   if(r.owner) return r.owner === me.uid;
@@ -1178,7 +1178,7 @@ function renderHome(){
     ${recent.length? `<div class="h-row">${recent.map(card).join("")}</div>` : `<div class="h-box h-empty">아직 매물이 없습니다. 첫 매물을 등록해 보세요.</div>`}</section>
   </div><div>
     ${jobs.length?`<div class="card hm-r"><h3>처리할 일</h3>${jobs.map(([t,v,g])=>`<a ${g==="todo"?'data-go="todo" role="button" tabindex="0"':`href="${g}"`}><span class="gr">${esc(t)}</span><em>${v}</em>${ic("chevron")}</a>`).join("")}</div>`:""}
-    ${feed.length?`<div class="card hm-r"><h3>사무소 최근 활동</h3>${feed.map(r=>{ const l=r.l, isNew=Math.abs((l.updatedAt||0)-(l.createdAt||0))<60000; return `<div class="rw" data-id="${esc(l.id)}"><span class="gr">${esc(l.name||"이름 없는 매물")}<small>${esc(l.staff||l.manager||"담당자")} · ${l.sold?"거래완료":isNew?"등록":"수정"}</small></span><time>${ago(l.updatedAt||l.createdAt)}</time></div>`; }).join("")}</div>`:""}
+    ${feed.length?`<div class="card hm-r"><h3>사무소 최근 활동</h3>${feed.map(r=>{ const l=r.l, isNew=Math.abs((l.updatedAt||0)-(l.createdAt||0))<60000; return `<div class="rw" data-id="${esc(l.id)}"><span class="gr">${esc(l.name||"이름 없는 매물")}<small>${esc(r.editBy||l.staff||l.manager||"담당자")} · ${l.sold?"거래완료":isNew?"등록":"수정"}</small></span><time>${ago(l.updatedAt||l.createdAt)}</time></div>`; }).join("")}</div>`:""}
   </div></div>
 `;
   if($("#gBar")){ $("#gBar").onclick=()=>{ guideDone(); openGuide(); }; $("#gHide").onclick=e=>{ e.stopPropagation(); guideDone(); }; }
@@ -1903,7 +1903,7 @@ async function start(){
     [...rows.keys()].forEach(id=>{ if(!live.has(id)){ rows.delete(id); changed=true; } });
     const need=ids.filter(r=>{ const cur=rows.get(r.id); return !cur || cur.updated!==r.updated_at; }).map(r=>r.id);
     for(let i=0;i<need.length;i+=150){
-      const { data } = await sb.from("listings").select("id,data,owner,deleted,updated_at").in("id", need.slice(i,i+150));
+      const { data } = await sb.from("listings").select("id,data,owner,deleted,updated_at,edited_by,edited_at").in("id", need.slice(i,i+150));
       (data||[]).forEach(applyRow); changed=true;
     }
     if(changed) refresh();
@@ -1918,7 +1918,7 @@ async function loadStaff(){
 async function pull(){
   let got=false, from=0;
   while(true){
-    let q = sb.from("listings").select("id,data,owner,deleted,updated_at").order("updated_at",{ascending:true}).order("id",{ascending:true}).range(from, from+999);
+    let q = sb.from("listings").select("id,data,owner,deleted,updated_at,edited_by,edited_at").order("updated_at",{ascending:true}).order("id",{ascending:true}).range(from, from+999);
     if(lastSync) q = q.gt("updated_at", lastSync);
     const { data, error } = await q;
     $("#liveDot").classList.toggle("off", !!error);
@@ -1938,7 +1938,7 @@ function refreshNow(){ const h=location.hash; if(h.startsWith("#/admin")) return
 function applyRow(r){
   if(r.deleted){ rows.delete(r.id); return; }
   const l = r.data || {}; l.id = r.id;
-  rows.set(r.id, { l, owner: r.owner || "", updated: r.updated_at });
+  rows.set(r.id, { l, owner: r.owner || "", updated: r.updated_at, editBy: r.edited_by || "", editAt: Date.parse(r.edited_at || "") || 0 });
 }
 function subscribe(){
   sb.channel("listings-live")
@@ -2314,6 +2314,7 @@ function openDetail(id){
     <div class="rbox" id="rateBox"></div>
     <div class="sect"><h4>매물 정보</h4>
       ${kv("최초 등록일", fmtDate(l.createdAt))}
+      ${r.editBy&&r.editAt? kv("최근 수정", `${r.editBy} · ${new Date(r.editAt).toLocaleString("ko-KR",{month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})}`) : ""}
       ${kv("준공 (연식)", l.year? `${l.year}년 (${nowYear-l.year+1}년차)` : "-")}
       <div id="areaKv">${areaKv(l)}</div>
       ${l.pyeong?kv("평수 (등록값)", pyText(l)):""}
@@ -2339,7 +2340,7 @@ function openDetail(id){
     <div class="sect" style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn ghost" style="text-decoration:none" target="_blank" href="https://map.kakao.com/link/search/${encodeURIComponent(l.road||l.address||l.name)}">카카오맵에서 보기</a>
     </div>
-    ${ed? "" : `<div class="note">이 매물은 등록한 담당자(${esc(l.manager||"-")})만 수정·삭제할 수 있습니다.</div>`}
+    ${own? "" : `<div class="note">같은 사무소 직원이면 수정할 수 있고, 삭제는 올린 사람만 할 수 있습니다.</div>`}
   </div></div>
   ${ed?`<div class="sh-foot">${own?`<button class="btn danger" id="dDel">삭제</button>`:""}<button class="btn ghost" id="dSold">${l.sold?"거래중으로":"거래완료로"}</button><button class="btn primary" style="flex:1" id="dEdit">수정하기</button></div>`:""}`);
   $("#dx").onclick=closeModal;
@@ -3066,7 +3067,7 @@ async function save(l, r, form){
   if(r){
     const { error } = await sb.from("listings").update({ data:l, manager:l.manager||"" }).eq("id", l.id);
     if(error) return toast("저장 실패: "+error.message);
-    rows.set(l.id, { ...r, l }); toast("수정했습니다");
+    rows.set(l.id, { ...r, l, editBy:me.name, editAt:Date.now() }); toast("수정했습니다");
   } else {
     const { error } = await sb.from("listings").insert({ id:l.id, data:l, owner:me.uid, manager:l.manager||"" });
     if(error) return toast("등록 실패: "+error.message);
