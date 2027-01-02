@@ -744,7 +744,7 @@ addEventListener("resize",()=>{ const c=document.querySelector("#stHero canvas")
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=dc8aad6ff60bf648574cd2c834953997&autoload=false&libraries=services"></script>
 <script>
 // 새 버전이 올라오면 자동으로 새로고침 (예전 화면이 남아 있지 않도록)
-const APP_VER = "62";
+const APP_VER = "63";
 // 글을 쓰거나 창을 열어 둔 동안에는 기다렸다가, 마치면 새로고침한다
 const verBusy=()=>!!(document.querySelector("#modal")?.innerHTML || document.querySelector("#admPop") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"") || /^#\/(admin|me)/.test(location.hash));
 async function checkVer(first){
@@ -804,13 +804,14 @@ function won(v){ v=+v||0; if(v<10000) return v.toLocaleString()+"만"; const e=M
 const nowYear = new Date().getFullYear();
 /* 앞에 붙는 출처: 매물지는 거래처 이름을 적었으면 그 이름 (앱과 같음) */
 const srcLabel=l=> l.source==="매물지" && l.vendor ? l.vendor : (l.source||"");
-function title(l){ return (l.source? `[${srcLabel(l)}]` : "") + (l.name||""); }
+function title(l){ return (l.source? `[${srcLabel(l)}]` : "") + (l.name||jibunShort(l)||"이름 없음"); }
 function vendorsOf(ls){ // 지금까지 적은 거래처 (많이 쓴 순서) → [이름, 전화]
   const m=new Map(); for(const l of ls) if(l.source==="매물지"&&l.vendor){ const v=m.get(l.vendor)||{n:0,t:"",at:-1}; v.n++; if(l.vendorTel&&(l.updatedAt||0)>v.at){ v.t=l.vendorTel; v.at=l.updatedAt||0; } m.set(l.vendor,v); }
   return [...m].sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>[k,v.t]);
 }
 function jibunShort(l){ const t=(l.address||"").trim().split(/\s+/); let i=-1; t.forEach((w,k)=>{ if(/(동|가|리|읍|면)$/.test(w)) i=k; }); return i>=0? t.slice(i).join(" ") : (l.address||""); }
 function addrLine(l){ const r=(l.road||"").replace(/^인천(광역시)? /,""); const j=jibunShort(l); return [r,j].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join("  ·  "); }
+function specLine(l){ return [l.mgmt?`관리비 ${l.mgmt}만`:"", unitOf(l)||l.pyeong?areaShort(l):"", l.half?"1.5룸":l.rooms?`방${l.rooms}${(l.bath||1)>1?"/화"+l.bath:""}`:"", elevOf(l)>=0?`엘베 ${elevLabel(l)}`:"", parkShort(l).replace(/^ · /,""), l.dirL||"", l.year?`${l.year%100}년식`:"", l.manager||""].filter(Boolean).map(esc).join(" · "); }
 function dealList(l){ return ["SALE","JEONSE","MONTHLY"].filter(d => (l.deals||[]).includes(d)); }
 function priceText(l,d){ return d==="SALE"? won(l.salePrice) : d==="JEONSE"? won(l.jeonsePrice) : `${won(l.deposit)} / 월 ${l.rent||0}만`; }
 function dealLabel(l){ return dealList(l).map(d => `${DEALS[d]} ${priceText(l,d)}`).join(" · "); }
@@ -1941,7 +1942,7 @@ function refresh(){ clearTimeout(refreshT); refreshT=setTimeout(refreshNow, 300)
 function refreshNow(){ const h=location.hash; if(h.startsWith("#/admin")) return; if(h.startsWith("#/fix")){ const P=$("#fixPage"); if(!$("#modal").innerHTML && !P.contains(document.activeElement) && !P.querySelector("[data-res]:not(:empty)")) renderFix(); return; } if(h.startsWith("#/me")) { if(!$("#modal").innerHTML) renderMePage(); } else if(h.startsWith("#/customers")){ if(!$("#modal").innerHTML) renderCustomers(); } else if(h.startsWith("#/list")){ if($("#modal").innerHTML) listDirty=true; else render(true); } else if(!$("#modal").innerHTML) renderHome(); }
 function applyRow(r){
   if(r.deleted){ rows.delete(r.id); return; }
-  const l = r.data || {}; l.id = r.id;
+  const l = r.data || {}; l.id = r.id; if(l.lat===37.4918&&l.lng===126.7237) l.needsGeo=true;
   rows.set(r.id, { l, owner: r.owner || "", updated: r.updated_at, editBy: r.edited_by || "", editAt: Date.parse(r.edited_at || "") || 0 });
 }
 function subscribe(){
@@ -2054,7 +2055,7 @@ function itemHtml(r){
         <div class="p">${esc(dealLabel(l)||"가격 미입력")}${l.sold?'<span class="tag sold">거래완료</span>':''}</div>
         <div class="t">${esc(title(l))}</div>
         <div class="a">${esc(addrLine(l))}</div>
-        <div class="m">${l.mgmt?`관리비 ${l.mgmt}만 · `:""}${areaShort(l)} · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""} · 엘베 ${elevLabel(l)}${parkShort(l)}${l.dirL?` · ${esc(l.dirL)}`:""}${l.year?` · ${l.year%100}년식`:""}${l.manager?` · ${esc(l.manager)}`:""}</div>
+        <div class="m">${specLine(l)}</div>
         ${rateOf(l).n?rateH(l):""}${rtLine(l)}
       </div>${statusPanel(l)}</div>`;
 }
@@ -2118,11 +2119,11 @@ function renderSide(inView){
 function sideItem(r){
     const l=r.l, ph=(l.photos||[]).find(p=>p.startsWith("http"));
     return `<div class="sitem" data-id="${esc(l.id)}">
-      <div class="sth">${ph?`<img src="${esc(ph)}" loading="lazy" alt="">`:"사진 없음"}</div>
+      <div class="sth">${ph?`<img src="${esc(ph)}" loading="lazy" alt="">`:ic("image")}</div>
       <div style="min-width:0;flex:1">
-        <div class="sp">${esc(dealLabel(l))}</div>
+        <div class="sp">${esc(dealLabel(l)||"가격 미입력")}</div>
         <div class="st">${esc(title(l))}</div>
-        <div class="sm">${areaShort(l)} · ${l.half?"1.5룸":"방"+(l.rooms||0)}${(l.bath||1)>1?"/화"+l.bath:""}${l.year?` · ${l.year%100}년식`:""}</div>
+        <div class="sm">${specLine(l)}</div>
         <div class="sm">${esc(addrLine(l))}</div>
         ${rateH(l)}${rtLine(l)}
       </div></div>`;
@@ -2322,7 +2323,7 @@ function openDetail(id){
       ${kv("준공 (연식)", l.year? `${l.year}년 (${nowYear-l.year+1}년차)` : "-")}
       <div id="areaKv">${areaKv(l)}</div>
       ${l.pyeong?kv("평수 (등록값)", pyText(l)):""}
-      ${kv("방 / 화장실", `${l.half?"1.5룸":(l.rooms||0)+"개"} / ${l.bath||1}개`)}
+      ${kv("방 / 화장실", `${l.half?"1.5룸":l.rooms?l.rooms+"개":"미확인"} / ${l.bath?l.bath+"개":"미확인"}`)}
       ${kv("거실 / 주방", l.lk||"-")}
       ${kv("향", dirText(l)||"-")}
       ${kv("관리비", l.mgmt? `월 ${l.mgmt}만원` : "-")}
